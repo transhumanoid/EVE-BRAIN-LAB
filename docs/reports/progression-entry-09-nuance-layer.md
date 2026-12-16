@@ -222,7 +222,7 @@ python3 -c "import sys; sys.path.insert(0,'core'); import infer; print(infer.rec
 | Playwright B2: weights file with a different version | banner shown |
 | Playwright C: `api/dashboard.html` → bipolar :8720, modern :8721, and the Mac file in API mode → :8720 | version pill "ui v1.2 · server v1.2", no banner. Train, noisy cue, `/recall_trace` playback, evaluate (clean 1.000, noisy 1.000), journal, node-click jump ✔, rewind ✔, NOVEL card ✔. Zero console errors |
 | Playwright C: mismatch server (VERSION monkeypatched, test only) | banner "Version mismatch: embedded v1.2 vs server v1.1-fake. Results not comparable." |
-| Playwright D: real fetch from raw.githubusercontent.com after the push | see the post-push note at the end of this entry |
+| Playwright D: real fetch from raw.githubusercontent.com after the push | slim256, full256 and full64 all loaded from the v1.2 tag URL (one request each, no console errors, no banner). Browser = infer.py on the same cue in 3/3 (see the post-push note) |
 | `tools/build_mac.py --check` | up to date |
 
 ## 11. Radar.html migration (honest note)
@@ -289,3 +289,15 @@ models/
 tools/
   build_mac.py                               NEW
 ```
+
+---
+
+## Post-push note (added on main after tag `v1.2`, 2026-12-17 03:05 AEDT)
+
+- Tag `v1.2` (annotated, object f29346b) points at commit `42a4a6773761d63f61495523639617368a60b45c`. This note is a follow-up commit on `main` and is not inside the tag.
+- `https://raw.githubusercontent.com/transhumanoid/EVE-BRAIN-LAB/v1.2/models/bipolar_v1_stable_256n_slim.json` returned HTTP 200, 45,104 bytes, SHA-256 `bb22e2e6…` (matches), with `access-control-allow-origin: *`. The 64n JSON returned 200 with 11,250 bytes and `059a8a3f…` (matches).
+- **Playwright D (real fetch, no routing):** the Mac file in local mode loaded **slim 256n**, **full-fat 256n** and **full-fat 64n** from the tag URL, each with exactly one request, zero console errors and no version banner. In all three, the browser's settled state on the test cue (noisy cue from pattern k = 5 at 25%, settle seed 11) was identical to `core/infer.py recall --rng mulberry32 --fields integer` on the same cue and model, including sweep count. The cue is noise-seeded at random per run. On the 64n run it settled onto pattern #0, identically in both.
+- API-mode tests were repeated against the same servers with the same results as §10.
+- **GitHub Release** [v1.2](https://github.com/transhumanoid/EVE-BRAIN-LAB/releases/tag/v1.2) carries the five model files and `EveBrainLab.html` (61,903 bytes, SHA-256 `49ba60bae4538a56629a52eb1ca6822e804d14deb93173c871d71246306ee3f3`). GitHub's asset digests match the checksums in §7.
+
+![real fetch, slim 256n](assets/progression-09_dashboard_mac_realfetch_slim256.png)
