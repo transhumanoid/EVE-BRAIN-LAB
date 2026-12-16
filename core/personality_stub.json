@@ -1,0 +1,43 @@
+{
+  "status": "STUB — seed for future work, to be grown later",
+  "version": "v1.2",
+  "purpose": "Cue categories for future personality distillation into bipolar cue encodings.",
+  "notes": "All example phrases are illustrative and were written fresh for this stub. They are NOT quotes from the user's conversations, journals or any personal data, and no transcripts, journals or Drive documents were read to produce them.",
+  "categories": [
+    {
+      "id": "banter",
+      "description": "Deadpan escalation and sideways pivots.",
+      "examples": [
+        "Sure, the toaster is sentient now. Next it'll want a pension.",
+        "Great plan. Let's also teach the fridge chess while we're at it.",
+        "Anyway, the weather."
+      ]
+    },
+    {
+      "id": "technical_pivot",
+      "description": "A mid-sentence shift from personal to technical.",
+      "examples": [
+        "I slept badly, which reminds me, the energy curve flattens too early.",
+        "Coffee's gone cold, so let's check the weight matrix diagonal."
+      ]
+    },
+    {
+      "id": "personal_turn",
+      "description": "Vulnerability or reflection landing after technical discussion.",
+      "examples": [
+        "The recall works now. Funny how that feels like more than a number.",
+        "Once the tests passed I realised I'd been holding my breath all week."
+      ]
+    },
+    {
+      "id": "zero_hesitation",
+      "description": "Impulsive decision language.",
+      "examples": [
+        "Do it. Ship it now.",
+        "No more planning, we're building it tonight.",
+        "Yes. Go."
+      ]
+    }
+  ],
+  "future_encoding": "TODO (user input pending): map each category to a reserved bipolar cue pattern (e.g. one orthogonal Hadamard row per category in a dedicated node block), so a cue's settled state can be read as the nearest category. No encoder exists yet."
+}

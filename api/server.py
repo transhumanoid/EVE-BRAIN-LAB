@@ -13,6 +13,13 @@ Routes
                    matched pattern index/overlap, and per-step states for animation
   POST /noisy_cue  helper: pattern k with X% of bits flipped
   POST /evaluate   clean vs noisy exact recall over all stored patterns
+  POST /recall_trace  (v1.2, additive) settle a cue and return per-tick nuance snapshots
+                   (energy, entropy, divergence, arousal, flipped nodes, state bits) from
+                   core/nuance.py; /recall is unchanged. Interesting runs are appended to the
+                   capture journal (core/capture.py -> capture_journal/, git-ignored)
+  GET  /version       (v1.2) {"version": tag, "w_sha256": hash of the loaded weights or null}
+  GET  /journal       (v1.2) most recent capture-journal entries (?limit=20)
+  GET  /journal/novel (v1.2) most recent NOVEL entries (?limit=20)
 
 Run locally:  EVE_CORE=bipolar uvicorn api.server:app --host 0.0.0.0 --port 8000
 """
@@ -34,11 +41,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "core"))
 import bipolar_v1_stable as v1  # noqa: E402
 import modern_hopfield as mh  # noqa: E402
+import nuance  # noqa: E402  (v1.2 nuance layer; imports v1, never modifies it)
+import capture  # noqa: E402  (v1.2 capture journal)
 
 CORE = os.environ.get("EVE_CORE", "bipolar").strip().lower()
 if CORE not in ("bipolar", "modern"):
     raise RuntimeError(f"EVE_CORE must be 'bipolar' or 'modern', got {CORE!r}")
-VERSION = "v1.1"
+VERSION = "v1.2"
 MAX_NODES = 1024
 MAX_PATTERNS = 4096
 
@@ -46,6 +55,7 @@ app = FastAPI(title="Eve Brain Lab Hopfield API", version=VERSION)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 _lock = threading.Lock()
+_journal = capture.CaptureJournal()
 _state: dict = {"P": None, "memory": None, "hash": None}
 
 
@@ -148,6 +158,14 @@ class RecallRequest(BaseModel):
     include_states: bool = True
 
 
+class RecallTraceRequest(BaseModel):
+    cue: List[int]
+    seed: int = 0
+    max_sweeps: int = Field(100, ge=1, le=1000)
+    snap_every: Optional[int] = Field(None, ge=1, le=MAX_NODES, description="steps per snapshot (default: one per sweep); bipolar only")
+    capture: bool = Field(True, description="append to the capture journal if the run is interesting")
+
+
 class NoisyCueRequest(BaseModel):
     k: int = Field(0, ge=0)
     noise: float = Field(0.15, ge=0, le=1)
@@ -247,3 +265,55 @@ def evaluate(req: EvaluateRequest):
         res[kind] = {"exact_recall": v1.recall_score(F, T), "mean_overlap": v1.mean_overlap(F, T),
                      "mean_sweeps": float(np.mean(sweeps))}
     return {"core": CORE, "noise": req.noise, "cues": int(len(idx)), **res}
+
+
+@app.post("/recall_trace")
+def recall_trace(req: RecallTraceRequest):
+    """v1.2 nuance layer: per-tick snapshots for the radar orb and timeline scrubber."""
+    import time
+    P = _require_trained()
+    cue = _bipolar_vec(req.cue, P.shape[1], "cue")
+    mem = _state["memory"]
+    if CORE == "bipolar":
+        tr = nuance.trace_bipolar(cue, mem, P, seed=req.seed, max_sweeps=req.max_sweeps, snap_every=req.snap_every)
+        s, sweeps, steps, converged = tr["settled"], tr["sweeps"], tr["steps"], tr["converged"]
+        unit = "E = -1/2 s^T W s, sampled every snap_every single-node steps and at the end of each sweep"
+    else:
+        s, sweeps, steps, raw = mh.settle(cue, mem, np.random.default_rng(req.seed), max_sweeps=req.max_sweeps, return_trace=True)
+        depth = mh.energy(np.zeros(P.shape[1]), mem) - float(np.mean([mh.energy(p, mem) for p in P]))
+        tr = nuance.trace_from_states(cue, raw["states"], raw["energy"], P, depth)
+        n_last = tr["snapshots"][-1]
+        n_last["event"] = ("lock" if n_last["div_nearest"] == 0 else "settled") if sweeps < req.max_sweeps else "max_sweeps"
+        converged = sweeps < req.max_sweeps
+        unit = "E = -lse(beta, X^T xi) + 1/2 xi^T xi + const, one snapshot per softmax update"
+    ov = P @ s / P.shape[1]
+    k = int(np.argmax(ov))
+    entry = None
+    if req.capture:
+        entry = _journal.record(tr["snapshots"], {"source": "api", "core": CORE, "version": VERSION, "m": int(P.shape[0]),
+                                                  "sweeps": int(sweeps), "matched_index": k, "matched_overlap": float(ov[k])})
+    return {"core": CORE, "version": VERSION, "ts": int(time.time() * 1000), "capture": entry,
+            "settled": s.astype(int).tolist(), "sweeps": int(sweeps), "steps": int(steps),
+            "converged": bool(converged), "matched_index": k, "matched_overlap": float(ov[k]),
+            "exact": bool(ov[k] == 1.0), "energy_definition": unit,
+            "depth": tr["depth"], "entropy_window": tr["window"], "snap_every": tr["snap_every"],
+            "kappa": nuance.KAPPA, "summary": nuance.summarise(tr["snapshots"]),
+            "snapshots": tr["snapshots"]}
+
+
+@app.get("/version")
+def version():
+    return {"version": VERSION, "core": CORE, "w_sha256": _state["hash"]}
+
+
+@app.get("/journal")
+def journal(limit: int = 20):
+    limit = max(1, min(limit, 500))
+    return {"version": VERSION, "config": vars(_journal.cfg),
+            "entries": _journal.recent(limit)}
+
+
+@app.get("/journal/novel")
+def journal_novel(limit: int = 20):
+    limit = max(1, min(limit, 500))
+    return {"version": VERSION, "novel_frac": _journal.cfg.novel_frac, "entries": _journal.recent(limit, novel_only=True)}

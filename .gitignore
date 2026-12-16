@@ -34,3 +34,9 @@ tmp/
 *.swp
 .idea/
 .vscode/
+
+# Capture journal runtime files (v1.2): append-only, written by core/capture.py and the API.
+# Only the measured samples and the README are committed.
+capture_journal/entries.jsonl
+capture_journal/JOURNAL.md
+!capture_journal/sample_entries.jsonl
