@@ -1,0 +1,14 @@
+# One-command local run:  docker compose up --build
+# Then open api/dashboard.html in a browser (base URL http://localhost:8000).
+# Swap core:  EVE_CORE=modern docker compose up --build
+services:
+  eve-brain-lab:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: eve-brain-lab:v1-stable
+    environment:
+      EVE_CORE: ${EVE_CORE:-bipolar}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

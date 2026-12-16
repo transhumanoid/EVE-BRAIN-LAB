@@ -1,0 +1,7 @@
+# Eve Brain Lab integration layer (API + cores). Versions pinned to those tested on 2026-12-17.
+numpy==2.5.5
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+# Optional, only for the CLI chart options (not installed in the Docker image):
+# matplotlib==3.11.2

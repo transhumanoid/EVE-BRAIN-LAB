@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eve Brain Lab — Hopfield Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Single self-contained file, no build step. Open it directly in a browser.
+     Talks to the Eve Brain Lab API (api/server.py). Base URL defaults to http://localhost:8000;
+     it can also point at a remote server (e.g. the friend's server: http://HOST:8000). -->
+<style>
+  :root { --bg:#0b0e1a; --panel:#141a2e; --line:#26304f; --fg:#e3e8ff; --mut:#8c96bb; --pos:#57d3ff; --neg:#1c2340; --acc:#ffb23f; --ok:#5fe08a; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--fg); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 12px 0 0; }
+  .pill { padding:3px 10px; border-radius:999px; background:var(--neg); color:var(--mut); font-size:12px; }
+  .pill.ok { background:#163b2a; color:var(--ok); } .pill.bad { background:#3d1a22; color:var(--bad); }
+  main { display:grid; grid-template-columns:330px 1fr; gap:14px; padding:14px 18px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 10px; }
+  label { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; color:var(--mut); }
+  input, select, textarea { background:#0e1324; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; }
+  input[type=number] { width:90px; } input.url { width:260px; } select { max-width:175px; }
+  textarea { width:100%; height:54px; font:12px ui-monospace, Menlo, monospace; }
+  button { background:#24305a; color:var(--fg); border:1px solid #34437a; border-radius:6px; padding:6px 11px; font:inherit; cursor:pointer; margin:3px 3px 3px 0; }
+  button.primary { background:#2b5bd7; border-color:#3d6ef0; } button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .grids { display:flex; gap:22px; flex-wrap:wrap; }
+  .gridwrap h3 { font-size:12px; color:var(--mut); margin:0 0 6px; font-weight:500; }
+  .grid { display:grid; gap:2px; }
+  .cell { width:var(--c); height:var(--c); border-radius:3px; background:var(--neg); }
+  .cell.p { background:var(--pos); box-shadow:0 0 6px rgba(87,211,255,.55); }
+  .cell.flip { outline:2px solid var(--acc); }
+  #cueGrid .cell { cursor:pointer; }
+  canvas { width:100%; height:220px; background:#0e1324; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  td, th { border-bottom:1px solid var(--line); padding:5px 6px; text-align:left; }
+  th { color:var(--mut); font-weight:500; }
+  .mut { color:var(--mut); font-size:12px; } .mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; word-break:break-all; }
+  #log { color:var(--mut); font-size:12px; min-height:18px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Eve Brain Lab · Hopfield dashboard</h1>
+  <input id="base" class="url" value="http://localhost:8000" title="API base URL (localhost or the friend's server)">
+  <button id="btnHealth">Connect</button>
+  <span id="corePill" class="pill">core: ?</span>
+  <span id="trainPill" class="pill">not trained</span>
+  <span id="log"></span>
+</header>
+<main>
+<div>
+  <section>
+    <h2>Patterns</h2>
+    <label>Nodes <input id="nNodes" type="number" value="64" min="4" max="1024"></label>
+    <label>Patterns <input id="nPat" type="number" value="8" min="1" max="4096"></label>
+    <label>Seed <input id="seed" type="number" value="7"></label>
+    <label>Mode <select id="mode"><option value="random">random ±1</option><option value="orthogonal">orthogonal (Hadamard; nodes = power of 2)</option></select></label>
+    <button id="btnTrain" class="primary">Generate &amp; train</button>
+    <div class="mut">Memory hash (sha256):</div><div id="hash" class="mono">—</div>
+  </section>
+  <section>
+    <h2>Cue</h2>
+    <div class="row"><label style="margin:0">Pattern k <input id="k" type="number" value="0" min="0" style="width:60px"></label>
+      <label style="margin:0">Noise % <input id="noise" type="number" value="15" min="0" max="100" style="width:60px"></label></div>
+    <button id="btnNoisy">Noisy cue from pattern k</button><button id="btnClean">Clean pattern k</button><button id="btnRand">Random cue</button>
+    <div class="mut">Or type the cue (+/- or 1/-1, separated by spaces or commas), then Apply. Click cells in the cue grid to flip bits.</div>
+    <textarea id="cueText" placeholder="+ - + + - ..."></textarea>
+    <button id="btnApply">Apply text</button>
+  </section>
+  <section>
+    <h2>Recall</h2>
+    <label>Animation speed <input id="speed" type="range" min="1" max="60" value="20"></label>
+    <label>Settle seed <input id="rseed" type="number" value="0"></label>
+    <button id="btnRecall" class="primary">Recall (settle)</button>
+    <table id="runTbl"><tr><th>Matched pattern</th><td id="rMatch">—</td></tr><tr><th>Overlap / exact</th><td id="rOv">—</td></tr>
+      <tr><th>Sweeps / steps</th><td id="rSteps">—</td></tr><tr><th>Final energy</th><td id="rE">—</td></tr></table>
+  </section>
+</div>
+<div>
+  <section>
+    <h2>Settling</h2>
+    <div class="grids">
+      <div class="gridwrap"><h3>Cue (click to flip)</h3><div id="cueGrid" class="grid"></div></div>
+      <div class="gridwrap"><h3 id="liveTitle">Network state</h3><div id="liveGrid" class="grid"></div></div>
+      <div class="gridwrap"><h3 id="tgtTitle">Matched stored pattern</h3><div id="tgtGrid" class="grid"></div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Energy</h2>
+    <canvas id="chart" width="900" height="220"></canvas>
+    <div id="eDef" class="mut"></div>
+  </section>
+  <section>
+    <h2>Clean vs noisy recall (all stored patterns, after each run)</h2>
+    <table><tr><th></th><th>Exact recall</th><th>Mean overlap</th><th>Mean sweeps</th></tr>
+      <tr><th>Clean</th><td id="cR">—</td><td id="cO">—</td><td id="cS">—</td></tr>
+      <tr><th id="nLab">Noisy</th><td id="nR">—</td><td id="nO">—</td><td id="nS">—</td></tr></table>
+    <div id="evalNote" class="mut"></div>
+  </section>
+</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const S = { patterns: null, cue: null, core: null, anim: null };
+const base = () => $("base").value.replace(/\/+$/, "");
+const log = (m, bad) => { $("log").textContent = m; $("log").style.color = bad ? "var(--bad)" : "var(--mut)"; };
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(base() + path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(path + ": " + (typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || r.status)));
+  return j;
+}
+
+function makeGrid(el, n, clickable) {
+  const cols = Math.ceil(Math.sqrt(n)), size = Math.max(6, Math.min(26, Math.floor(300 / cols)));
+  el.style.gridTemplateColumns = "repeat(" + cols + ", var(--c))"; el.style.setProperty("--c", size + "px");
+  el.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("div"); d.className = "cell"; d.dataset.i = i;
+    if (clickable) d.onclick = () => { if (!S.cue) return; S.cue[i] = -S.cue[i]; paint(el, S.cue); syncText(); };
+    el.appendChild(d);
+  }
+}
+function paint(el, v, hi) {
+  const cells = el.children;
+  for (let i = 0; i < v.length && i < cells.length; i++) {
+    cells[i].classList.toggle("p", v[i] > 0); cells[i].classList.toggle("flip", hi === i);
+  }
+}
+function syncText() { $("cueText").value = S.cue.map(x => x > 0 ? "+" : "-").join(""); }
+function setCue(v) {
+  S.cue = v.slice(); const n = v.length;
+  for (const g of ["cueGrid", "liveGrid"]) if ($(g).children.length !== n) makeGrid($(g), n, g === "cueGrid");
+  paint($("cueGrid"), S.cue); paint($("liveGrid"), S.cue); syncText();
+}
+
+function drawEnergy(trace, upto) {
+  const c = $("chart"), ctx = c.getContext("2d"), W = c.width, H = c.height, p = 38;
+  ctx.clearRect(0, 0, W, H);
+  if (!trace || !trace.length) return;
+  const lo = Math.min(...trace), hi = Math.max(...trace), span = (hi - lo) || 1, n = Math.max(trace.length - 1, 1);
+  const X = i => p + (W - 2 * p) * i / n, Y = e => H - p + 10 - (H - 2 * p) * (e - lo) / span;
+  ctx.strokeStyle = "#26304f"; ctx.fillStyle = "#8c96bb"; ctx.font = "11px system-ui"; ctx.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const e = lo + span * k / 4, y = Y(e);
+    ctx.beginPath(); ctx.moveTo(p, y); ctx.lineTo(W - p, y); ctx.stroke(); ctx.fillText(e.toFixed(2), 2, y + 4);
+  }
+  ctx.fillText("update index →", W - p - 80, H - 6);
+  ctx.strokeStyle = "#ffb23f"; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i <= Math.min(upto, trace.length - 1); i++) { i ? ctx.lineTo(X(i), Y(trace[i])) : ctx.moveTo(X(i), Y(trace[i])); }
+  ctx.stroke();
+  const j = Math.min(upto, trace.length - 1);
+  ctx.fillStyle = "#57d3ff"; ctx.beginPath(); ctx.arc(X(j), Y(trace[j]), 4, 0, 7); ctx.fill();
+}
+
+function frames(res) {
+  // bipolar: one frame per single-node flip (energy index = flip number);
+  // modern: one frame per softmax update (energy index = update number).
+  const out = [], s = S.cue.slice();
+  if (res.core === "bipolar") {
+    res.flips.forEach((f, j) => { s[f[0]] = f[1]; out.push({ state: s.slice(), hi: f[0], e: j + 1, label: "flip " + (j + 1) + " · step " + f[2] }); });
+  } else {
+    res.sweep_states.slice(1).forEach((st, j) => out.push({ state: st, hi: -1, e: j + 1, label: "update " + (j + 1) }));
+  }
+  return out;
+}
+
+function animate(res) {
+  if (S.anim) clearTimeout(S.anim);
+  const fr = frames(res); let i = 0;
+  paint($("liveGrid"), S.cue); drawEnergy(res.energy_trace, 0); $("liveTitle").textContent = "Network state · cue";
+  const tick = () => {
+    if (i >= fr.length) { paint($("liveGrid"), res.settled); $("liveTitle").textContent = "Network state · settled"; drawEnergy(res.energy_trace, res.energy_trace.length - 1); return; }
+    const f = fr[i++]; paint($("liveGrid"), f.state, f.hi); drawEnergy(res.energy_trace, f.e);
+    $("liveTitle").textContent = "Network state · " + f.label;
+    S.anim = setTimeout(tick, Math.max(15, 1000 / Number($("speed").value)));
+  };
+  S.anim = setTimeout(tick, 250);
+}
+
+async function health() {
+  try {
+    const h = await api("/health"); S.core = h.core;
+    $("corePill").textContent = "core: " + h.core + " · " + h.version; $("corePill").className = "pill ok";
+    $("trainPill").textContent = h.trained ? ("trained " + h.n_patterns + " × " + h.n_nodes) : "not trained";
+    $("trainPill").className = "pill" + (h.trained ? " ok" : "");
+    log("connected to " + base()); return h;
+  } catch (e) { $("corePill").textContent = "core: unreachable"; $("corePill").className = "pill bad"; log(String(e.message || e), true); }
+}
+
+async function train() {
+  try {
+    const t = await api("/train", { n_nodes: +$("nNodes").value, n_patterns: +$("nPat").value, seed: +$("seed").value, mode: $("mode").value });
+    S.patterns = t.patterns; $("hash").textContent = t.sha256 + "  (" + t.hashed + ")";
+    makeGrid($("cueGrid"), t.shapes.patterns[1], true); makeGrid($("liveGrid"), t.shapes.patterns[1]); makeGrid($("tgtGrid"), t.shapes.patterns[1]);
+    $("k").max = t.shapes.patterns[0] - 1; setCue(S.patterns[0]); paint($("tgtGrid"), S.patterns[0]);
+    await health(); log("trained " + t.core + " core: " + JSON.stringify(t.shapes));
+  } catch (e) { log(String(e.message || e), true); }
+}
+
+async function noisy() {
+  if (!S.patterns) return log("train first", true);
+  try { const r = await api("/noisy_cue", { k: +$("k").value, noise: +$("noise").value / 100, seed: Math.floor(Math.random() * 1e9) });
+    setCue(r.cue); log("noisy cue from pattern " + r.k + ": " + r.flipped + " bits flipped"); } catch (e) { log(String(e.message || e), true); }
+}
+
+function applyText() {
+  const n = S.patterns ? S.patterns[0].length : +$("nNodes").value;
+  const raw = $("cueText").value.trim(), toks = /[,\s]/.test(raw) ? raw.split(/[\s,]+/) : raw.split("");
+  const v = toks.filter(Boolean).map(t => (t === "+" || t === "1" || t === "+1") ? 1 : (t === "-" || t === "-1" || t === "0") ? -1 : NaN);
+  if (v.length !== n || v.some(isNaN)) return log("cue must have " + n + " entries of +/- or 1/-1 (got " + v.length + ")", true);
+  setCue(v); log("cue applied");
+}
+
+async function recall() {
+  if (!S.cue) return log("train first", true);
+  $("btnRecall").disabled = true;
+  try {
+    const r = await api("/recall", { cue: S.cue, seed: +$("rseed").value });
+    $("rMatch").textContent = "#" + r.matched_index; $("rOv").textContent = r.matched_overlap.toFixed(3) + " · " + (r.exact ? "exact" : "not exact");
+    $("rSteps").textContent = r.sweeps + " sweeps · " + r.steps + " steps" + (r.converged ? "" : " (hit max sweeps)");
+    $("rE").textContent = r.final_energy.toFixed(3); $("eDef").textContent = r.energy_definition;
+    if (S.patterns) paint($("tgtGrid"), S.patterns[r.matched_index]); $("tgtTitle").textContent = "Matched stored pattern #" + r.matched_index;
+    animate(r);
+    const nz = +$("noise").value / 100, ev = await api("/evaluate", { noise: nz, seed: +$("rseed").value });
+    $("cR").textContent = ev.clean.exact_recall.toFixed(3); $("cO").textContent = ev.clean.mean_overlap.toFixed(3); $("cS").textContent = ev.clean.mean_sweeps.toFixed(2);
+    $("nR").textContent = ev.noisy.exact_recall.toFixed(3); $("nO").textContent = ev.noisy.mean_overlap.toFixed(3); $("nS").textContent = ev.noisy.mean_sweeps.toFixed(2);
+    $("nLab").textContent = "Noisy " + Math.round(nz * 100) + "%"; $("evalNote").textContent = ev.cues + " cues · core " + ev.core + " · exact recall = fraction of cues recovered exactly";
+  } catch (e) { log(String(e.message || e), true); }
+  $("btnRecall").disabled = false;
+}
+
+$("btnHealth").onclick = health; $("btnTrain").onclick = train; $("btnNoisy").onclick = noisy; $("btnApply").onclick = applyText; $("btnRecall").onclick = recall;
+$("btnClean").onclick = () => { if (S.patterns) setCue(S.patterns[Math.min(+$("k").value, S.patterns.length - 1)]); };
+$("btnRand").onclick = () => { const n = S.patterns ? S.patterns[0].length : +$("nNodes").value; setCue(Array.from({ length: n }, () => Math.random() < .5 ? -1 : 1)); };
+const qs = new URLSearchParams(location.search); if (qs.get("api")) $("base").value = qs.get("api");
+health(); drawEnergy([], 0);
+</script>
+</body>
+</html>
