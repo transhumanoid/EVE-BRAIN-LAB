@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eve Trading Lab — Smart Grid Automated Environment</title>
+<!--
+  Self-contained paper-trading environment rebuilt from Michael's cTrader
+  Smart Grid V3 / V4 and Martingale settings (CTRADER Drive archive, 2020).
+
+  Smart Grid parameters (from .cbotset + Automate screenshots):
+    MaxOpenBuy, MaxOpenSell, PipStep, StopLossPips, FirstVolume,
+    MaxSpread, AverageTakeProfit, IfCloseAllPositionsOnStop, VolumeExponent
+
+  Martingale parameters:
+    MaxRisk, TakeProfit, ProfitFactor, MartingaleCoeff, MaxOrders
+
+  Open this file directly in a browser. No server required.
+-->
+<style>
+  :root {
+    --bg: #0c0e11;
+    --panel: #141820;
+    --panel2: #1a1f28;
+    --line: #2a3340;
+    --fg: #e8edf4;
+    --mut: #8b96a8;
+    --buy: #3dcc8c;
+    --sell: #e07a4a;
+    --acc: #4aa3ff;
+    --warn: #e6c35c;
+    --bad: #ff6b6b;
+    --ok: #5fd68a;
+    --grid: rgba(255,255,255,.06);
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 13px/1.4 var(--sans);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1a2433 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #1b1814 0%, transparent 50%),
+      var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+  }
+  button, input, select { font: inherit; color: var(--fg); }
+  button {
+    background: #232a35;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #3d4b5e; }
+  button.primary { background: #1e4d8c; border-color: var(--acc); }
+  button.buy { background: #163528; border-color: var(--buy); color: var(--buy); }
+  button.sell { background: #3a2118; border-color: var(--sell); color: var(--sell); }
+  button.danger { background: #3a1818; border-color: var(--bad); color: #ffb4b4; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=number], select {
+    background: #0d1117;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 6px;
+    width: 100%;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    grid-template-rows: 44px 1fr 34px;
+    height: 100%;
+  }
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(12,14,17,.92);
+    backdrop-filter: blur(8px);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+  header .brand {
+    color: var(--warn);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .pill {
+    font: 11px var(--mono);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #1c2430;
+    color: var(--mut);
+    border: 1px solid var(--line);
+  }
+  .pill.on { color: var(--ok); border-color: #2f5a40; background: #13251b; }
+  .pill.warn { color: var(--warn); border-color: #5a4a20; }
+  aside {
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .aside-head {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .aside-head h2 {
+    margin: 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--mut);
+    flex: 1;
+  }
+  .bot-list {
+    overflow: auto;
+    flex: 1;
+    padding: 6px;
+  }
+  .bot-group {
+    margin: 8px 4px 4px;
+    font: 10px var(--mono);
+    color: var(--mut);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  .bot-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 4px;
+    align-items: center;
+    padding: 7px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .bot-item:hover { background: #1b222c; }
+  .bot-item.active { background: #1c2838; border-color: #2d4663; }
+  .bot-item .sym { font-family: var(--mono); font-size: 12px; }
+  .bot-item .meta { color: var(--mut); font-size: 11px; }
+  .icon-btn {
+    width: 26px; height: 26px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+  }
+  .icon-btn.play { color: var(--acc); border-color: #2a5078; }
+  .icon-btn.stop { color: var(--sell); border-color: #6a3a28; }
+  .icon-btn.running { background: #153055; }
+  main {
+    display: grid;
+    grid-template-rows: minmax(220px, 1.2fr) minmax(260px, 1fr);
+    min-width: 0;
+    min-height: 0;
+  }
+  .chart-wrap {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #10141b, #0c1016);
+    min-height: 0;
+  }
+  .chart-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(12,14,17,.92), transparent);
+    pointer-events: none;
+  }
+  .chart-bar > * { pointer-events: auto; }
+  .chart-bar .tabs { display: flex; gap: 4px; }
+  .chart-bar .tab {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #161b24;
+    color: var(--mut);
+    cursor: pointer;
+  }
+  .chart-bar .tab.on { color: var(--fg); border-color: var(--acc); background: #1a2a3d; }
+  .pnl-float {
+    margin-left: auto;
+    font: 600 13px var(--mono);
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(22,53,40,.85);
+    color: var(--buy);
+    border: 1px solid #2a5a40;
+  }
+  .pnl-float.neg { background: rgba(58,24,24,.85); color: #ffb0a0; border-color: #6a3030; }
+  #priceChart, #equityChart {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .bottom {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    min-height: 0;
+  }
+  .params, .desk {
+    min-height: 0;
+    overflow: auto;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .desk { border-right: 0; }
+  .section-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    z-index: 1;
+  }
+  .section-h h3 {
+    margin: 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--mut);
+    flex: 1;
+  }
+  .param-body { padding: 10px 12px 16px; }
+  .param-group {
+    margin: 12px 0 6px;
+    font: 10px var(--mono);
+    color: var(--warn);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .param-row {
+    display: grid;
+    grid-template-columns: 1fr 90px;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0;
+    color: var(--mut);
+  }
+  .desk-tabs {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .desk-tabs .tab {
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--mut);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .desk-tabs .tab.on { color: var(--fg); border-color: var(--line); background: #1b222c; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px var(--mono);
+  }
+  th, td {
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  th { color: var(--mut); font-weight: 500; position: sticky; top: 36px; background: var(--panel); }
+  td.buy { color: var(--buy); }
+  td.sell { color: var(--sell); }
+  td.pos { color: var(--buy); }
+  td.neg { color: var(--bad); }
+  .log {
+    font: 11px/1.45 var(--mono);
+    color: var(--mut);
+    padding: 8px 12px;
+    white-space: pre-wrap;
+  }
+  footer {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 0 14px;
+    border-top: 1px solid var(--line);
+    background: #10141b;
+    font: 12px var(--mono);
+    overflow-x: auto;
+  }
+  footer b { color: var(--mut); font-weight: 500; margin-right: 4px; }
+  footer .pos { color: var(--buy); }
+  footer .neg { color: var(--bad); }
+  .disclaimer {
+    margin-left: auto;
+    color: var(--mut);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 44px auto 1fr 34px; }
+    aside { max-height: 180px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .bottom { grid-template-columns: 1fr; }
+    .params { border-right: 0; border-bottom: 1px solid var(--line); max-height: 240px; }
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100%; }
+    main { min-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Eve Trading Lab</h1>
+    <span class="brand">Smart Grid · paper</span>
+    <span id="modePill" class="pill">mode: live sim</span>
+    <span id="runPill" class="pill">bots idle</span>
+    <span id="clockPill" class="pill">—</span>
+    <div style="margin-left:auto; display:flex; gap:6px;">
+      <button id="btnReset" class="danger">Reset account</button>
+      <button id="btnCloseAll" class="danger">Close all</button>
+    </div>
+  </header>
+
+  <aside>
+    <div class="aside-head">
+      <h2>Automate</h2>
+      <button id="btnStartAll" class="primary" title="Start all instances">▶ All</button>
+      <button id="btnStopAll" title="Stop all instances">■ All</button>
+    </div>
+    <div id="botList" class="bot-list"></div>
+  </aside>
+
+  <main>
+    <section class="chart-wrap">
+      <div class="chart-bar">
+        <div class="tabs">
+          <button class="tab on" data-view="live">Live</button>
+          <button class="tab" data-view="backtest">Backtesting</button>
+        </div>
+        <select id="speedSel" title="Simulation speed">
+          <option value="1">1×</option>
+          <option value="4" selected>4×</option>
+          <option value="12">12×</option>
+          <option value="40">40×</option>
+        </select>
+        <select id="tfSel" title="Chart timeframe">
+          <option value="1">M1</option>
+          <option value="5" selected>M5</option>
+          <option value="15">M15</option>
+          <option value="60">H1</option>
+          <option value="240">H4</option>
+        </select>
+        <span id="chartTitle" class="pill">—</span>
+        <div id="pnlFloat" class="pnl-float">+$0.00 (0%)</div>
+      </div>
+      <canvas id="priceChart"></canvas>
+    </section>
+
+    <section class="bottom">
+      <div class="params">
+        <div class="section-h">
+          <h3>Parameters · <span id="paramTitle">—</span></h3>
+          <button id="btnApply" class="primary">Apply</button>
+          <button id="btnStartOne" class="buy">Start</button>
+          <button id="btnStopOne" class="sell">Stop</button>
+        </div>
+        <div class="param-body" id="paramBody"></div>
+      </div>
+
+      <div class="desk">
+        <div class="section-h">
+          <div class="desk-tabs" id="deskTabs">
+            <button class="tab on" data-desk="positions">Positions</button>
+            <button class="tab" data-desk="history">History</button>
+            <button class="tab" data-desk="equity">Equity</button>
+            <button class="tab" data-desk="journal">Journal</button>
+            <button class="tab" data-desk="log">Log</button>
+          </div>
+          <button id="btnManualBuy" class="buy">Buy</button>
+          <button id="btnManualSell" class="sell">Sell</button>
+        </div>
+        <div id="deskPositions"></div>
+        <div id="deskHistory" style="display:none"></div>
+        <canvas id="equityChart" style="display:none; height:220px; width:100%;"></canvas>
+        <div id="deskJournal" class="log" style="display:none"></div>
+        <div id="deskLog" class="log" style="display:none"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span><b>Balance</b><span id="fBal">—</span></span>
+    <span><b>Equity</b><span id="fEq">—</span></span>
+    <span><b>Margin</b><span id="fMar">—</span></span>
+    <span><b>Free</b><span id="fFree">—</span></span>
+    <span><b>Level</b><span id="fLvl">—</span></span>
+    <span><b>Unrealized</b><span id="fUnr">—</span></span>
+    <span class="disclaimer">Paper simulation only · not live brokerage · not financial advice</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ─── Symbol specs (pip size / quote conventions) ─── */
+const SYMBOLS = {
+  EURUSD: { bid: 1.0850, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  GBPUSD: { bid: 1.2650, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  USDJPY: { bid: 149.20, pip: 0.01,   digits: 3, volMult: 1e3, margin: 0.02 },
+  AUDUSD: { bid: 0.6620, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  AUDNZD: { bid: 1.0820, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  AUDCHF: { bid: 0.5750, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  EURAUD: { bid: 1.6400, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  EURGBP: { bid: 0.8580, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  GBPAUD: { bid: 1.9100, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  NZDUSD: { bid: 0.6120, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  USDCHF: { bid: 0.8850, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  USDCAD: { bid: 1.3580, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  XAUUSD: { bid: 2345.0, pip: 0.1,    digits: 2, volMult: 100, margin: 0.05 },
+  XBRUSD: { bid: 82.40,  pip: 0.01,   digits: 2, volMult: 100, margin: 0.05 },
+  US30:   { bid: 39850,  pip: 1,      digits: 1, volMult: 1,   margin: 0.05 },
+};
+
+const GRID_DEFAULT = {
+  MaxOpenBuy: 10,
+  MaxOpenSell: 10,
+  PipStep: 75,
+  StopLossPips: 475,
+  FirstVolume: 1000,
+  MaxSpread: 20,
+  AverageTakeProfit: 75,
+  IfCloseAllPositionsOnStop: false,
+  VolumeExponent: 1.3,
+  Debug: false,
+};
+
+/* Presets pulled from CTRADER .cbotset / history filenames */
+const PRESETS = [
+  { id: "sg-eurusd-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "EURUSD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 10, MaxOpenSell: 10, PipStep: 10, StopLossPips: 100, FirstVolume: 1000, MaxSpread: 3, AverageTakeProfit: 45, VolumeExponent: 3 } },
+  { id: "sg-nzdusd-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "NZDUSD", tf: 60,
+    params: { ...GRID_DEFAULT, PipStep: 75, StopLossPips: 475, FirstVolume: 1000, MaxSpread: 20, AverageTakeProfit: 75, VolumeExponent: 3.3 } },
+  { id: "sg-xbrusd-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "XBRUSD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 12, MaxOpenSell: 12, PipStep: 35, StopLossPips: 300, FirstVolume: 10, MaxSpread: 10, AverageTakeProfit: 35, IfCloseAllPositionsOnStop: true, VolumeExponent: 3.7 } },
+  { id: "sg-audnzd-m15", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "AUDNZD", tf: 15,
+    params: { ...GRID_DEFAULT, PipStep: 45, StopLossPips: 375, FirstVolume: 100, MaxSpread: 5, AverageTakeProfit: 45, VolumeExponent: 4 } },
+  { id: "sg-gbpaud-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "GBPAUD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 12, MaxOpenSell: 12, PipStep: 75, StopLossPips: 475, FirstVolume: 100, MaxSpread: 3, AverageTakeProfit: 75, VolumeExponent: 3 } },
+  { id: "sg-audchf-h1", strategy: "SmartGrid", label: "Smart Grid V4", symbol: "AUDCHF", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 7, MaxOpenSell: 7, PipStep: 75, StopLossPips: 275, FirstVolume: 3000, MaxSpread: 20, AverageTakeProfit: 20, VolumeExponent: 3 } },
+  { id: "sg-xauusd-h1", strategy: "SmartGrid", label: "Smart Grid V4", symbol: "XAUUSD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 9, MaxOpenSell: 9, PipStep: 1250, StopLossPips: 7500, FirstVolume: 10, MaxSpread: 20, AverageTakeProfit: 250, VolumeExponent: 1.3 } },
+  { id: "sg-us30-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "US30", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 8, MaxOpenSell: 8, PipStep: 10, StopLossPips: 100, FirstVolume: 1, MaxSpread: 3, AverageTakeProfit: 3, VolumeExponent: 1 } },
+  { id: "mart-xbrusd-h1", strategy: "Martingale", label: "Martingale Forex", symbol: "XBRUSD", tf: 60,
+    params: { MaxRisk: 125, TakeProfit: 5, ProfitFactor: 0.1, MartingaleCoeff: 7, MaxOrders: 10 } },
+  { id: "mart-eurusd-h1", strategy: "Martingale", label: "Martingale Forex", symbol: "EURUSD", tf: 60,
+    params: { MaxRisk: 50, TakeProfit: 8, ProfitFactor: 0.15, MartingaleCoeff: 2, MaxOrders: 6 } },
+];
+
+const TF_LABEL = { 1: "m1", 5: "m5", 15: "m15", 60: "h1", 240: "h4" };
+
+/* ─── RNG / market ─── */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+class Market {
+  constructor(seed = 42) {
+    this.rng = mulberry32(seed);
+    this.t = Date.UTC(2020, 2, 2, 0, 0, 0); // Mar 2020 era of original backtests
+    this.books = {};
+    for (const [sym, s] of Object.entries(SYMBOLS)) {
+      this.books[sym] = {
+        bid: s.bid,
+        ask: s.bid + s.pip * (sym.startsWith("X") || sym === "US30" ? 2 : 1.2),
+        candles: [],
+        atr: s.pip * (sym === "US30" ? 80 : sym.startsWith("XAU") ? 40 : 12),
+      };
+      this.seedCandles(sym, 600);
+    }
+  }
+  seedCandles(sym, n) {
+    const book = this.books[sym];
+    const spec = SYMBOLS[sym];
+    let px = book.bid;
+    let t = this.t - n * 60_000;
+    for (let i = 0; i < n; i++) {
+      const o = px;
+      const drift = (this.rng() - 0.5) * book.atr;
+      const c = o + drift;
+      const h = Math.max(o, c) + this.rng() * book.atr * 0.4;
+      const l = Math.min(o, c) - this.rng() * book.atr * 0.4;
+      const vol = 50 + this.rng() * 200;
+      book.candles.push({ t, o, h, l, c, vol });
+      px = c;
+      t += 60_000;
+    }
+    book.bid = px;
+    book.ask = px + spec.pip * (sym.startsWith("X") || sym === "US30" ? 2 : 1.2);
+  }
+  tick(minutes = 1) {
+    for (let m = 0; m < minutes; m++) {
+      this.t += 60_000;
+      for (const [sym, book] of Object.entries(this.books)) {
+        const spec = SYMBOLS[sym];
+        const last = book.candles[book.candles.length - 1];
+        const shock = (this.rng() - 0.48) * book.atr * (0.35 + this.rng());
+        const o = last.c;
+        const c = Math.max(spec.pip, o + shock);
+        const h = Math.max(o, c) + this.rng() * book.atr * 0.25;
+        const l = Math.min(o, c) - this.rng() * book.atr * 0.25;
+        const vol = 40 + this.rng() * 220;
+        book.candles.push({ t: this.t, o, h, l, c, vol });
+        if (book.candles.length > 800) book.candles.shift();
+        const spreadPips = (sym.startsWith("X") || sym === "US30") ? 1.5 + this.rng() * 2 : 0.8 + this.rng() * 1.5;
+        book.bid = c;
+        book.ask = c + spec.pip * spreadPips;
+        book.atr = book.atr * 0.97 + Math.abs(c - o) * 0.03;
+      }
+    }
+  }
+  quote(sym) { return this.books[sym]; }
+  spreadPips(sym) {
+    const q = this.books[sym], s = SYMBOLS[sym];
+    return (q.ask - q.bid) / s.pip;
+  }
+  aggregate(sym, tfMin) {
+    const src = this.books[sym].candles;
+    if (tfMin <= 1) return src.slice();
+    const out = [];
+    let cur = null;
+    for (const c of src) {
+      const bucket = Math.floor(c.t / (tfMin * 60_000)) * tfMin * 60_000;
+      if (!cur || cur.t !== bucket) {
+        cur = { t: bucket, o: c.o, h: c.h, l: c.l, c: c.c, vol: c.vol };
+        out.push(cur);
+      } else {
+        cur.h = Math.max(cur.h, c.h);
+        cur.l = Math.min(cur.l, c.l);
+        cur.c = c.c;
+        cur.vol += c.vol;
+      }
+    }
+    return out;
+  }
+}
+
+/* ─── Account / positions ─── */
+let posId = 1;
+class Account {
+  constructor(balance = 10000) {
+    this.balance = balance;
+    this.startBalance = balance;
+    this.leverage = 500;
+    this.positions = [];
+    this.history = [];
+    this.equityCurve = [{ t: 0, bal: balance, eq: balance }];
+  }
+  open({ symbol, side, volume, price, sl, tp, label, botId }) {
+    const p = {
+      id: posId++,
+      symbol, side, volume, entry: price,
+      sl: sl ?? null, tp: tp ?? null,
+      label, botId,
+      openedAt: market.t,
+      swap: 0,
+    };
+    this.positions.push(p);
+    return p;
+  }
+  close(id, price, reason = "manual") {
+    const i = this.positions.findIndex(p => p.id === id);
+    if (i < 0) return null;
+    const p = this.positions[i];
+    const pnl = this.moneyPnl(p, price);
+    this.balance += pnl;
+    this.positions.splice(i, 1);
+    const rec = { ...p, exit: price, pnl, reason, closedAt: market.t };
+    this.history.unshift(rec);
+    if (this.history.length > 500) this.history.pop();
+    return rec;
+  }
+  closeBotSide(botId, symbol, side, price, reason) {
+    const ids = this.positions.filter(p => p.botId === botId && p.symbol === symbol && p.side === side).map(p => p.id);
+    return ids.map(id => this.close(id, price, reason)).filter(Boolean);
+  }
+  pnlPips(p, price) {
+    const s = SYMBOLS[p.symbol];
+    const dir = p.side === "Buy" ? 1 : -1;
+    return dir * (price - p.entry) / s.pip;
+  }
+  moneyPnl(p, price) {
+    // Paper PnL: pips × (volume / contract units). Relative $ units for sim.
+    const pips = this.pnlPips(p, price);
+    const pipValue = p.volume / SYMBOLS[p.symbol].volMult;
+    return pips * pipValue;
+  }
+  markPrice(p) {
+    const q = market.quote(p.symbol);
+    return p.side === "Buy" ? q.bid : q.ask;
+  }
+  unrealized() {
+    return this.positions.reduce((a, p) => a + this.moneyPnl(p, this.markPrice(p)), 0);
+  }
+  marginUsed() {
+    return this.positions.reduce((a, p) => {
+      const s = SYMBOLS[p.symbol];
+      const bid = market.quote(p.symbol).bid;
+      // Forex: volume is base units (1000 ≈ 0.01 lot). Metals/index: volume / volMult lots.
+      const notional = (p.volume / s.volMult) * bid * (s.volMult >= 1e3 ? s.volMult : s.volMult);
+      return a + notional / this.leverage;
+    }, 0);
+  }
+  equity() { return this.balance + this.unrealized(); }
+  snapshot() {
+    this.equityCurve.push({ t: market.t, bal: this.balance, eq: this.equity() });
+    if (this.equityCurve.length > 1200) this.equityCurve.shift();
+  }
+}
+
+/* ─── Strategies ─── */
+function gridVolume(first, exponent, count) {
+  return Math.max(1, Math.round(first * Math.pow(exponent, count)));
+}
+
+class SmartGridBot {
+  constructor(inst, account) {
+    this.inst = inst;
+    this.account = account;
+    this.lastLog = 0;
+  }
+  positions(side) {
+    return this.account.positions.filter(p => p.botId === this.inst.id && p.side === side);
+  }
+  avgEntry(side) {
+    const ps = this.positions(side);
+    if (!ps.length) return null;
+    let wv = 0, w = 0;
+    for (const p of ps) { wv += p.entry * p.volume; w += p.volume; }
+    return wv / w;
+  }
+  extremeEntry(side, mode) {
+    const ps = this.positions(side);
+    if (!ps.length) return null;
+    return mode === "min" ? Math.min(...ps.map(p => p.entry)) : Math.max(...ps.map(p => p.entry));
+  }
+  step() {
+    const { symbol, params: P } = this.inst;
+    const s = SYMBOLS[symbol];
+    const q = market.quote(symbol);
+    const spread = market.spreadPips(symbol);
+    if (spread > P.MaxSpread) {
+      if (P.Debug) log(`${this.inst.id}: spread ${spread.toFixed(1)} > max`);
+      return;
+    }
+    const buys = this.positions("Buy");
+    const sells = this.positions("Sell");
+
+    // Basket take-profit on average entry
+    if (buys.length) {
+      const avg = this.avgEntry("Buy");
+      if (q.bid >= avg + P.AverageTakeProfit * s.pip) {
+        this.account.closeBotSide(this.inst.id, symbol, "Buy", q.bid, "grid-avg-tp");
+        journal(`${this.inst.label} ${symbol}: closed BUY basket @ avg TP`);
+      }
+    }
+    if (sells.length) {
+      const avg = this.avgEntry("Sell");
+      if (q.ask <= avg - P.AverageTakeProfit * s.pip) {
+        this.account.closeBotSide(this.inst.id, symbol, "Sell", q.ask, "grid-avg-tp");
+        journal(`${this.inst.label} ${symbol}: closed SELL basket @ avg TP`);
+      }
+    }
+
+    // Stop loss per position
+    for (const p of [...this.positions("Buy"), ...this.positions("Sell")]) {
+      const px = this.account.markPrice(p);
+      const pips = this.account.pnlPips(p, px);
+      if (pips <= -P.StopLossPips) {
+        this.account.close(p.id, px, "stop-loss");
+        journal(`${symbol} #${p.id} stop-loss (${pips.toFixed(1)} pips)`);
+        if (P.IfCloseAllPositionsOnStop) {
+          this.account.closeBotSide(this.inst.id, symbol, p.side, px, "close-all-on-stop");
+        }
+      }
+    }
+
+    // Refresh after closes
+    const buys2 = this.positions("Buy");
+    const sells2 = this.positions("Sell");
+
+    // Seed first legs
+    if (!buys2.length && P.MaxOpenBuy > 0) {
+      this.open("Buy", P.FirstVolume, q.ask);
+    }
+    if (!sells2.length && P.MaxOpenSell > 0) {
+      this.open("Sell", P.FirstVolume, q.bid);
+    }
+
+    // Grid adds
+    const buys3 = this.positions("Buy");
+    if (buys3.length && buys3.length < P.MaxOpenBuy) {
+      const lowest = this.extremeEntry("Buy", "min");
+      if (q.ask <= lowest - P.PipStep * s.pip) {
+        const vol = gridVolume(P.FirstVolume, P.VolumeExponent, buys3.length);
+        this.open("Buy", vol, q.ask);
+      }
+    }
+    const sells3 = this.positions("Sell");
+    if (sells3.length && sells3.length < P.MaxOpenSell) {
+      const highest = this.extremeEntry("Sell", "max");
+      if (q.bid >= highest + P.PipStep * s.pip) {
+        const vol = gridVolume(P.FirstVolume, P.VolumeExponent, sells3.length);
+        this.open("Sell", vol, q.bid);
+      }
+    }
+  }
+  open(side, volume, price) {
+    const { symbol, params: P } = this.inst;
+    const s = SYMBOLS[symbol];
+    const sl = side === "Buy" ? price - P.StopLossPips * s.pip : price + P.StopLossPips * s.pip;
+    const p = this.account.open({
+      symbol, side, volume, price, sl,
+      tp: null,
+      label: `cBot: ${this.inst.label}`,
+      botId: this.inst.id,
+    });
+    log(`${this.inst.id} open ${side} ${volume} ${symbol} @ ${price.toFixed(s.digits)}`);
+    return p;
+  }
+}
+
+class MartingaleBot {
+  constructor(inst, account) {
+    this.inst = inst;
+    this.account = account;
+    this.dir = "Buy";
+    this.level = 0;
+    this.baseVol = 1000;
+  }
+  mine() {
+    return this.account.positions.filter(p => p.botId === this.inst.id);
+  }
+  step() {
+    const { symbol, params: P } = this.inst;
+    const s = SYMBOLS[symbol];
+    const q = market.quote(symbol);
+    const open = this.mine();
+
+    if (!open.length) {
+      this.level = 0;
+      this.dir = market.books[symbol].candles.at(-1).c >= market.books[symbol].candles.at(-2).c ? "Buy" : "Sell";
+      const price = this.dir === "Buy" ? q.ask : q.bid;
+      const tp = this.dir === "Buy" ? price + P.TakeProfit * s.pip : price - P.TakeProfit * s.pip;
+      this.account.open({
+        symbol, side: this.dir, volume: this.baseVol, price, tp,
+        sl: null, label: `cBot: ${this.inst.label}`, botId: this.inst.id,
+      });
+      return;
+    }
+
+    // Basket management
+    const side = open[0].side;
+    let wv = 0, w = 0;
+    for (const p of open) { wv += p.entry * p.volume; w += p.volume; }
+    const avg = wv / w;
+    const px = side === "Buy" ? q.bid : q.ask;
+    const pips = (side === "Buy" ? 1 : -1) * (px - avg) / s.pip;
+
+    if (pips >= P.TakeProfit) {
+      for (const p of [...open]) this.account.close(p.id, px, "mart-tp");
+      journal(`${symbol} martingale basket TP (+${pips.toFixed(1)} pips)`);
+      this.level = 0;
+      return;
+    }
+    if (pips <= -P.MaxRisk) {
+      for (const p of [...open]) this.account.close(p.id, px, "mart-max-risk");
+      journal(`${symbol} martingale max risk cut`);
+      this.level = 0;
+      return;
+    }
+
+    // Add martingale layer on adverse move
+    if (open.length < P.MaxOrders && pips <= -(P.TakeProfit * (1 + this.level * P.ProfitFactor))) {
+      this.level = open.length;
+      const vol = Math.round(this.baseVol * Math.pow(P.MartingaleCoeff / 2, this.level));
+      const price = side === "Buy" ? q.ask : q.bid;
+      this.account.open({
+        symbol, side, volume: Math.max(1, vol), price,
+        tp: null, sl: null, label: `cBot: ${this.inst.label}`, botId: this.inst.id,
+      });
+      log(`${this.inst.id} martingale add L${this.level} vol=${vol}`);
+    }
+  }
+}
+
+/* ─── App state ─── */
+const market = new Market(7);
+const account = new Account(10000);
+const instances = PRESETS.map(p => ({
+  ...p,
+  params: { ...p.params },
+  running: false,
+  engine: null,
+}));
+let selectedId = instances[0].id;
+let viewMode = "live";
+let deskTab = "positions";
+let chartTf = 5;
+let speed = 4;
+let logs = [];
+let journals = [];
+let raf = 0;
+let accum = 0;
+let lastTs = performance.now();
+
+function log(msg) {
+  const line = `[${fmtTime(market.t)}] ${msg}`;
+  logs.unshift(line);
+  if (logs.length > 300) logs.pop();
+}
+function journal(msg) {
+  journals.unshift(`[${fmtTime(market.t)}] ${msg}`);
+  if (journals.length > 200) journals.pop();
+  log(msg);
+}
+function fmtTime(t) {
+  const d = new Date(t);
+  return d.toISOString().replace("T", " ").slice(0, 16);
+}
+function fmtMoney(n) {
+  const sign = n < 0 ? "-" : "";
+  return sign + "$" + Math.abs(n).toFixed(2);
+}
+function fmtPx(sym, n) {
+  return n.toFixed(SYMBOLS[sym].digits);
+}
+
+function getSelected() {
+  return instances.find(i => i.id === selectedId);
+}
+
+function startInstance(inst) {
+  if (inst.running) return;
+  inst.running = true;
+  inst.engine = inst.strategy === "Martingale"
+    ? new MartingaleBot(inst, account)
+    : new SmartGridBot(inst, account);
+  journal(`Started ${inst.label} · ${inst.symbol} ${TF_LABEL[inst.tf] || inst.tf}`);
+  renderBots();
+  updatePills();
+}
+function stopInstance(inst) {
+  if (!inst.running) return;
+  inst.running = false;
+  inst.engine = null;
+  journal(`Stopped ${inst.label} · ${inst.symbol}`);
+  renderBots();
+  updatePills();
+}
+
+/* ─── UI render ─── */
+function renderBots() {
+  const el = document.getElementById("botList");
+  const groups = {};
+  for (const inst of instances) {
+    (groups[inst.label] ||= []).push(inst);
+  }
+  el.innerHTML = "";
+  for (const [label, list] of Object.entries(groups)) {
+    const g = document.createElement("div");
+    g.className = "bot-group";
+    g.textContent = label;
+    el.appendChild(g);
+    for (const inst of list) {
+      const row = document.createElement("div");
+      row.className = "bot-item" + (inst.id === selectedId ? " active" : "");
+      row.innerHTML = `
+        <div>
+          <div class="sym">${inst.symbol}</div>
+          <div class="meta">${TF_LABEL[inst.tf] || inst.tf} · ${inst.strategy}</div>
+        </div>
+        <button class="icon-btn" data-act="select" title="Parameters">⚙</button>
+        <button class="icon-btn ${inst.running ? "stop running" : "play"}" data-act="toggle">${inst.running ? "■" : "▶"}</button>`;
+      row.querySelector('[data-act="select"]').onclick = (e) => { e.stopPropagation(); selectInst(inst.id); };
+      row.querySelector('[data-act="toggle"]').onclick = (e) => {
+        e.stopPropagation();
+        selectInst(inst.id);
+        if (inst.running) stopInstance(inst); else startInstance(inst);
+      };
+      row.onclick = () => selectInst(inst.id);
+      el.appendChild(row);
+    }
+  }
+}
+
+function selectInst(id) {
+  selectedId = id;
+  renderBots();
+  renderParams();
+}
+
+function renderParams() {
+  const inst = getSelected();
+  document.getElementById("paramTitle").textContent = `${inst.symbol} · ${inst.label}`;
+  const body = document.getElementById("paramBody");
+  const defs = inst.strategy === "Martingale" ? [
+    ["Martingale", ["MaxRisk", "TakeProfit", "ProfitFactor", "MartingaleCoeff", "MaxOrders"]],
+  ] : [
+    ["Basic Setup", ["MaxOpenBuy", "MaxOpenSell", "PipStep", "StopLossPips", "FirstVolume", "MaxSpread", "AverageTakeProfit"]],
+    ["Advanced Setup", ["VolumeExponent", "IfCloseAllPositionsOnStop", "Debug"]],
+  ];
+  let html = "";
+  for (const [title, keys] of defs) {
+    html += `<div class="param-group">${title}</div>`;
+    for (const k of keys) {
+      const v = inst.params[k];
+      if (typeof v === "boolean") {
+        html += `<label class="param-row"><span>${k}</span>
+          <select data-k="${k}"><option value="false" ${!v ? "selected" : ""}>No</option>
+          <option value="true" ${v ? "selected" : ""}>Yes</option></select></label>`;
+      } else {
+        html += `<label class="param-row"><span>${prettyParam(k)}</span>
+          <input type="number" step="any" data-k="${k}" value="${v}"></label>`;
+      }
+    }
+  }
+  body.innerHTML = html;
+}
+
+function prettyParam(k) {
+  return ({
+    MaxOpenBuy: "Maximum open buy",
+    MaxOpenSell: "Maximum open sell",
+    PipStep: "Pip step",
+    StopLossPips: "Stop loss pips",
+    FirstVolume: "First order volume",
+    MaxSpread: "Max spread allowed",
+    AverageTakeProfit: "Target profit (avg basket)",
+    VolumeExponent: "Volume exponent",
+    IfCloseAllPositionsOnStop: "Close all on stop",
+    Debug: "Debug flag",
+    MaxRisk: "Max risk (pips)",
+    TakeProfit: "Take profit (pips)",
+    ProfitFactor: "Profit factor",
+    MartingaleCoeff: "Martingale coeff",
+    MaxOrders: "Max orders",
+  })[k] || k;
+}
+
+function applyParams() {
+  const inst = getSelected();
+  document.querySelectorAll("#paramBody [data-k]").forEach(el => {
+    const k = el.dataset.k;
+    let v = el.value;
+    if (v === "true" || v === "false") v = v === "true";
+    else v = Number(v);
+    inst.params[k] = v;
+  });
+  log(`Applied params → ${inst.id}`);
+  journal(`Parameters applied for ${inst.symbol}`);
+}
+
+function renderDesk() {
+  const show = (id) => {
+    for (const x of ["deskPositions", "deskHistory", "equityChart", "deskJournal", "deskLog"]) {
+      document.getElementById(x).style.display = x === id ? (x === "equityChart" ? "block" : "") : "none";
+    }
+  };
+  if (deskTab === "positions") {
+    show("deskPositions");
+    const rows = account.positions.map(p => {
+      const px = account.markPrice(p);
+      const pnl = account.moneyPnl(p, px);
+      const pips = account.pnlPips(p, px);
+      return `<tr>
+        <td>${p.symbol}</td>
+        <td>${p.volume}</td>
+        <td class="${p.side === "Buy" ? "buy" : "sell"}">${p.side}</td>
+        <td>${fmtPx(p.symbol, p.entry)}</td>
+        <td>${p.tp != null ? fmtPx(p.symbol, p.tp) : "—"}</td>
+        <td>${p.sl != null ? fmtPx(p.symbol, p.sl) : "—"}</td>
+        <td>${p.label}</td>
+        <td class="${pips >= 0 ? "pos" : "neg"}">${pips.toFixed(1)}</td>
+        <td class="${pnl >= 0 ? "pos" : "neg"}">${fmtMoney(pnl)}</td>
+        <td><button data-close="${p.id}">×</button></td>
+      </tr>`;
+    }).join("");
+    document.getElementById("deskPositions").innerHTML = `
+      <table>
+        <thead><tr>
+          <th>Symbol</th><th>Vol</th><th>Dir</th><th>Entry</th><th>T/P</th><th>S/L</th>
+          <th>Label</th><th>Pips</th><th>Net $</th><th></th>
+        </tr></thead>
+        <tbody>${rows || `<tr><td colspan="10" style="color:var(--mut)">No open positions</td></tr>`}</tbody>
+      </table>`;
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => {
+        const p = account.positions.find(x => x.id === Number(btn.dataset.close));
+        if (p) account.close(p.id, account.markPrice(p), "manual");
+        renderAll();
+      };
+    });
+  } else if (deskTab === "history") {
+    show("deskHistory");
+    const rows = account.history.slice(0, 80).map(p => `<tr>
+      <td>${p.symbol}</td><td class="${p.side === "Buy" ? "buy" : "sell"}">${p.side}</td>
+      <td>${p.volume}</td><td>${fmtPx(p.symbol, p.entry)}</td><td>${fmtPx(p.symbol, p.exit)}</td>
+      <td class="${p.pnl >= 0 ? "pos" : "neg"}">${fmtMoney(p.pnl)}</td><td>${p.reason}</td>
+    </tr>`).join("");
+    document.getElementById("deskHistory").innerHTML = `
+      <table><thead><tr><th>Symbol</th><th>Dir</th><th>Vol</th><th>Entry</th><th>Exit</th><th>PnL</th><th>Reason</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" style="color:var(--mut)">No history yet</td></tr>`}</tbody></table>`;
+  } else if (deskTab === "equity") {
+    show("equityChart");
+    drawEquity();
+  } else if (deskTab === "journal") {
+    show("deskJournal");
+    document.getElementById("deskJournal").textContent = journals.join("\n") || "Journal empty.";
+  } else if (deskTab === "log") {
+    show("deskLog");
+    document.getElementById("deskLog").textContent = logs.join("\n") || "Log empty.";
+  }
+}
+
+function updateFooter() {
+  const eq = account.equity();
+  const unr = account.unrealized();
+  const mar = account.marginUsed();
+  const free = eq - mar;
+  const lvl = mar > 0 ? (eq / mar) * 100 : 0;
+  document.getElementById("fBal").textContent = fmtMoney(account.balance);
+  document.getElementById("fEq").textContent = fmtMoney(eq);
+  document.getElementById("fMar").textContent = fmtMoney(mar);
+  document.getElementById("fFree").textContent = fmtMoney(free);
+  document.getElementById("fLvl").textContent = mar > 0 ? lvl.toFixed(2) + "%" : "—";
+  const unrEl = document.getElementById("fUnr");
+  unrEl.textContent = fmtMoney(unr);
+  unrEl.className = unr >= 0 ? "pos" : "neg";
+
+  const pnl = eq - account.startBalance;
+  const pct = (pnl / account.startBalance) * 100;
+  const fl = document.getElementById("pnlFloat");
+  fl.textContent = `${pnl >= 0 ? "+" : ""}${fmtMoney(pnl)} (${pct.toFixed(1)}%)`;
+  fl.className = "pnl-float" + (pnl < 0 ? " neg" : "");
+}
+
+function updatePills() {
+  const n = instances.filter(i => i.running).length;
+  const run = document.getElementById("runPill");
+  run.textContent = n ? `${n} bot${n > 1 ? "s" : ""} running` : "bots idle";
+  run.className = "pill" + (n ? " on" : "");
+  document.getElementById("modePill").textContent = "mode: " + (viewMode === "live" ? "live sim" : "backtest");
+  document.getElementById("clockPill").textContent = fmtTime(market.t);
+}
+
+/* ─── Charts ─── */
+function drawPrice() {
+  const canvas = document.getElementById("priceChart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.floor(rect.width * dpr);
+  canvas.height = Math.floor(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const inst = getSelected();
+  const sym = inst.symbol;
+  const candles = market.aggregate(sym, chartTf).slice(-120);
+  if (candles.length < 2) return;
+
+  const padL = 8, padR = 64, padT = 52, padB = 28;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  let lo = Infinity, hi = -Infinity;
+  for (const c of candles) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
+  const span = (hi - lo) || 1;
+  lo -= span * 0.05; hi += span * 0.05;
+  const y = (p) => padT + (1 - (p - lo) / (hi - lo)) * plotH;
+  const x = (i) => padL + (i + 0.5) * (plotW / candles.length);
+  const candleW = Math.max(2, plotW / candles.length * 0.7);
+
+  // grid
+  ctx.strokeStyle = "rgba(255,255,255,.05)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    const gy = padT + (plotH * i) / 5;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+  }
+
+  // volume
+  const maxVol = Math.max(...candles.map(c => c.vol));
+  for (let i = 0; i < candles.length; i++) {
+    const c = candles[i];
+    const vh = (c.vol / maxVol) * plotH * 0.18;
+    ctx.fillStyle = "rgba(74,163,255,.25)";
+    ctx.fillRect(x(i) - candleW / 2, padT + plotH - vh, candleW, vh);
+  }
+
+  // candles
+  for (let i = 0; i < candles.length; i++) {
+    const c = candles[i];
+    const up = c.c >= c.o;
+    ctx.strokeStyle = up ? "#3dcc8c" : "#e07a4a";
+    ctx.fillStyle = up ? "#3dcc8c" : "#e07a4a";
+    const xc = x(i);
+    ctx.beginPath();
+    ctx.moveTo(xc, y(c.h));
+    ctx.lineTo(xc, y(c.l));
+    ctx.stroke();
+    const top = y(Math.max(c.o, c.c));
+    const bot = y(Math.min(c.o, c.c));
+    ctx.fillRect(xc - candleW / 2, top, candleW, Math.max(1, bot - top));
+  }
+
+  // open position levels for this symbol
+  const mine = account.positions.filter(p => p.symbol === sym);
+  for (const p of mine) {
+    ctx.strokeStyle = p.side === "Buy" ? "rgba(61,204,140,.55)" : "rgba(224,122,74,.55)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, y(p.entry));
+    ctx.lineTo(W - padR, y(p.entry));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // price label
+  const bid = market.quote(sym).bid;
+  const yy = y(bid);
+  ctx.fillStyle = "#e07a4a";
+  ctx.fillRect(W - padR + 4, yy - 8, padR - 8, 16);
+  ctx.fillStyle = "#fff";
+  ctx.font = "11px IBM Plex Mono, monospace";
+  ctx.fillText(fmtPx(sym, bid), W - padR + 8, yy + 4);
+
+  const titleEl = document.getElementById("chartTitle");
+  if (titleEl) titleEl.textContent = `${sym}, ${TF_LABEL[chartTf] || chartTf} · ${inst.label}`;
+}
+
+function drawEquity() {
+  const canvas = document.getElementById("equityChart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const parent = canvas.parentElement.getBoundingClientRect();
+  const Wcss = parent.width || 600;
+  const Hcss = 220;
+  canvas.width = Math.floor(Wcss * dpr);
+  canvas.height = Math.floor(Hcss * dpr);
+  canvas.style.width = Wcss + "px";
+  canvas.style.height = Hcss + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, Wcss, Hcss);
+  const data = account.equityCurve;
+  if (data.length < 2) return;
+  const pad = 16;
+  let lo = Infinity, hi = -Infinity;
+  for (const d of data) { lo = Math.min(lo, d.bal, d.eq); hi = Math.max(hi, d.bal, d.eq); }
+  const span = (hi - lo) || 1;
+  lo -= span * 0.05; hi += span * 0.05;
+  const x = (i) => pad + (i / (data.length - 1)) * (Wcss - pad * 2);
+  const y = (v) => pad + (1 - (v - lo) / (hi - lo)) * (Hcss - pad * 2);
+
+  const stroke = (key, color) => {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    data.forEach((d, i) => {
+      const yy = y(d[key]);
+      if (i === 0) ctx.moveTo(x(i), yy); else ctx.lineTo(x(i), yy);
+    });
+    ctx.stroke();
+  };
+  stroke("eq", "#e8edf4");
+  stroke("bal", "#e6c35c");
+  ctx.fillStyle = "#8b96a8";
+  ctx.font = "11px IBM Plex Mono, monospace";
+  ctx.fillText("Equity", pad, 12);
+  ctx.fillStyle = "#e6c35c";
+  ctx.fillText("Balance", pad + 56, 12);
+}
+
+function renderAll() {
+  renderDesk();
+  updateFooter();
+  updatePills();
+  drawPrice();
+  if (deskTab === "equity") drawEquity();
+}
+
+/* ─── Loop ─── */
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  accum += dt * speed;
+  let steps = 0;
+  while (accum >= 1 && steps < 20) {
+    accum -= 1;
+    steps++;
+    market.tick(1);
+    for (const inst of instances) {
+      if (inst.running && inst.engine) {
+        try { inst.engine.step(); } catch (e) { log("bot error: " + e.message); }
+      }
+    }
+    // Hit individual TPs for martingale singles
+    for (const p of [...account.positions]) {
+      if (p.tp == null) continue;
+      const px = account.markPrice(p);
+      if ((p.side === "Buy" && px >= p.tp) || (p.side === "Sell" && px <= p.tp)) {
+        account.close(p.id, px, "take-profit");
+      }
+    }
+    if (steps % 5 === 0) account.snapshot();
+  }
+  renderAll();
+  raf = requestAnimationFrame(frame);
+}
+
+/* ─── Wire UI ─── */
+document.getElementById("btnStartAll").onclick = () => instances.forEach(startInstance);
+document.getElementById("btnStopAll").onclick = () => instances.forEach(stopInstance);
+document.getElementById("btnApply").onclick = applyParams;
+document.getElementById("btnStartOne").onclick = () => startInstance(getSelected());
+document.getElementById("btnStopOne").onclick = () => stopInstance(getSelected());
+document.getElementById("btnCloseAll").onclick = () => {
+  for (const p of [...account.positions]) account.close(p.id, account.markPrice(p), "close-all");
+  journal("Closed all positions");
+  renderAll();
+};
+document.getElementById("btnReset").onclick = () => {
+  instances.forEach(stopInstance);
+  account.positions = [];
+  account.history = [];
+  account.balance = account.startBalance;
+  account.equityCurve = [{ t: market.t, bal: account.balance, eq: account.balance }];
+  journals = []; logs = [];
+  journal("Account reset to " + fmtMoney(account.startBalance));
+  renderAll();
+};
+document.getElementById("btnManualBuy").onclick = () => {
+  const inst = getSelected();
+  const q = market.quote(inst.symbol);
+  const vol = inst.params.FirstVolume || inst.params.Volume || 1000;
+  account.open({ symbol: inst.symbol, side: "Buy", volume: vol, price: q.ask, label: "manual", botId: "manual" });
+  renderAll();
+};
+document.getElementById("btnManualSell").onclick = () => {
+  const inst = getSelected();
+  const q = market.quote(inst.symbol);
+  const vol = inst.params.FirstVolume || inst.params.Volume || 1000;
+  account.open({ symbol: inst.symbol, side: "Sell", volume: vol, price: q.bid, label: "manual", botId: "manual" });
+  renderAll();
+};
+document.getElementById("speedSel").onchange = (e) => { speed = Number(e.target.value); };
+document.getElementById("tfSel").onchange = (e) => { chartTf = Number(e.target.value); drawPrice(); };
+document.querySelectorAll(".chart-bar .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".chart-bar .tab").forEach(t => t.classList.remove("on"));
+    tab.classList.add("on");
+    viewMode = tab.dataset.view;
+    if (viewMode === "backtest") speed = 40;
+    document.getElementById("speedSel").value = String(speed);
+    updatePills();
+  };
+});
+document.querySelectorAll("#deskTabs .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll("#deskTabs .tab").forEach(t => t.classList.remove("on"));
+    tab.classList.add("on");
+    deskTab = tab.dataset.desk;
+    renderDesk();
+  };
+});
+window.addEventListener("resize", () => { drawPrice(); if (deskTab === "equity") drawEquity(); });
+
+/* boot */
+renderBots();
+renderParams();
+account.snapshot();
+journal("Eve Trading Lab ready — paper Smart Grid / Martingale environment.");
+journal("Presets loaded from CTRADER Smart Grid V3/V4 and Martingale .cbotset archives.");
+renderAll();
+raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
