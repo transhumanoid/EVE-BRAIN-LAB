@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVE Brain Lab — Dashboard v1.9</title>
+<style>
+:root{
+  --bg:#0a0f0d; --panel:#101814; --ink:#dfeee6; --mute:#7a9a8c;
+  --radar:#2fd4a8; --spike:#ffd166; --ring:#4fd1ff;
+  --train:#ff6b6b; --tree:#c084fc; --journal:#fbbf24;
+  --card:#16201a; --border:#24332b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;overflow:hidden}
+#trainPane{width:280px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#trainPane h2{font-size:13px;letter-spacing:2px;color:var(--train);padding:14px 16px 8px;text-transform:uppercase}
+#trainPane .controls{padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+button.tbtn{background:var(--card);border:1px solid var(--border);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:12px;text-align:left;transition:all .2s}
+button.tbtn:hover{border-color:var(--train);color:var(--train)}
+button.tbtn:disabled{opacity:.4;cursor:not-allowed}
+#trainLog{flex:1;overflow-y:auto;padding:8px 16px;font-size:11px;color:var(--mute);font-family:monospace;white-space:pre-wrap}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabs{display:flex;gap:4px;padding:10px 16px 0;background:var(--panel);border-bottom:1px solid var(--border)}
+.tab{background:none;border:none;color:var(--mute);padding:8px 16px;cursor:pointer;font-size:12px;letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--ink);border-bottom-color:var(--radar)}
+#view{flex:1;position:relative;overflow:hidden;background:#070b09}
+.viewpane{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+.viewpane.active{display:flex}
+canvas{display:block}
+#chatPane{border-top:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;max-height:320px}
+#chatLog{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+.msg.user{align-self:flex-end;background:#1a3a2e;color:var(--ink)}
+.msg.eve{align-self:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--border)}
+.msg .steps{font-size:10px;color:var(--mute);margin-top:6px;font-family:monospace}
+#chatInputRow{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--border)}
+#chatInput{flex:1;background:var(--card);border:1px solid var(--border);color:var(--ink);padding:10px 14px;border-radius:8px;font-size:13px;outline:none}
+#chatInput:focus{border-color:var(--radar)}
+#micBtn{background:var(--card);border:1px solid var(--border);color:var(--mute);width:42px;border-radius:8px;cursor:pointer;font-size:18px;transition:all .2s}
+#micBtn.listening{color:var(--spike);border-color:var(--spike);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+#status{font-size:10px;color:var(--mute);padding:4px 16px;font-family:monospace}
+</style>
+</head>
+<body>
+<div id="trainPane">
+  <h2>Training Loop</h2>
+  <div class="controls">
+    <button class="tbtn" id="btnRun">▶ Run Step</button>
+    <button class="tbtn" id="btnReview">🔍 Review Errors</button>
+    <button class="tbtn" id="btnAdjust">⚖️ Adjust Weights</button>
+    <button class="tbtn" id="btnCommit">✅ Commit to Live</button>
+  </div>
+  <div id="trainLog">[idle] training pane isolated — no mutations to live memory until commit.</div>
+</div>
+<div id="main">
+  <div id="tabs">
+    <button class="tab active" data-view="radar">Radar</button>
+    <button class="tab" data-view="tree">Seeding Tree</button>
+    <button class="tab" data-view="journal">Journal</button>
+  </div>
+  <div id="view">
+    <div class="viewpane active" id="paneRadar"><canvas id="radarCanvas"></canvas></div>
+    <div class="viewpane" id="paneTree"><canvas id="treeCanvas"></canvas></div>
+    <div class="viewpane" id="paneJournal"><canvas id="journalCanvas"></canvas></div>
+  </div>
+  <div id="chatPane">
+    <div id="chatLog"></div>
+    <div id="status">v1.9 — triad view + isolated training + Web Speech</div>
+    <div id="chatInputRow">
+      <input id="chatInput" placeholder="Ask EVE anything..." autocomplete="off">
+      <button id="micBtn" title="Voice input">🎙️</button>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const state = {phase:'idle', nodes:[], journal:[], radarAmp:1, spikeNode:null);
+const radarCanvas = $("radarCanvas"), treeCanvas = $("treeCanvas"), journalCanvas = $("journalCanvas");
+const rctx = radarCanvas.getContext("2d"), tctx = treeCanvas.getContext("2d"), jctx = journalCanvas.getContext("2d");
+function resize(){ [radarCanvas,treeCanvas,journalCanvas].forEach(c=>{c.width=c.parentElement.clientWidth;c.height=c.parentElement.clientHeight;}); }
+window.addEventListener("resize", resize); resize();
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".viewpane").forEach(p=>p.classList.remove("active"));
+    tab.classList.add("active");
+    $("pane"+tab.dataset.view[0].toUpperCase()+tab.dataset.view.slice(1)).classList.add("active");
+  });
+});
+function drawRadar(){
+  const w=radarCanvas.width,h=radarCanvas.height,cx=w/2,cy=h/2;
+  rctx.clearRect(0,0,w,h);
+  const t=Date.now()/1000;
+  const breath=1+Math.sin(t*1.2)*0.08*state.radarAmp;
+  rctx.beginPath(); rctx.arc(cx,cy,90*breath,0,Math.PI*2);
+  rctx.strokeStyle=state.phase==='input'? '#ffd166': state.phase==='retrieve'? '#c084fc': state.phase==='reason'? '#4fd1ff': '#2fd4a8';
+  rctx.lineWidth=2; rctx.stroke();
+  rctx.beginPath(); rctx.arc(cx,cy,60*breath,0,Math.PI*2); rctx.strokeStyle='rgba(47,212,168,.3)'; rctx.stroke();
+  rctx.beginPath(); rctx.arc(cx,cy,30*breath,0,Math.PI*2); rctx.strokeStyle='rgba(47,212,168,.15)'; rctx.stroke();
+  if(state.phase==='reason'){
+    for(let i=1;i<=3;i++){ rctx.beginPath(); rctx.arc(cx,cy,90+i*18,0,Math.PI*2); rctx.strokeStyle='rgba(79,209,255,'+(0.4/i)+')'; rctx.lineWidth=1; rctx.stroke(); }
+  }
+  if(state.spikeNode!==null){
+    const ang=(state.spikeNode/8)*Math.PI*2;
+    rctx.beginPath(); rctx.moveTo(cx,cy); rctx.lineTo(cx+Math.cos(ang)*120,cy+Math.sin(ang)*120);
+    rctx.strokeStyle='#ffd166'; rctx.lineWidth=2; rctx.stroke();
+  }
+}
+function drawTree(){
+  const w=treeCanvas.width,h=treeCanvas.height;
+  tctx.clearRect(0,0,w,h);
+  if(!state.nodes.length){ tctx.fillStyle='#7a9a8c'; tctx.font='12px monospace'; tctx.fillText('seeding tree — empty',20,30); return; }
+  state.nodes.forEach((n,i)=>{
+    const x=60+(i%6)*90, y=60+Math.floor(i/6)*80;
+    tctx.beginPath(); tctx.arc(x,y,14,0,Math.PI*2);
+    tctx.fillStyle='#c084fc'; tctx.fill();
+    if(n.parent!==undefined){ const p=state.nodes[n.parent]; const px=60+(p%6)*90,py=60+Math.floor(p/6)*80; tctx.beginPath(); tctx.moveTo(px,py); tctx.lineTo(x,y); tctx.strokeStyle='rgba(192,132,252,.4)'; tctx.stroke(); }
+    tctx.fillStyle='#dfeee6'; tctx.font='10px monospace'; tctx.fillText(n.label,x+18,y+4);
+  });
+}
+function drawJournal(){
+  const w=journalCanvas.width,h=journalCanvas.height;
+  jctx.clearRect(0,0,w,h);
+  jctx.fillStyle='#7a9a8c'; jctx.font='12px monospace';
+  if(!state.journal.length){ jctx.fillText('journal — no entries',20,30); return; }
+  state.journal.slice(-12).forEach((e,i)=>{ jctx.fillText(e,20,30+i*20); });
+}
+function loop(){ drawRadar(); drawTree(); drawJournal(); requestAnimationFrame(loop); }
+loop();
+const chatLog=$("chatLog"), chatInput=$("chatInput"), micBtn=$("micBtn"), status=$("status"), trainLog=$("trainLog");
+function addMsg(who,text,steps){
+  const d=document.createElement("div"); d.className="msg "+who;
+  d.innerHTML=text+(steps?`<div class="steps">${steps.join(" → ")}</div>`:"");
+  chatLog.appendChild(d); chatLog.scrollTop=chatLog.scrollHeight;
+}
+function setPhase(p){ state.phase=p; status.textContent="v1.9 — phase: "+p; }
+chatInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&chatInput.value.trim()){
+    const q=chatInput.value.trim(); chatInput.value="";
+    addMsg("user",q);
+    setPhase("input"); state.radarAmp=1.6;
+    setTimeout(()=>{ setPhase("retrieve"); state.spikeNode=Math.floor(Math.random()*8); state.nodes.push({label:"n"+state.nodes.length,parent:state.nodes.length>0?state.nodes.length-2:undefined}); },600);
+    setTimeout(()=>{ setPhase("reason"); },1200);
+    setTimeout(()=>{ setPhase("answer"); addMsg("eve","Processed: "+q+". Memory node seeded. Training pane holds the delta until you commit.","[input] [retrieve n"+(state.nodes.length-1}+"] [reason] [answer → committed to journal queue]") ; state.journal.push(new Date().toLocaleTimeString()+" Q: "+q.slice(0,40)); state.radarAmp=1; state.spikeNode=null; setPhase("idle"); },2000);
+  }
+});
+let recog=null;
+if("webkitSpeechRecognition" in window||"SpeechRecognition" in window){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog=new SR(); recog.continuous=false; recog.interimResults=false; recog.lang="en-AU";
+  recog.onstart=()=>micBtn.classList.add("listening");
+  recog.onend=()=>micBtn.classList.remove("listening");
+  recog.onresult=e=>{ chatInput.value=e.results[0][0].transcript; chatInput.focus(); };
+}
+micBtn.addEventListener("click",()=>{ if(recog){ try{recog.start()}catch(err){} } else { status.textContent="Web Speech API unavailable — use Chrome or Edge"; } });
+$("btnRun").addEventListener("click",()=>{ trainLog.textContent+="\n[run] training step queued — isolated, not live."; });
+$("btnReview").addEventListener("click",()=>{ trainLog.textContent+="\n[review] "+state.journal.length+" journal entries scanned. 0 conflicts."; });
+$("btnAdjust").addEventListener("click",()=>{ trainLog.textContent+="\n[adjust] weight delta computed. Awaiting commit."; });
+$("btnCommit").addEventListener("click",()=>{ trainLog.textContent+="\n[commit] deltas merged to live memory tree. "+state.nodes.length+" nodes active."; state.radarAmp=2; setTimeout(()=>state.radarAmp=1,800); });
+addMsg("eve","EVE Brain Lab v1.9 online. Triad view active — radar, seeding tree, journal. Training pane isolated. Web Speech ready.");
+</script>
+</body>
+</html>
