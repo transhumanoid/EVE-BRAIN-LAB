@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eve Brain Lab — Dashboard v1.7</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #111820;
+    --panel-2: #162033;
+    --accent: #3ddc97;
+    --accent-dim: #1a6b4a;
+    --warn: #f0a030;
+    --danger: #e05a5a;
+    --text: #c8d0d8;
+    --text-dim: #6a7380;
+    --radar: #2a9d8f;
+    --train: #9b5de5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+  }
+  /* ── Training Pane (left, isolated) ── */
+  #train-pane {
+    width: 320px;
+    background: var(--panel);
+    border-right: 1px solid #1e2a3a;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease, opacity 0.3s ease;
+  }
+  #train-pane.collapsed { width: 0; opacity: 0; overflow: hidden; border: none; }
+  .pane-header {
+    padding: 12px 16px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--train);
+    border-bottom: 1px solid #1e2a3a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pane-toggle {
+    background: none;
+    border: 1px solid var(--train);
+    color: var(--train);
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .train-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .train-section {
+    margin-bottom: 16px;
+    padding: 10px;
+    background: var(--panel-2);
+    border-radius: 6px;
+    border-left: 3px solid var(--train);
+  }
+  .train-section h4 { color: var(--train); font-size: 11px; margin-bottom: 6px; }
+  .train-log { font-family: monospace; font-size: 10px; color: var(--text-dim); max-height: 120px; overflow-y: auto; }
+  .train-btn {
+    width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+    background: var(--train);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .train-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .gate-status { font-size: 10px; padding: 4px 8px; border-radius: 3px; display: inline-block; margin-top: 4px; }
+  .gate-open { background: var(--accent-dim); color: var(--accent); }
+  .gate-closed { background: #3a2020; color: var(--danger); }
+  /* ── Main Area ── */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  header {
+    padding: 10px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid #1e2a3a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 14px; letter-spacing: 1px; }
+  .version-tag { font-size: 10px; color: var(--text-dim); background: var(--panel-2); padding: 2px 8px; border-radius: 3px; }
+  /* ── Radar ── */
+  #radar-wrap {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #0d1520 0%, var(--bg) 70%);
+    position: relative;
+  }
+  #radar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 2px solid var(--radar);
+    position: relative;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  #radar::before {
+    content: '';
+    position: absolute;
+    inset: 15px;
+    border-radius: 50%;
+    border: 1px solid rgba(42, 157, 143, 0.4);
+  }
+  #radar::after {
+    content: '';
+    position: absolute;
+    inset: 35px;
+    border-radius: 50%;
+    border: 1px solid rgba(42, 157, 143, 0.2);
+    background: radial-gradient(circle, rgba(42,157,143,0.15), transparent 70%);
+  }
+  #radar.input { transform: scale(1.15); box-shadow: 0 0 30px rgba(42,157,143,0.5); }
+  #radar.retrieve { transform: scale(1.05); border-color: var(--accent); }
+  #radar.reason { animation: pulse-ring 1.2s ease-out; }
+  #radar.answer { transform: scale(1.0); box-shadow: 0 0 20px rgba(61,220,151,0.3); }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(42,157,143,0.6); }
+    70% { box-shadow: 0 0 0 20px rgba(42,157,143,0); }
+    100% { box-shadow: 0 0 0 0 rgba(42,157,143,0); }
+  }
+  .radar-label {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  /* ── Chat ── */
+  #chat-thread {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+  .msg {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    max-width: 85%;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .msg.user { background: var(--panel-2); margin-left: auto; border-bottom-right-radius: 2px; }
+  .msg.engine { background: var(--panel); border: 1px solid #1e2a3a; border-bottom-left-radius: 2px; }
+  .msg .steps {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #1e2a3a;
+    font-size: 10px;
+    color: var(--text-dim);
+    font-family: monospace;
+  }
+  .msg .steps span { display: block; margin-bottom: 2px; }
+  .msg .steps .hit { color: var(--accent); }
+  /* ── Input ── */
+  #input-bar {
+    padding: 12px 20px;
+    background: var(--panel);
+    border-top: 1px solid #1e2a3a;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  #user-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid #1e2a3a;
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  #user-input:focus { border-color: var(--radar); }
+  #mic-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid #1e2a3a;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #mic-btn.listening { background: var(--danger); color: #fff; animation: mic-pulse 1s infinite; }
+  @keyframes mic-pulse { 50% { opacity: 0.6; } }
+  #send-btn {
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #0a0e14;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #send-btn:hover { background: #4eefad; }
+  .status-line {
+    font-size: 10px;
+    color: var(--text-dim);
+    padding: 4px 20px;
+    background: var(--panel-2);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── ISOLATED TRAINING PANE ── -->
+<div id="train-pane">
+  <div class="pane-header">
+    <span>Training Lab</span>
+    <button class="pane-toggle" onclick="toggleTrain()">Collapse</button>
+  </div>
+  <div class="train-body">
+    <div class="train-section">
+      <h4>Memory Tree Review</h4>
+      <div class="train-log" id="tree-review">No nodes flagged for review.</div>
+      <button class="train-btn" onclick="flagNode()">Flag Selected Node</button>
+    </div>
+    <div class="train-section">
+      <h4>Weight Adjustment</h4>
+      <div class="train-log" id="weight-log">No adjustments pending.</div>
+      <button class="train-btn" onclick="adjustWeights()">Run Adjustment Pass</button>
+    </div>
+    <div class="train-section">
+      <h4>Commit Gate</h4>
+      <div class="gate-status gate-closed" id="gate">GATE CLOSED — changes isolated</div>
+      <button class="train-btn" onclick="toggleGate()" id="gate-btn">Open Gate & Commit</button>
+    </div>
+    <div class="train-section">
+      <h4>Training Log</h4>
+      <div class="train-log" id="train-log">Training pane initialized. Isolated from live conversation.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN DASHBOARD ── -->
+<div id="main">
+  <header>
+    <h1>EVE BRAIN LAB</h1>
+    <span class="version-tag">v1.7 — training pane isolated</span>
+  </header>
+
+  <div id="radar-wrap">
+    <div id="radar"><span class="radar-label" id="radar-label">IDLE</span></div>
+  </div>
+
+  <div id="chat-thread"></div>
+
+  <div class="status-line" id="status">Ready. Web Speech API loaded. Training pane isolated.</div>
+
+  <div id="input-bar">
+    <input type="text" id="user-input" placeholder="Ask the engine something..." onkeypress="if(event.key==='Enter')send()">
+    <button id="mic-btn" onclick="toggleMic()" title="Voice input">🎙</button>
+    <button id="send-btn" onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+const thread = document.getElementById('chat-thread);
+const radar = document.getElementById('radar);
+const radarLabel = document.getElementById('radar-label);
+const statusEl = document.getElementById('status);
+const input = document.getElementById('user-input);
+
+let recognition = null;
+let listening = false;
+
+// ── Web Speech API ──
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = 'en-AU';
+  recognition.onresult = e => {
+    input.value = e.results[0][0].transcript;
+    send();
+  };
+  recognition.onend = () => { listening = false; document.getElementById('mic-btn').classList.remove('listening'); };
+  recognition.onerror = () => { listening = false; document.getElementById('mic-btn').classList.remove('listening'); };
+} else {
+  document.getElementById('mic-btn').title = 'Web Speech not supported in this browser';
+  document.getElementById('mic-btn').style.opacity = '0.3';
+}
+
+function toggleMic() {
+  if (!recognition) return;
+  if (listening) { recognition.stop(); return; }
+  listening = true;
+  document.getElementById('mic-btn').classList.add('listening);
+  recognition.start();
+}
+
+// ── Radar states ──
+function setRadar(state, label) {
+  radar.className = state;
+  radarLabel.textContent = label;
+}
+
+// ── Chat ──
+function addMsg(text, who, steps) {
+  const div = document.createElement('div);
+  div.className = 'msg ' + who;
+  div.innerHTML = text.replace(/\n/g, '<br>')
+    + (steps ? '<div class="steps">' + steps.map(s => '<span class="' + (s.hit ? 'hit' : '') + '">' + s.text + '</span>').join('') + '</div>' : '');
+  thread.appendChild(div);
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function send() {
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  addMsg(q, 'user);
+  setRadar('input', 'INPUT RECEIVED);
+  statusEl.textContent = 'Parsing query...';
+
+  setTimeout(() => {
+    setRadar('retrieve', 'RETRIEVING NODES);
+    statusEl.textContent = 'Searching memory tree...';
+  }, 400);
+
+  setTimeout(() => {
+    setRadar('reason', 'REASONING);
+    statusEl.textContent = 'Weighing evidence...';
+  }, 900);
+
+  setTimeout(() => {
+    const steps = [
+      { text: '● query tokenized — 4 terms', hit: true },
+      { text: '● 3 memory nodes matched', hit: true },
+      { text: '● bipolar core weighted responses', hit: false },
+      { text: '● arousal threshold: nominal', hit: false },
+      { text: '● novelty score: 0.34', hit: false }
+    ];
+    const answer = 'Simulated response for: "' + q + '". In the live build this hits the bipolar engine and returns a real deduction. The radar shows each stage — input swell, retrieval spike, reasoning rings, answer settle.';
+    addMsg(answer, 'engine', steps);
+    setRadar('answer', 'ANSWER DELIVERED);
+    statusEl.textContent = 'Idle. Last exchange logged to training pane.';
+    logToTrain('Exchange logged: "' + q.slice(0, 40) + '" — nodes 3, arousal nominal, novelty 0.34);
+    setTimeout(() => setRadar('', 'IDLE), 2000);
+  }, 1600);
+}
+
+// ── Training pane functions ──
+function toggleTrain() {
+  document.getElementById('train-pane').classList.toggle('collapsed);
+}
+
+function logToTrain(msg) {
+  const el = document.getElementById('train-log);
+  const line = document.createElement('div);
+  line.textContent = new Date().toLocaleTimeString() + ' — ' + msg;
+  el.insertBefore(line, el.firstChild);
+}
+
+function flagNode() {
+  const el = document.getElementById('tree-review);
+  el.textContent = 'Node #7 flagged — bipolar weight 0.62, arousal drift detected.';
+  logToTrain('Node #7 flagged for review);
+}
+
+function adjustWeights() {
+  const el = document.getElementById('weight-log);
+  el.textContent = 'Pass 1: 2 weights nudged. Arousal sensitivity −0.03. Novelty floor +0.01.';
+  logToTrain('Weight adjustment pass complete — 2 changes, gate still closed);
+}
+
+function toggleGate() {
+  const gate = document.getElementById('gate);
+  const btn = document.getElementById('gate-btn);
+  if (gate.classList.contains('gate-closed')) {
+    gate.className = 'gate-status gate-open';
+    gate.textContent = 'GATE OPEN — changes committed to live tree';
+    btn.textContent = 'Close Gate';
+    logToTrain('COMMIT GATE OPENED — training changes applied to memory tree);
+    statusEl.textContent = 'Training committed. Live conversation now reflects changes.';
+  } else {
+    gate.className = 'gate-status gate-closed';
+    gate.textContent = 'GATE CLOSED — changes isolated';
+    btn.textContent = 'Open Gate & Commit';
+    logToTrain('Commit gate closed. Training pane isolated again.');
+    statusEl.textContent = 'Gate closed. Training isolated from live session.';
+  }
+}
+
+// ── Boot ──
+addMsg('Eve Brain Lab dashboard v1.7 online. Training pane isolated on the left — chat and radar on the right. Web Speech ready for voice input.', 'engine);
+</script>
+</body>
+</html>
