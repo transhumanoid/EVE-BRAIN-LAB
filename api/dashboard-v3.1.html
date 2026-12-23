@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seedline v3.1 — Fractal Memory Engine</title>
+<style>
+:root{
+  --bg:#0a0f0a;--panel:#101810;--ink:#e8f0e0;--muted:#7a8a70;
+  --accent:#c9a84c;--fast:#4fc3f7;--slow:#a78bfa;
+  --seed:#6ee7b7;--bank:#f472b6;--line:#2a3a2a;
+  --danger:#ef4444;--ok:#22c55e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:#0d130d}
+header h1{font-size:15px;letter-spacing:2px;color:var(--accent)}
+header .meta{font-size:11px;color:var(--muted)}
+#views{display:flex;gap:4px;padding:6px 12px;background:#0c110c;border-bottom:1px solid var(--line)}
+.tab{padding:6px 14px;font-size:12px;cursor:pointer;border-radius:4px;color:var(--muted);border:1px solid transparent}
+.tab.active{color:var(--ink);background:var(--panel);border-color:var(--line)}
+.tab:hover{color:var(--ink)}
+main{flex:1;display:grid;grid-template-columns:1fr 320px;overflow:hidden}
+#stage{position:relative;overflow:hidden;background:#080c08}
+canvas{display:block;width:100%;height:100%}
+#side{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);overflow:hidden}
+.pane{display:none;flex:1;overflow-y:auto;padding:12px}
+.pane.active{display:flex;flex-direction:column;gap:10px}
+.pane h3{font-size:11px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase}
+.card{background:#0c120c;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px}
+.card .row{display:flex;justify-content:space-between;margin:4px 0;color:var(--muted)}
+.card .row b{color:var(--ink)}
+.bar{height:6px;background:#1a241a;border-radius:3px;overflow:hidden;margin-top:4px}
+.bar>span{display:block;height:100%;border-radius:3px}
+.seed-item{padding:8px;border-radius:5px;border:1px solid var(--line);cursor:pointer;transition:border-color .2s}
+.seed-item:hover{border-color:var(--accent)}
+.seed-item .t{color:var(--seed);font-weight:600}
+.seed-item .sub{color:var(--muted);font-size:10px;margin-top:2px}
+.journal-entry{border-left:2px solid var(--fast);padding:8px 10px;background:#0c120c;border-radius:0 5px 5px 0;font-size:12px;line-height:1.5}
+.journal-entry.slow{border-left-color:var(--slow)}
+.journal-entry .who{font-size:10px;color:var(--muted);margin-bottom:4px}
+.chat-log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.msg{padding:8px 10px;border-radius:6px;font-size:12px;max-width:85%;line-height:1.5}
+.msg.user{align-self:flex-end;background:#1a2a1a;color:var(--ink)}
+.msg.bot{align-self:flex-start;background:#141c14;color:var(--seed)}
+#chatIn{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+#chatIn input{flex:1;background:#0c120c;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:5px;font-size:12px}
+#chatIn button{background:var(--accent);color:#0a0f0a;border:none;padding:8px 14px;border-radius:5px;cursor:pointer;font-weight:600}
+.train-box{display:flex;flex-direction:column;gap:6px}
+.train-box textarea{background:#0c120c;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:5px;font-size:12px;resize:vertical;min-height:60px}
+.train-box button{background:#1a2a1a;color:var(--seed);border:1px solid var(--seed);padding:8px;border-radius:5px;cursor:pointer}
+#status{position:absolute;bottom:10px;left:10px;font-size:10px;color:var(--muted);background:rgba(0,0,0,.6);padding:4px 8px;border-radius:4px}
+.decay-viz{display:flex;gap:8px;align-items:flex-end;height:80px}
+.decay-viz .pole{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.decay-viz .pole .label{font-size:9px;color:var(--muted)}
+.decay-viz .pole .track{width:100%;flex:1;background:#1a241a;border-radius:3px;position:relative;overflow:hidden}
+.decay-viz .pole .track .fill{position:absolute;bottom:0;left:0;right:0;border-radius:3px;transition:height .5s}
+.fast .fill{background:var(--fast)}
+.slow .fill{background:var(--slow)}
+</style>
+</head>
+<body>
+<header>
+  <h1>SEEDLINE v3.1</h1>
+  <div class="meta" id="hdrMeta">fractal memory engine · bipolar core · stable build</div>
+</header>
+<div id="views">
+  <div class="tab active" data-view="radar">Radar</div>
+  <div class="tab" data-view="tree">Fractal Tree</div>
+  <div class="tab" data-view="seeds">Seed Library</div>
+  <div class="tab" data-view="bank">Seed Bank</div>
+  <div class="tab" data-view="journal">Reflection Journal</div>
+  <div class="tab" data-view="train">Training Dock</div>
+  <div class="tab" data-view="chat">Companion</div>
+</div>
+<main>
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div id="status">idle</div>
+  </section>
+  <aside id="side">
+    <div class="pane active" id="pane-radar">
+      <h3>Bipolar Readout</h3>
+      <div class="card">
+        <div class="row">Fast pole (session) <b id="fastVal">1.00</b></div>
+        <div class="bar"><span id="fastBar" style="width:100%;background:var(--fast)"></span></div>
+        <div class="row">Slow pole (retention) <b id="slowVal">1.00</b></div>
+        <div class="bar"><span id="slowBar" style="width:100%;background:var(--slow)"></span></div>
+      </div>
+      <div class="decay-viz" id="decayViz"></div>
+      <h3 style="margin-top:12px">Live Traces</h3>
+      <div id="traceList"></div>
+    </div>
+    <div class="pane" id="pane-tree">
+      <h3>Tree Stats</h3>
+      <div class="card" id="treeStats"></div>
+      <h3>Nearest Neighbors</h3>
+      <div id="nnList"></div>
+    </div>
+    <div class="pane" id="pane-seeds">
+      <h3>Seed Library</h3>
+      <div id="seedList"></div>
+    </div>
+    <div class="pane" id="pane-bank">
+      <h3>Seed Bank (shelved)</h3>
+      <div id="bankList"></div>
+    </div>
+    <div class="pane" id="pane-journal">
+      <h3>Reflection Journal</h3>
+      <div class="chat-log" id="journalLog"></div>
+    </div>
+    <div class="pane" id="pane-train">
+      <h3>Train on Q&A Pair</h3>
+      <div class="train-box">
+        <textarea id="qIn" placeholder="Question..."></textarea>
+        <textarea id="aIn" placeholder="Answer..."></textarea>
+        <button id="trainBtn">Plant Seed</button>
+      </div>
+      <h3 style="margin-top:12px">Recent Pairs</h3>
+      <div id="pairList"></div>
+    </div>
+    <div class="pane" id="pane-chat">
+      <div class="chat-log" id="chatLog"></div>
+      <div id="chatIn">
+        <input id="chatInput" placeholder="Ask the companion...">
+        <button id="chatSend">Send</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<script>
+/* ============ VECTOR UTILS ============ */
+const V = {
+  rand(n){const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1);return a;},
+  norm(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s)||1;},
+  cosine(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s/(this.norm(a)*this.norm(b));}
+};
