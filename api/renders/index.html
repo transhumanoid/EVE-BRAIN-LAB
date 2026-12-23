@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Eve Brain Lab — Dashboard v1.8 Render Gallery</title>
+<style>
+:root{--bg:#0b0f14;--pn:#111821;--ln:#1f2a37;--tx:#d7e0ea;--mu:#7b8a9a;--ac:#4fd1c5;--bl:#63b3ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--bl);text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:22px 28px 18px;border-bottom:1px solid var(--ln);background:linear-gradient(180deg,#0f1620,#0b0f14)}
+h1{margin:0;font-size:22px;letter-spacing:.08em;color:var(--ac)}
+.sub{color:var(--mu);margin-top:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{font-size:12px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:2px 11px;color:#a9b8c8}
+.pill b{color:#e6edf5}
+main{padding:22px 28px 40px;max-width:1800px;margin:0 auto}
+h2{margin:0 0 10px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#a9b8c8}
+.hero{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.hero img{width:100%;height:auto;display:block;border:1px solid #243244;border-radius:6px;cursor:zoom-in}
+.hero p{color:var(--mu);margin:10px 0 0;font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px;margin-top:14px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;display:flex;flex-direction:column;min-width:0}
+.thumb{height:280px;border:1px solid #243244;border-radius:6px;overflow:hidden;background:#0b0f14;cursor:zoom-in;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.card h3{margin:10px 0 4px;font-size:14px;color:#e6edf5}
+.card h3 .n{color:var(--ac);margin-right:8px}
+.card p{margin:4px 0 8px;color:#a9b8c8;font-size:12.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font-size:11px;border:1px solid #2a3a4c;border-radius:10px;padding:1px 8px;color:var(--mu)}
+.links{margin-top:8px;font-size:12px}
+#lb{position:fixed;inset:0;background:rgba(5,8,12,.94);display:none;z-index:50;flex-direction:column}
+#lb.open{display:flex}
+#lb .bar{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--ln);background:var(--pn)}
+#lb .bar b{color:var(--ac)}
+#lb .bar .sp{flex:1}
+#lb button{background:#16202c;border:1px solid #2a3a4c;border-radius:5px;color:var(--tx);padding:4px 10px;cursor:pointer;font:inherit}
+#lb .stage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:14px}
+#lb img{max-width:100%;height:auto;display:block}
+#lb.full .stage{justify-content:flex-start}
+#lb.full img{max-width:none}
+footer{padding:12px 28px;color:var(--mu);font-size:11.5px;border-top:1px solid var(--ln)}
+@media(max-width:600px){main{padding:14px 12px 30px}header{padding:16px 12px}.cards{grid-template-columns:1fr}.thumb{height:220px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>EVE BRAIN LAB · DASHBOARD v1.8 · RENDER GALLERY</h1>
+  <div class="sub">Static renders of <a href="../dashboard-v1.8-20261224-0236.html">../dashboard-v1.8-20261224-0236.html</a> (commit 53190a1) · captured in headless Chrome at 2× device scale · <a href="../dashboard-v1.8-20261224-0236.html">open the live dashboard →</a></div>
+  <div class="pills">
+    <span class="pill">snapshot <b>24 Dec 2026, 2:31 AM AEDT</b></span>
+    <span class="pill">heartbeat <b>#1283</b></span>
+    <span class="pill">seeds <b>213</b></span>
+    <span class="pill">operational records <b>1,970</b></span>
+    <span class="pill">association terms <b>56</b></span>
+    <span class="pill">weighted edges <b>158</b></span>
+  </div>
+</header>
+<main>
+  <h2>Combined overview</h2>
+  <div class="hero">
+    <a href="v1.8-overview-grid.png" data-lb="v1.8-overview-grid.png" data-title="Combined overview grid"><img src="v1.8-overview-grid.png" alt="Combined overview grid of the five v1.8 renders"></a>
+    <p>All five renders in one grid: Fractal Tree, Journal Compendium, Agentic &amp; Personality, Word Association Tree, and the Logic / Backend Layer shown as three top-to-bottom strips. Click to zoom.</p>
+  </div>
+
+  <h2 style="margin-top:26px">Individual renders</h2>
+  <div class="cards" id="cards"></div>
+</main>
+<footer>Eve Brain Lab · Dashboard Synthesizer · renders generated 24 Dec 2026, 2:43 AM AEDT · read-only operational telemetry; personal / clinical / legal / family material excluded · ledger content column never read</footer>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="bar"><b id="lbTitle"></b><span class="sp"></span><button id="lbPrev">‹ prev</button><button id="lbNext">next ›</button><button id="lbZoom">100% size</button><a id="lbOpen" href="#" target="_blank" rel="noopener">open PNG</a><button id="lbClose">close ✕</button></div>
+  <div class="stage"><img id="lbImg" alt=""></div>
+</div>
+
+<script>
+(function(){
+  var items = [
+    {f:'v1.8-01-fractal-tree.png', n:'01', t:'Fractal Tree', d:'Fractal Tree tab: radial seed-bank lineage of 213 seeds, 208 edges and 5 roots coloured by status, status legend, mutation champion genealogy, seed inspector and the Word Association Tree Builder alongside.', tags:['Fractal Tree tab','1600×1200 @2×','213 seeds']},
+    {f:'v1.8-02-journal-compendium.png', n:'02', t:'Journal Compendium', d:'Journal Compendium tab: 1,970 operational entries (ledger ticks, mutation cycles, seed-bank events, PubMed-lab runs) with search, source filters and sorting, plus the drill-down card for mutation cycle-20261023T200133Z (keep) with linked seeds and association terms.', tags:['Journal Compendium tab','1600×1100 @2×','1,970 entries','operational only']},
+    {f:'v1.8-03-logic-backend.png', n:'03', t:'Logic / Backend Layer', d:'Full-page capture of the Logic / Backend Layer: arousal, abstract reasoning and inquiry gauges, creativity quadrant, subcutaneous inference, 16 agent state cards, ledger ticks and timeline, seed-bank status, data sources and architecture layers.', tags:['Logic / Backend Layer tab','1920 wide @2×','full page']},
+    {f:'v1.8-04-word-association-tree.png', n:'04', t:'Word Association Tree', d:'Word Association Tree Builder after full growth: 56 operational terms and 158 weighted edges, with edge width and opacity scaled by weight. The term “rolled back” is selected, showing its strongest links and cross-links to seeds and compendium rows.', tags:['Fractal Tree tab · builder panel','1600×1320 @2×','56 terms','158 edges']},
+    {f:'v1.8-05-personality-radar.png', n:'05', t:'Agentic & Personality', d:'Agentic & Personality tab: preset slots (Eve default, Calm Anchor, Scholar), editable tone/voice/style/boundaries/values, trait sliders and tags, the SVG trait radar, the full structured JSON config, and the sandbox agent cards with “inherits: Eve default” and “pinned: Scholar” badges.', tags:['Agentic & Personality tab','1800 wide @2×','Eve default']}
+  ];
+  var all = [{f:'v1.8-overview-grid.png', t:'Combined overview grid'}].concat(items);
+  var cards = document.getElementById('cards');
+  items.forEach(function(it){
+    var c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<a class="thumb" href="' + it.f + '" data-lb="' + it.f + '" data-title="' + it.n + ' · ' + it.t + '"><img src="' + it.f + '" alt="' + it.t + ' render" loading="eager"></a>' +
+      '<h3><span class="n">' + it.n + '</span>' + it.t + '</h3><p>' + it.d + '</p>' +
+      '<div class="tags">' + it.tags.map(function(x){return '<span class="tag">' + x + '</span>';}).join('') + '</div>' +
+      '<div class="links"><a href="' + it.f + '" target="_blank" rel="noopener">open full-resolution PNG</a></div>';
+    cards.appendChild(c);
+  });
+  var lb = document.getElementById('lb'), img = document.getElementById('lbImg'), title = document.getElementById('lbTitle'), open = document.getElementById('lbOpen');
+  var idx = 0;
+  function show(i){ idx = (i + all.length) % all.length; img.src = all[idx].f; img.alt = all[idx].t; title.textContent = all[idx].n ? all[idx].n + ' · ' + all[idx].t : all[idx].t; open.href = all[idx].f; lb.classList.add('open'); }
+  function hide(){ lb.classList.remove('open'); }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('[data-lb]') : null;
+    if (!a) return;
+    e.preventDefault();
+    var f = a.getAttribute('data-lb');
+    for (var i = 0; i < all.length; i++) if (all[i].f === f) show(i);
+  });
+  document.getElementById('lbClose').onclick = hide;
+  document.getElementById('lbPrev').onclick = function(){ show(idx - 1); };
+  document.getElementById('lbNext').onclick = function(){ show(idx + 1); };
+  document.getElementById('lbZoom').onclick = function(){ var full = lb.classList.toggle('full'); this.textContent = full ? 'fit to screen' : '100% size'; };
+  document.addEventListener('keydown', function(e){ if (!lb.classList.contains('open')) return; if (e.key === 'Escape') hide(); if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
+  lb.addEventListener('click', function(e){ if (e.target === lb || e.target.classList.contains('stage')) hide(); });
+})();
+</script>
+</body>
+</html>
