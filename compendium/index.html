@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<meta name="color-scheme" content="dark">
+<title>EVE Brain Lab — Compendium</title>
+<style>
+:root{--bg:#0b0f14;--pn:#111821;--pn2:#0d131b;--ln:#1f2a37;--tx:#d7e0ea;--mu:#7b8a9a;--ac:#4fd1c5;--bl:#63b3ed;--ye:#f6e05e;--rd:#fc8181;--gn:#68d391;--pu:#b794f4;--or:#f6ad55}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--bl);text-decoration:none}
+a:hover{color:var(--ac)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:#0a0f15;border:1px solid #1f2a37;border-radius:4px;padding:1px 5px;color:#b8d4e8}
+
+/* Top status strip matching v1.8 */
+.strip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 20px;background:linear-gradient(180deg,#0f1620,#0b0f14);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:30}
+.strip h1{margin:0;font-size:14.5px;letter-spacing:.1em;color:var(--ac);text-transform:uppercase}
+.pill{font-size:11px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:2px 9px;color:#a9b8c8;white-space:nowrap}
+.pill b{color:#e6edf5}
+.jump-nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.jump-nav a{font-size:11px;background:#16202c;border:1px solid #2a3a4c;border-radius:6px;padding:3px 9px;color:#cfe0ee;white-space:nowrap}
+.jump-nav a:hover{border-color:var(--ac);color:var(--ac)}
+.jump-nav a.live{background:#14352f;border-color:#1f6b5c;color:var(--gn)}
+
+.wrap{max-width:1280px;margin:0 auto;padding:26px 20px 64px}
+
+/* Hero & action cards */
+.hero{background:radial-gradient(circle at 88% 12%,rgba(79,209,197,.09),transparent 46%),var(--pn);border:1px solid var(--ln);border-radius:12px;padding:28px 30px;margin-bottom:24px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);margin-bottom:8px}
+.hero h2{margin:0 0 10px;font-size:28px;font-weight:650;color:#eef4fa;line-height:1.22}
+.hero-sub{margin:0 0 22px;font-size:15px;color:#b8c7d6;max-width:860px}
+
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+.acard{display:flex;flex-direction:column;gap:6px;background:var(--pn2);border:1px solid var(--ln);border-radius:9px;padding:14px 16px;color:var(--tx);transition:border-color .15s,transform .15s}
+.acard:hover{border-color:var(--ac);transform:translateY(-1px);color:var(--tx)}
+.acard.pri{background:linear-gradient(180deg,#112925,#0d191a);border-color:#1f6b5c}
+.acard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.acard-title{font-size:14px;font-weight:600;color:#eef4fa}
+.acard-desc{font-size:12.5px;color:#9eb2c6;line-height:1.45}
+.badge{font-size:10px;padding:2px 7px;border-radius:9px;letter-spacing:.04em;white-space:nowrap}
+.b-real{background:#14352f;color:var(--gn)}
+.b-proxy{background:#3a3217;color:var(--ye)}
+.b-loc{background:#23203a;color:var(--pu)}
+.b-bl{background:#132a40;color:var(--bl)}
+
+/* Section headers */
+.sec{margin-top:34px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--ln)}
+.sec-head h3{margin:0;font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:#d7e0ea}
+.sec-note{font-size:12.5px;color:var(--mu);margin:0 0 14px}
+
+/* Mission preview panel */
+.mission-panel{background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--ac);border-radius:10px;padding:22px 24px}
+.mission-panel p{margin:0 0 14px;font-size:15px;color:#d7e0ea;line-height:1.68}
+.mission-panel p:last-of-type{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:11.5px;background:#0d131b;border:1px solid #263547;border-radius:8px;padding:4px 10px;color:#cfe0ee}
+
+/* Structure summary grid */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.scard{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px 18px}
+.scard h4{margin:0 0 6px;font-size:14px;color:#eef4fa}
+.scard p{margin:0;font-size:13px;color:#b2c3d4;line-height:1.5}
+
+/* Gallery grid */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.gcard{margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
+.gcard:hover,.gcard:focus-visible{border-color:var(--ac);transform:translateY(-2px);outline:none}
+.gmedia{background:#080c10;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--ln)}
+.gmedia img{width:100%;height:100%;object-fit:cover;display:block}
+.placeholder{text-align:center;padding:22px;color:var(--mu)}
+.ph-icon{font-size:26px;color:var(--ac);margin-bottom:8px;opacity:.75}
+.ph-fn{font-size:12px;color:#cfe0ee;margin-bottom:4px;word-break:break-all}
+.ph-sub{font-size:11px;color:var(--mu)}
+.gcap{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.gcap-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gtitle{font-size:13.5px;font-weight:600;color:#eef4fa}
+.gsize{font-size:10.5px;color:var(--mu);white-space:nowrap}
+.gdesc{font-size:12.5px;color:#9eb2c6;line-height:1.45}
+
+/* Lightbox modal */
+.lb{position:fixed;inset:0;background:rgba(6,9,13,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.lb.open{display:flex}
+.lb-inner{max-width:1320px;width:100%;max-height:94vh;background:var(--pn);border:1px solid #2b3c50;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+.lb-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#0d131b;border-bottom:1px solid var(--ln)}
+.lb-title{font-size:13.5px;font-weight:600;color:#eef4fa}
+.lb-tag{font-size:10.5px;color:var(--ac)}
+.lb-sp{flex:1}
+.lb-btn{background:#16202c;border:1px solid #2a3a4c;border-radius:6px;padding:4px 10px;color:var(--tx);cursor:pointer;font-size:12px}
+.lb-btn:hover{border-color:var(--ac);color:var(--ac)}
+.lb-stage{flex:1;overflow:auto;background:#070a0e;display:flex;align-items:center;justify-content:center;padding:12px;min-height:280px}
+.lb-stage img{max-width:100%;max-height:76vh;object-fit:contain;border-radius:4px}
+.lb-foot{padding:10px 16px;background:#0d131b;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12.5px;color:#b2c3d4}
+
+.footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12px;color:var(--mu)}
+@media (max-width:640px){.hero{padding:20px 18px}.hero h2{font-size:22px}.gallery{grid-template-columns:1fr}.jump-nav{margin-left:0}}
+</style>
+</head>
+<body>
+  <header class="strip mono">
+    <h1>EVE Brain Lab — Compendium</h1>
+    <span class="pill"><b>v1.8</b></span>
+    <span class="pill">24 Dec 2026 <b>AEDT</b></span>
+    <span class="pill">Heartbeat <b>#1283</b></span>
+    <nav class="jump-nav" aria-label="Quick navigation">
+      <a href="#mission">Mission</a>
+      <a href="#structure">Word Document</a>
+      <a href="#philosophy-renders">Philosophy &amp; Structure</a>
+      <a href="#dashboard-snapshots">v1.8 Snapshots</a>
+      <a class="live" href="../api/dashboard-v1.8-20261224-0236.html">Live Dashboard ↗</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow mono">Standalone Project Compendium · transhumanoid/EVE-BRAIN-LAB</div>
+      <h2>Philosophy, System Architecture &amp; Space Operating Framework</h2>
+      <p class="hero-sub">A unified dark-theme reference package pairing EVE Brain Lab's mission and physical commons framework with verified Dashboard v1.8 operational snapshots (24 Dec 2026, 02:31 AM AEDT · 213 seeds · 1,970 operational records · 16 modules · zero external dependencies).</p>
+      <div class="actions">
+        <a class="acard pri" href="./EVE-Brain-Lab-Compendium.docx" download>
+          <div class="acard-top">
+            <span class="acard-title">Download Word Compendium</span>
+            <span class="badge b-real mono">17 pages · 11.02 MB</span>
+          </div>
+          <div class="acard-desc">Publication-grade <code>.docx</code> covering mission, 4 dashboard tabs, agentic &amp; personality systems, caretaker model, no-drugs/no-alcohol policy, and tag-based access.</div>
+        </a>
+        <a class="acard" href="./mission.html">
+          <div class="acard-top">
+            <span class="acard-title">Read Mission Statement</span>
+            <span class="badge b-bl mono">HTML + MD</span>
+          </div>
+          <div class="acard-desc">Standalone dark-theme mission page (<code>mission.html</code>) plus plain Markdown (<code>MISSION.md</code>) covering all five anchoring philosophy pillars.</div>
+        </a>
+        <a class="acard" href="../api/dashboard-v1.8-20261224-0236.html">
+          <div class="acard-top">
+            <span class="acard-title">Open Live v1.8 Dashboard</span>
+            <span class="badge b-loc mono">921 KB · Offline</span>
+          </div>
+          <div class="acard-desc">Interactive single-file HTML dashboard with Fractal Tree, Word Association Tree Builder, Journal Compendium, Logic/Backend telemetry, and Agentic sandbox.</div>
+        </a>
+        <a class="acard" href="../api/renders/index.html">
+          <div class="acard-top">
+            <span class="acard-title">Dashboard v1.8 Renders Gallery</span>
+            <span class="badge b-proxy mono">api/renders/</span>
+          </div>
+          <div class="acard-desc">Direct link to the full high-resolution Dashboard v1.8 screenshot gallery published under <code>api/renders/index.html</code>.</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="sec" id="mission">
+      <div class="sec-head">
+        <h3 class="mono">01 · Mission Statement</h3>
+        <div class="mono" style="font-size:11.5px"><a href="./mission.html">Full page →</a> · <a href="./MISSION.md">MISSION.md</a></div>
+      </div>
+      <div class="mission-panel">
+        <p>EVE Brain Lab is a shared research workspace and practical commons built on neutral ground—a calm, non-partisan environment where technology, hands-on craft, recovery, and open inquiry meet without institutional gatekeeping or ego hierarchy. Whether someone arrives to test a local AI agent, solder a prototype, study a problem in silence, or contribute to collective systems design, the space exists to lower the barrier between curiosity and working reality while keeping human dignity at the centre.</p>
+        <p>The lab is stewarded through community governance: transparent norms, shared upkeep, and auditable operational records rather than opaque authority or informal cliques. To protect clarity, physical safety, and trauma-informed predictability, the space maintains a clear boundary against alcohol and intoxicating drugs while supporting an open, informed culture around non-intoxicating nootropics and everyday cognitive supports—grounded in personal autonomy, honest curiosity, and clear heads. Alongside its shared benches and collaborative systems, a protected quiet room offers a low-stimulation sanctuary for deep focus, rest, contemplation, and nervous-system regulation.</p>
+        <p>Everything here is designed for organic growth. Like the fractal seed trees and transparent operational ledgers that anchor the EVE Brain Lab software architecture, ideas are allowed to branch at a human pace—retaining what proves genuinely useful, retiring what no longer serves without punishment, and scaling only when the community and caretaking capacity are ready to hold it. We build tools, habits, and spaces that leave people steadier, clearer, and more capable than when they walked in.</p>
+        <div class="chips mono">
+          <span class="chip" style="border-color:#1f6b5c;color:var(--ac)">Neutral Ground</span>
+          <span class="chip" style="border-color:#2a557c;color:var(--bl)">Community Governance</span>
+          <span class="chip" style="border-color:#266341;color:var(--gn)">Nootropics &amp; Clarity</span>
+          <span class="chip" style="border-color:#4b3b75;color:var(--pu)">Quiet Room</span>
+          <span class="chip" style="border-color:#6b5c22;color:var(--ye)">Organic Growth</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="structure">
+      <div class="sec-head">
+        <h3 class="mono">02 · Compendium Document Scope (.docx)</h3>
+        <a class="mono" style="font-size:11.5px" href="./EVE-Brain-Lab-Compendium.docx" download>Download EVE-Brain-Lab-Compendium.docx (11.02 MB) ↓</a>
+      </div>
+      <div class="sgrid">
+        <div class="scard">
+          <h4>Four Dashboard v1.8 Tabs</h4>
+          <p>Fractal Tree (213 seeds + weighted Word Association Tree Builder), operational-only Journal Compendium (1,970 records), Logic/Backend telemetry (arousal 0.042, inquiry 0.993, 16 modules), and Agentic &amp; Personality.</p>
+        </div>
+        <div class="scard">
+          <h4>Agentic &amp; Personality Systems</h4>
+          <p>Browser-local sandbox lifecycle (spawn, pause, resume, retire, restore), structured JSON profile with 3 presets (Eve default, Calm Anchor, Scholar), animated SVG radar, and live inheritance vs. pinned snapshots.</p>
+        </div>
+        <div class="scard">
+          <h4>Caretaker / Live-Work Model</h4>
+          <p>Presence-based stewardship over policing, reciprocal bench &amp; quiet-room upkeep, sustainable rotating rhythm, and calm private de-escalation framed as an adaptable operating standard.</p>
+        </div>
+        <div class="scard">
+          <h4>No-Drugs Policy &amp; Tag Access</h4>
+          <p>Firm zero-alcohol / zero-intoxicants safety boundary clearly distinguished from non-intoxicating nootropics and private prescriptions, paired with a 6-tier revocable Tag-Based Access System.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="philosophy-renders">
+      <div class="sec-head">
+        <h3 class="mono">03 · Philosophy &amp; Structure Renders</h3>
+        <span class="badge b-real mono">4/4 rendered · click any card to zoom</span>
+      </div>
+      <p class="sec-note">High-resolution dark-theme visual posters matching Dashboard v1.8's exact palette, plus a live rendered page spread of <code>EVE-Brain-Lab-Compendium.docx</code>.</p>
+      <div class="gallery">
+        <figure class="gcard" data-src="./renders/compendium-01-mission.png" data-title="Philosophy & Mission" data-desc="Neutral Ground, Community Governance, Nootropics, Quiet Room & Organic Growth" data-tag="Philosophy & Structure" data-ready="true" tabindex="0" role="button" aria-label="Open Philosophy & Mission">
+          <div class="gmedia"><img src="./renders/compendium-01-mission.png" alt="Philosophy & Mission"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Philosophy & Mission</span>
+              <span class="gsize mono">328 KB</span>
+            </div>
+            <div class="gdesc">Neutral Ground, Community Governance, Nootropics, Quiet Room & Organic Growth</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/compendium-02-structure-tabs.png" data-title="Dashboard v1.8 Architecture" data-desc="Four persistent tabs, cross-linked agentic inheritance & 16-module roster" data-tag="Philosophy & Structure" data-ready="true" tabindex="0" role="button" aria-label="Open Dashboard v1.8 Architecture">
+          <div class="gmedia"><img src="./renders/compendium-02-structure-tabs.png" alt="Dashboard v1.8 Architecture"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Dashboard v1.8 Architecture</span>
+              <span class="gsize mono">324 KB</span>
+            </div>
+            <div class="gdesc">Four persistent tabs, cross-linked agentic inheritance & 16-module roster</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/compendium-03-space-governance.png" data-title="Space & Governance Framework" data-desc="Caretaker / live-work model, no-drugs no-alcohol policy & 6-tier tag matrix" data-tag="Philosophy & Structure" data-ready="true" tabindex="0" role="button" aria-label="Open Space & Governance Framework">
+          <div class="gmedia"><img src="./renders/compendium-03-space-governance.png" alt="Space & Governance Framework"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Space & Governance Framework</span>
+              <span class="gsize mono">291 KB</span>
+            </div>
+            <div class="gdesc">Caretaker / live-work model, no-drugs no-alcohol policy & 6-tier tag matrix</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/compendium-04-docx-pages.png" data-title="Word Compendium Preview" data-desc="Rendered page spread of EVE-Brain-Lab-Compendium.docx (17 pages)" data-tag="Philosophy & Structure" data-ready="true" tabindex="0" role="button" aria-label="Open Word Compendium Preview">
+          <div class="gmedia"><img src="./renders/compendium-04-docx-pages.png" alt="Word Compendium Preview"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Word Compendium Preview</span>
+              <span class="gsize mono">400 KB</span>
+            </div>
+            <div class="gdesc">Rendered page spread of EVE-Brain-Lab-Compendium.docx (17 pages)</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec" id="dashboard-snapshots">
+      <div class="sec-head">
+        <h3 class="mono">04 · Dashboard v1.8 Snapshot Renders</h3>
+        <span class="badge b-real">6/6 synced</span>
+      </div>
+      <p class="sec-note">All six Dashboard v1.8 snapshot renders are bundled locally under <code>./renders/</code> and embedded in the Word Compendium.</p>
+      <div class="gallery">
+        <figure class="gcard" data-src="./renders/v1.8-overview-grid.png" data-title="Dashboard v1.8 Overview" data-desc="Combined snapshot overview across all primary v1.8 dashboard views" data-tag="Dashboard v1.8 Snapshot" data-ready="true" tabindex="0" role="button" aria-label="Open Dashboard v1.8 Overview">
+          <div class="gmedia"><img src="./renders/v1.8-overview-grid.png" alt="Dashboard v1.8 Overview"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Dashboard v1.8 Overview</span>
+              <span class="gsize mono">3246 KB</span>
+            </div>
+            <div class="gdesc">Combined snapshot overview across all primary v1.8 dashboard views</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/v1.8-01-fractal-tree.png" data-title="Tab 1 · Fractal Tree" data-desc="Radial seed-bank tree (213 seeds, 208 edges, 5 roots) & Mutation Engine genealogy" data-tag="Dashboard v1.8 Snapshot" data-ready="true" tabindex="0" role="button" aria-label="Open Tab 1 · Fractal Tree">
+          <div class="gmedia"><img src="./renders/v1.8-01-fractal-tree.png" alt="Tab 1 · Fractal Tree"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Tab 1 · Fractal Tree</span>
+              <span class="gsize mono">1651 KB</span>
+            </div>
+            <div class="gdesc">Radial seed-bank tree (213 seeds, 208 edges, 5 roots) & Mutation Engine genealogy</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/v1.8-02-journal-compendium.png" data-title="Tab 2 · Journal Compendium" data-desc="1,970 operational-only entries with source filters & bidirectional cross-linking" data-tag="Dashboard v1.8 Snapshot" data-ready="true" tabindex="0" role="button" aria-label="Open Tab 2 · Journal Compendium">
+          <div class="gmedia"><img src="./renders/v1.8-02-journal-compendium.png" alt="Tab 2 · Journal Compendium"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Tab 2 · Journal Compendium</span>
+              <span class="gsize mono">780 KB</span>
+            </div>
+            <div class="gdesc">1,970 operational-only entries with source filters & bidirectional cross-linking</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/v1.8-03-logic-backend.png" data-title="Tab 3 · Logic / Backend Layer" data-desc="Arousal (0.042), Inquiry (0.993), Creativity quadrant & 16 agent state cards" data-tag="Dashboard v1.8 Snapshot" data-ready="true" tabindex="0" role="button" aria-label="Open Tab 3 · Logic / Backend Layer">
+          <div class="gmedia"><img src="./renders/v1.8-03-logic-backend.png" alt="Tab 3 · Logic / Backend Layer"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Tab 3 · Logic / Backend Layer</span>
+              <span class="gsize mono">2530 KB</span>
+            </div>
+            <div class="gdesc">Arousal (0.042), Inquiry (0.993), Creativity quadrant & 16 agent state cards</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/v1.8-04-word-association-tree.png" data-title="Word Association Tree Builder" data-desc="2,178 operational term sets, 56 terms & 158 weighted co-occurrence edges" data-tag="Dashboard v1.8 Snapshot" data-ready="true" tabindex="0" role="button" aria-label="Open Word Association Tree Builder">
+          <div class="gmedia"><img src="./renders/v1.8-04-word-association-tree.png" alt="Word Association Tree Builder"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Word Association Tree Builder</span>
+              <span class="gsize mono">1747 KB</span>
+            </div>
+            <div class="gdesc">2,178 operational term sets, 56 terms & 158 weighted co-occurrence edges</div>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-src="./renders/v1.8-05-personality-radar.png" data-title="Tab 4 · Agentic & Personality" data-desc="Structured JSON profile, presets, animated SVG trait radar & live inheritance" data-tag="Dashboard v1.8 Snapshot" data-ready="true" tabindex="0" role="button" aria-label="Open Tab 4 · Agentic & Personality">
+          <div class="gmedia"><img src="./renders/v1.8-05-personality-radar.png" alt="Tab 4 · Agentic & Personality"></div>
+          <figcaption class="gcap">
+            <div class="gcap-top">
+              <span class="gtitle">Tab 4 · Agentic & Personality</span>
+              <span class="gsize mono">705 KB</span>
+            </div>
+            <div class="gdesc">Structured JSON profile, presets, animated SVG trait radar & live inheritance</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="footer mono">
+      <span>EVE Brain Lab Compendium · Operational Metadata &amp; Design Framework Only (Clinical/Legal/Personal Material Excluded)</span>
+      <span>24 Dec 2026 AEDT · Zero External Dependencies</span>
+    </footer>
+  </main>
+
+  <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="lb-inner">
+      <div class="lb-bar mono">
+        <span class="lb-tag" id="lbTag"></span>
+        <span class="lb-title" id="lbTitle"></span>
+        <span class="lb-sp"></span>
+        <button class="lb-btn" id="lbPrev" type="button" title="Previous (←)">← Prev</button>
+        <button class="lb-btn" id="lbNext" type="button" title="Next (→)">Next →</button>
+        <a class="lb-btn" id="lbOpen" href="#" target="_blank" rel="noopener">Open raw ↗</a>
+        <button class="lb-btn" id="lbClose" type="button" title="Close (Esc)">✕ Close</button>
+      </div>
+      <div class="lb-stage"><img id="lbImg" alt=""></div>
+      <div class="lb-foot">
+        <span id="lbDesc"></span>
+        <span class="mono" id="lbCount"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const cards = Array.from(document.querySelectorAll('.gcard[data-ready="true"]'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbTag = document.getElementById('lbTag');
+  const lbDesc = document.getElementById('lbDesc');
+  const lbCount = document.getElementById('lbCount');
+  const lbOpen = document.getElementById('lbOpen');
+  let cur = -1;
+
+  function show(idx){
+    if (!cards.length) return;
+    cur = (idx + cards.length) % cards.length;
+    const c = cards[cur];
+    lbImg.src = c.dataset.src;
+    lbImg.alt = c.dataset.title;
+    lbTitle.textContent = c.dataset.title;
+    lbTag.textContent = c.dataset.tag + ' ·';
+    lbDesc.textContent = c.dataset.desc;
+    lbOpen.href = c.dataset.src;
+    lbCount.textContent = (cur + 1) + ' / ' + cards.length + ' · Esc / ← / →';
+    lb.classList.add('open');
+  }
+  function close(){ lb.classList.remove('open'); cur = -1; }
+
+  cards.forEach((c, i) => {
+    c.addEventListener('click', () => show(i));
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(i); } });
+  });
+  document.getElementById('lbPrev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('lbNext').addEventListener('click', () => show(cur + 1));
+  document.getElementById('lbClose').addEventListener('click', close);
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>
