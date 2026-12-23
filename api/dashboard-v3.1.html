@@ -6,132 +6,463 @@
 <title>Seedline v3.1 — Fractal Memory Engine</title>
 <style>
 :root{
-  --bg:#0a0f0a;--panel:#101810;--ink:#e8f0e0;--muted:#7a8a70;
-  --accent:#c9a84c;--fast:#4fc3f7;--slow:#a78bfa;
-  --seed:#6ee7b7;--bank:#f472b6;--line:#2a3a2a;
-  --danger:#ef4444;--ok:#22c55e;
+  --bg:#0a0e14;--panel:#111820;--panel2:#162033;--ink:#e8eef7;--muted:#7a8ba3;
+  --accent:#3ddc97;--accent2:#5b8cff;--warn:#ffb347;--danger:#ff5d6c;
+  --fast:#ff6b6b;--slow:#4ecdc4;--radius:10px;--mono:'JetBrains Mono','Fira Code',monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:#0d130d}
-header h1{font-size:15px;letter-spacing:2px;color:var(--accent)}
-header .meta{font-size:11px;color:var(--muted)}
-#views{display:flex;gap:4px;padding:6px 12px;background:#0c110c;border-bottom:1px solid var(--line)}
-.tab{padding:6px 14px;font-size:12px;cursor:pointer;border-radius:4px;color:var(--muted);border:1px solid transparent}
-.tab.active{color:var(--ink);background:var(--panel);border-color:var(--line)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel);border-bottom:1px solid #1e2a3a}
+header h1{font-size:15px;letter-spacing:1px;color:var(--accent)}
+header .ver{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.tabs{display:flex;gap:4px;padding:6px 12px;background:var(--panel);border-bottom:1px solid #1e2a3a}
+.tab{padding:6px 14px;font-size:12px;cursor:pointer;border-radius:6px;color:var(--muted);border:1px solid transparent}
+.tab.active{color:var(--ink);background:var(--panel2);border-color:#2a3a50}
 .tab:hover{color:var(--ink)}
-main{flex:1;display:grid;grid-template-columns:1fr 320px;overflow:hidden}
-#stage{position:relative;overflow:hidden;background:#080c08}
-canvas{display:block;width:100%;height:100%}
-#side{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);overflow:hidden}
-.pane{display:none;flex:1;overflow-y:auto;padding:12px}
-.pane.active{display:flex;flex-direction:column;gap:10px}
-.pane h3{font-size:11px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase}
-.card{background:#0c120c;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px}
-.card .row{display:flex;justify-content:space-between;margin:4px 0;color:var(--muted)}
-.card .row b{color:var(--ink)}
-.bar{height:6px;background:#1a241a;border-radius:3px;overflow:hidden;margin-top:4px}
-.bar>span{display:block;height:100%;border-radius:3px}
-.seed-item{padding:8px;border-radius:5px;border:1px solid var(--line);cursor:pointer;transition:border-color .2s}
-.seed-item:hover{border-color:var(--accent)}
-.seed-item .t{color:var(--seed);font-weight:600}
-.seed-item .sub{color:var(--muted);font-size:10px;margin-top:2px}
-.journal-entry{border-left:2px solid var(--fast);padding:8px 10px;background:#0c120c;border-radius:0 5px 5px 0;font-size:12px;line-height:1.5}
-.journal-entry.slow{border-left-color:var(--slow)}
-.journal-entry .who{font-size:10px;color:var(--muted);margin-bottom:4px}
-.chat-log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
-.msg{padding:8px 10px;border-radius:6px;font-size:12px;max-width:85%;line-height:1.5}
-.msg.user{align-self:flex-end;background:#1a2a1a;color:var(--ink)}
-.msg.bot{align-self:flex-start;background:#141c14;color:var(--seed)}
-#chatIn{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
-#chatIn input{flex:1;background:#0c120c;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:5px;font-size:12px}
-#chatIn button{background:var(--accent);color:#0a0f0a;border:none;padding:8px 14px;border-radius:5px;cursor:pointer;font-weight:600}
-.train-box{display:flex;flex-direction:column;gap:6px}
-.train-box textarea{background:#0c120c;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:5px;font-size:12px;resize:vertical;min-height:60px}
-.train-box button{background:#1a2a1a;color:var(--seed);border:1px solid var(--seed);padding:8px;border-radius:5px;cursor:pointer}
-#status{position:absolute;bottom:10px;left:10px;font-size:10px;color:var(--muted);background:rgba(0,0,0,.6);padding:4px 8px;border-radius:4px}
-.decay-viz{display:flex;gap:8px;align-items:flex-end;height:80px}
-.decay-viz .pole{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
-.decay-viz .pole .label{font-size:9px;color:var(--muted)}
-.decay-viz .pole .track{width:100%;flex:1;background:#1a241a;border-radius:3px;position:relative;overflow:hidden}
-.decay-viz .pole .track .fill{position:absolute;bottom:0;left:0;right:0;border-radius:3px;transition:height .5s}
-.fast .fill{background:var(--fast)}
-.slow .fill{background:var(--slow)}
+main{flex:1;display:grid;grid-template-columns:280px 1fr 320px;gap:0;overflow:hidden}
+.pane{overflow:auto;padding:12px;border-right:1px solid #1e2a3a}
+.pane:last-child{border-right:none}
+.pane h2{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px}
+.radar{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0d1520 60%,#162033 100%);position:relative;margin-bottom:12px}
+.radar .ring{position:absolute;inset:15%;border:1px solid #1e2a3a;border-radius:50%}
+.radar .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.seed-node{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px;margin-bottom:3px}
+.seed-node:hover{background:var(--panel2)}
+.seed-node .swatch{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.seed-node .str{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:auto}
+.pole{padding:10px;border-radius:var(--radius);margin-bottom:8px;background:var(--panel2)}
+.pole .label{font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.pole.fast .label{color:var(--fast)}.pole.slow .label{color:var(--slow)}
+.pole .bar{height:6px;background:#0a0e14;border-radius:3px;overflow:hidden}
+.pole .fill{height:100%;border-radius:3px;transition:width .4s}
+.pole.fast .fill{background:var(--fast)}.pole.slow .fill{background:var(--slow)}
+.pole .val{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px}
+.entry{padding:8px;border-radius:6px;background:var(--panel2);margin-bottom:8px;font-size:12px;line-height:1.5}
+.entry .meta{font-size:10px;color:var(--muted);font-family:var(--mono);margin-bottom:4px}
+.chat{display:flex;flex-direction:column;height:100%}
+.chatlog{flex:1;overflow:auto;padding:8px}
+.msg{padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px;max-width:85%;line-height:1.5}
+.msg.user{background:#1a2a44;margin-left:auto;color:var(--ink)}
+.msg.sys{background:var(--panel2);color:var(--muted)}
+.msg.companion{background:#1a3329;color:#b8e0d0;border-left:3px solid var(--accent)}
+.composer{display:flex;gap:6px;padding:8px;border-top:1px solid #1e2a3a}
+.composer input{flex:1;background:var(--panel2);border:1px solid #2a3a50;border-radius:6px;padding:8px 10px;color:var(--ink);font-size:13px;outline:none}
+.composer button{background:var(--accent);color:#0a0e14;border:none;border-radius:6px;padding:8px 14px;font-size:12px;cursor:pointer;font-weight:600}
+.train-row{display:flex;gap:6px;margin-bottom:8px}
+.train-row input,.train-row textarea{background:var(--panel2);border:1px solid #2a3a50;border-radius:6px;padding:6px 8px;color:var(--ink);font-size:12px;outline:none}
+.train-row textarea{flex:1;resize:vertical;min-height:40px}
+.train-row button{background:var(--accent2);color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:11px;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel2);border-radius:6px;padding:8px;text-align:center}
+.stat .n{font-family:var(--mono);font-size:16px;color:var(--accent)}
+.stat .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+#view-radar,#view-tree,#view-journal,#view-assoc,#view-train,#view-seeds,#view-bank,#view-reflect{display:none}
+#view-radar.active,#view-tree.active,#view-journal.active,#view-assoc.active,#view-train.active,#view-seeds.active,#view-bank.active,#view-reflect.active{display:block}
+.filter-bar{display:flex;gap:6px;margin-bottom:10px}
+.filter-bar select,.filter-bar input{background:var(--panel2);border:1px solid #2a3a50;border-radius:6px;padding:5px 8px;color:var(--ink);font-size:11px;outline:none}
+.bank-item{padding:8px;border-radius:6px;background:var(--panel2);margin-bottom:6px;font-size:12px;opacity:.7}
+.bank-item .reason{font-size:10px;color:var(--warn);font-family:var(--mono)}
+.reflect-entry{padding:10px;border-radius:6px;background:var(--panel2);margin-bottom:8px;border-left:3px solid var(--slow)}
+.reflect-entry .when{font-size:10px;color:var(--muted);font-family:var(--mono)}
 </style>
 </head>
 <body>
 <header>
-  <h1>SEEDLINE v3.1</h1>
-  <div class="meta" id="hdrMeta">fractal memory engine · bipolar core · stable build</div>
+  <h1>SEEDLINE</h1>
+  <span class="ver">v3.1 · bipolar · fractal · nearest-neighbor</span>
+  <div style="margin-left:auto;display:flex;gap:16px;font-size:11px;color:var(--muted)">
+    <span>seeds: <b id="stat-seeds" style="color:var(--accent)">0</b></span>
+    <span>bank: <b id="stat-bank" style="color:var(--slow)">0</b></span>
+    <span>pairs: <b id="stat-pairs" style="color:var(--accent2)">0</b></span>
+  </div>
 </header>
-<div id="views">
+<div class="tabs">
   <div class="tab active" data-view="radar">Radar</div>
-  <div class="tab" data-view="tree">Fractal Tree</div>
+  <div class="tab" data-view="tree">Tree</div>
+  <div class="tab" data-view="journal">Journal</div>
+  <div class="tab" data-view="assoc">Associations</div>
   <div class="tab" data-view="seeds">Seed Library</div>
   <div class="tab" data-view="bank">Seed Bank</div>
-  <div class="tab" data-view="journal">Reflection Journal</div>
-  <div class="tab" data-view="train">Training Dock</div>
-  <div class="tab" data-view="chat">Companion</div>
+  <div class="tab" data-view="reflect">Reflection</div>
+  <div class="tab" data-view="train">Train</div>
 </div>
 <main>
-  <section id="stage">
-    <canvas id="cv"></canvas>
-    <div id="status">idle</div>
-  </section>
-  <aside id="side">
-    <div class="pane active" id="pane-radar">
-      <h3>Bipolar Readout</h3>
-      <div class="card">
-        <div class="row">Fast pole (session) <b id="fastVal">1.00</b></div>
-        <div class="bar"><span id="fastBar" style="width:100%;background:var(--fast)"></span></div>
-        <div class="row">Slow pole (retention) <b id="slowVal">1.00</b></div>
-        <div class="bar"><span id="slowBar" style="width:100%;background:var(--slow)"></span></div>
+  <div class="pane">
+    <h2>Bipolar Poles</h2>
+    <div class="pole fast"><div class="label">Fast Pole · Short-term</div><div class="bar"><div class="fill" id="fast-fill" style="width:0%"></div></div><div class="val" id="fast-val">0 traces</div></div>
+    <div class="pole slow"><div class="label">Slow Pole · Long-term</div><div class="bar"><div class="fill" id="slow-fill" style="width:0%"></div></div><div class="val" id="slow-val">0 traces</div></div>
+    <h2 style="margin-top:16px">Live Stats</h2>
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-arousal">0.00</div><div class="l">Arousal</div></div>
+      <div class="stat"><div class="n" id="s-settle">0</div><div class="l">Settled</div></div>
+      <div class="stat"><div class="n" id="s-sprouts">0</div><div class="l">Sprouts</div></div>
+      <div class="stat"><div class="n" id="s-hits">0</div><div class="l">NN Hits</div></div>
+    </div>
+    <h2 style="margin-top:16px">Radar</h2>
+    <div class="radar" id="radar"><div class="ring"></div><div class="ring" style="inset:30%"></div><div class="ring" style="inset:45%"></div></div>
+  </div>
+  <div class="pane">
+    <div id="view-radar" class="active">
+      <h2>Session Radar</h2>
+      <div id="radar-log"></div>
+    </div>
+    <div id="view-tree">
+      <h2>Fractal Tree</h2>
+      <div id="tree-view"></div>
+    </div>
+    <div id="view-journal">
+      <h2>MSVM Journal</h2>
+      <div id="journal-view"></div>
+    </div>
+    <div id="view-assoc">
+      <h2>Associations</h2>
+      <div id="assoc-view"></div>
+    </div>
+    <div id="view-seeds">
+      <h2>Seed Library</h2>
+      <div class="filter-bar">
+        <select id="seed-filter-topic"><option value="">All topics</option></select>
+        <input id="seed-filter-min" type="number" step="0.1" min="0" max="1" placeholder="min strength" style="width:90px">
       </div>
-      <div class="decay-viz" id="decayViz"></div>
-      <h3 style="margin-top:12px">Live Traces</h3>
-      <div id="traceList"></div>
+      <div id="seed-library"></div>
     </div>
-    <div class="pane" id="pane-tree">
-      <h3>Tree Stats</h3>
-      <div class="card" id="treeStats"></div>
-      <h3>Nearest Neighbors</h3>
-      <div id="nnList"></div>
+    <div id="view-bank">
+      <h2>Seed Bank · Dormant</h2>
+      <div id="seed-bank-view"></div>
     </div>
-    <div class="pane" id="pane-seeds">
-      <h3>Seed Library</h3>
-      <div id="seedList"></div>
+    <div id="view-reflect">
+      <h2>Reflection Journal</h2>
+      <div id="reflect-view"></div>
     </div>
-    <div class="pane" id="pane-bank">
-      <h3>Seed Bank (shelved)</h3>
-      <div id="bankList"></div>
+    <div id="view-train">
+      <h2>Training Dock</h2>
+      <div class="train-row"><input id="t-q" placeholder="Question" style="flex:1"><input id="t-a" placeholder="Answer" style="flex:1"></div>
+      <div class="train-row"><textarea id="t-tags" placeholder="tags, comma-separated"></textarea><button id="t-add">Plant Pair</button></div>
+      <div id="train-log"></div>
     </div>
-    <div class="pane" id="pane-journal">
-      <h3>Reflection Journal</h3>
-      <div class="chat-log" id="journalLog"></div>
+  </div>
+  <div class="pane">
+    <div class="chat">
+      <div class="chatlog" id="chatlog"></div>
+      <div class="composer"><input id="chat-in" placeholder="Query the network..."><button id="chat-send">Send</button></div>
     </div>
-    <div class="pane" id="pane-train">
-      <h3>Train on Q&A Pair</h3>
-      <div class="train-box">
-        <textarea id="qIn" placeholder="Question..."></textarea>
-        <textarea id="aIn" placeholder="Answer..."></textarea>
-        <button id="trainBtn">Plant Seed</button>
-      </div>
-      <h3 style="margin-top:12px">Recent Pairs</h3>
-      <div id="pairList"></div>
-    </div>
-    <div class="pane" id="pane-chat">
-      <div class="chat-log" id="chatLog"></div>
-      <div id="chatIn">
-        <input id="chatInput" placeholder="Ask the companion...">
-        <button id="chatSend">Send</button>
-      </div>
-    </div>
-  </aside>
+  </div>
 </main>
 <script>
-/* ============ VECTOR UTILS ============ */
-const V = {
-  rand(n){const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1);return a;},
-  norm(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s)||1;},
-  cosine(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s/(this.norm(a)*this.norm(b));}
-};
+const TAU = Math.PI*2;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const cosim = (a,b)=>{
+let d=0,na=0,nb=0;
+for(let i=0;i<a.length;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}
+return d/Math.sqrt(na*nb)||0;
+
+class BipolarCore{
+constructor(dim=64,fastHL=3600,slowHL=86400){
+this.dim=dim;this.fastHL=fastHL;this.slowHL=slowHL;
+this.fast=[];this.slow=[];this.arousal=0;this.settled=0;
+}
+_decay(pole,hl){const now=Date.now()/1000;return pole.filter(t=>now-t.t<hl*3).map(t=>({...t,s:t.s*Math.exp(-(now-t.t)/hl));}
+settle(){
+this.fast=this._decay(this.fast,this.fastHL);
+this.slow=this._decay(this.slow,this.slowHL);
+if(this.fast.length){const merged=this._merge(this.fast);this.slow.push(...merged);this.fast=[];this.settled+=merged.length;}
+this.arousal*=0.92;
+}
+_merge(traces){
+const out=[];const used=new Set();
+for(let i=0;i<traces.length;i++){if(used.has(i))continue;const g=[traces[i]];used.add(i);
+for(let j=i+1;j<traces.length;j++){if(used.has(j))continue;if(cosim(traces[i].v,traces[j].v)>0.7){g.push(traces[j]);used.add(j);}}
+const v=new Array(this.dim).fill(0);let s=0;
+for(const t of g){for(let k=0;k<this.dim;k++)v[k]+=t.v[k]*t.s;s+=t.s;}
+for(let k=0;k<this.dim;k++)v[k]/=g.length;
+out.push({v,s:s/g.length,t:Date.now()/1000,n:g.length});
+}
+return out;
+}
+inject(vec,salience=1){
+this.fast.push({v:vec.slice(),s:salience,t:Date.now()/1000});
+this.arousal=clamp(this.arousal+salience*0.1,0,1);
+if(this.fast.length>50)this.settle();
+}
+readout(){
+const all=[...this.fast,...this.slow];
+if(!all.length)return null;
+const v=new Array(this.dim).fill(0);let tw=0;
+for(const t of all){const w=t.s;for(let k=0;k<this.dim;k++)v[k]+=t.v[k]*w;tw+=w;}
+for(let k=0;k<this.dim;k++)v[k]/=tw||1;
+return v;
+}
+
+class DNASeed{
+constructor(id,vec,topic,tone,parent=null){
+this.id=id;this.v=vec.slice();this.topic=topic;this.tone=tone;
+this.parent=parent;this.children=[];this.links=[];
+this.strength=1;this.planted=Date.now()/1000;this.decay=0.0001;
+}
+age(){return Date.now()/1000-this.planted;}
+currentStrength(){return this.strength*Math.exp(-this.decay*this.age());}
+
+class DNASeedCore{
+constructor(dim=64){this.dim=dim;this.seeds=[];this.nextId=1;this.sprouts=0;this.hits=0;}
+_cos(a,b){return cosim(a,b);}
+plant(vec,topic,tone,parent=null){
+const s=new DNASeed(this.nextId++,vec,topic,tone,parent);
+if(parent){const p=this.seeds.find(x=>x.id===parent);if(p)p.children.push(s.id);}
+this.seeds.push(s);return s;
+}
+nearest(vec,k=3){
+const scored=this.seeds.map(s=>({s,sim:this._cos(vec,s.v)})).sort((a,b)=>b.sim-a.sim);
+return scored.slice(0,k);
+}
+sprout(vec,topic,tone){
+const nn=this.nearest(vec,1);
+if(nn.length&&nn[0].sim>0.55){
+this.hits++;
+const parent=nn[0].s;
+const child=this.plant(vec,topic,tone,parent.id);
+parent.links.push(child.id);child.links.push(parent.id);
+this.sprouts++;return child;
+}
+return this.plant(vec,topic,tone);
+}
+
+class SeedLibrary{
+constructor(){this.entries=[];}
+catalog(seed){
+this.entries.push({id:seed.id,topic:seed.topic,tone:seed.tone,strength:seed.currentStrength(),
+parent:seed.parent,children:seed.children.length,links:seed.links.length,
+ageH:seed.age()/3600,decay:seed.decay,planted:seed.planted});
+}
+filter(topic,minS,maxAge){
+return this.entries.filter(e=>(!topic||e.topic.toLowerCase().includes(topic.toLowerCase()))
+&&e.strength>=(minS||0)).filter(e=>maxAge==null||e.ageH<=maxAge)
+.sort((a,b)=>b.strength-a.strength);
+}
+trajectory(id){
+const e=this.entries.find(x=>x.id===id);if(!e)return [];
+const pts=[];for(let h=0;h<=Math.ceil(e.ageH)+1;h++)pts.push([h,e.strength*Math.exp(-e.decay*h*3600)]);
+return pts;
+}
+
+class SeedBank{
+constructor(){this.shelved=[];}
+shelve(seed,reason){
+this.shelved.push({id:seed.id,v:seed.v,topic:seed.topic,tone:seed.tone,parent:seed.parent,
+strengthAt:seed.currentStrength(),t:Date.now()/1000,reason,links:seed.links.slice(),children:seed.children.slice()});
+}
+findDormant(vec,core,minSim=0.4){
+let best=null,bs=-2;
+for(const r of this.shelved){const sim=cosim(vec,r.v);if(sim>bs){bs=sim;best=r;}}
+return bs>=minSim?best:null;
+}
+
+class ReflectionJournal{
+constructor(){this.entries=[];}
+write(summary,seeds,poles){
+this.entries.push({t:Date.now()/1000,summary,seedCount:seeds.length,
+fastTraces:poles.fast.length,slowTraces:poles.slow.length,arousal:poles.arousal});
+}
+
+class Companion{
+constructor(journal,core){this.journal=journal;this.core=core;this.voice='Seedline Companion';}
+respond(query){
+const nn=this.core.nearest(this.core.seeds.length?this._embed(query):new Array(64).fill(0),2);
+const recent=this.journal.entries.slice(-3);
+let reply='I hold '+this.core.seeds.length+' seeds across the tree. ';
+if(nn.length&&nn[0].sim>0.4)reply+='Closest match: "'+nn[0].s.topic+'" (sim '+(nn[0].sim).toFixed(2)+'). ';
+if(recent.length)reply+='Last reflection: '+recent[recent.length-1].summary;
+return reply;
+}
+_embed(q){const v=new Array(64).fill(0);for(let i=0;i<q.length;i++)v[i%64]+=q.charCodeAt(i)/255;return v;}
+
+// ---- Engine wiring ----
+const bipolar=new BipolarCore();
+const dna=new DNASeedCore();
+const library=new SeedLibrary();
+const bank=new SeedBank();
+const journal=new ReflectionJournal();
+const companion=new Companion(journal,dna);
+const qaPairs=[];
+
+function embed(text){
+const v=new Array(64).fill(0);
+const words=text.toLowerCase().split(/\W+/).filter(Boolean);
+for(const w of words){for(let i=0;i<w.length;i++){v[(w.charCodeAt(i)+i*7)%64]+=1/words.length;}}
+const n=Math.sqrt(v.reduce((s,x)=>s+x*x,0))||1;
+return v.map(x=>x/n);
+}
+
+function trainPair(q,a,tags){
+const v=embed(q+' '+a);
+const topic=(tags&&tags[0])||q.split(' ').slice(0,3).join(' ');
+const tone=tags&&tags[1]||'neutral';
+let seed;
+const dormant=bank.findDormant(v,dna);
+if(dormant){seed=dna.plant(v,topic,tone);seed.links.push('revived:'+dormant.id);}
+else seed=dna.sprout(v,topic,tone);
+library.catalog(seed);
+bipolar.inject(v,0.6);
+qaPairs.push({q,a,seedId:seed.id});
+bipolar.settle();
+render();
+}
+
+function query(text){
+const v=embed(text);
+bipolar.inject(v,0.3);
+const nn=dna.nearest(v,3);
+const reply=companion.respond(text);
+addMsg('user',text);
+addMsg('companion',reply+(nn.length?' · nearest: '+nn.map(n=>n.s.topic+' ('+n.sim.toFixed(2)+')').join(', '):''));
+bipolar.settle();
+journal.write('Queried: '+text.slice(0,60),dna.seeds,bipolar);
+render();
+return reply;
+}
+
+function addMsg(who,text){
+const el=document.getElementById('chatlog);
+const d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+el.appendChild(d);el.scrollTop=el.scrollHeight;
+}
+
+function render(){
+document.getElementById('stat-seeds').textContent=dna.seeds.length;
+document.getElementById('stat-bank').textContent=bank.shelved.length;
+document.getElementById('stat-pairs').textContent=qaPairs.length;
+document.getElementById('fast-fill').style.width=(bipolar.fast.length/50*100)+'%';
+document.getElementById('fast-val').textContent=bipolar.fast.length+' traces';
+document.getElementById('slow-fill').style.width=(bipolar.slow.length/50*100)+'%';
+document.getElementById('slow-val').textContent=bipolar.slow.length+' traces';
+document.getElementById('s-arousal').textContent=bipolar.arousal.toFixed(2);
+document.getElementById('s-settle').textContent=bipolar.settled;
+document.getElementById('s-sprouts').textContent=dna.sprouts;
+document.getElementById('s-hits').textContent=dna.hits;
+
+// radar dots
+const radar=document.getElementById('radar);
+radar.querySelectorAll('.dot').forEach(d=>d.remove());
+dna.seeds.forEach((s,i)=>{
+const ang=(i/dna.seeds.length)*TAU;
+const r=0.25+0.35*s.currentStrength();
+const d=document.createElement('div');d.className='dot';
+d.style.left=(50+r*50*Math.cos(ang))+'%';d.style.top=(50+r*50*Math.sin(ang))+'%';
+d.style.background=s.tone==='warm'?'#ff6b6b':s.tone==='cool'?'#4ecdc4':'#5b8cff';
+d.title=s.topic;radar.appendChild(d);
+});
+
+// tree
+const tv=document.getElementById('tree-view');tv.innerHTML='';
+const roots=dna.seeds.filter(s=>!s.parent);
+const draw=(s,depth)=>{
+const n=document.createElement('div');n.className='seed-node';
+n.style.paddingLeft=(depth*14+8)+'px';
+n.innerHTML='<span class="swatch" style="background:'+(s.tone==='warm'?'#ff6b6b':s.tone==='cool'?'#4ecdc4':'#5b8cff')+'"></span>'
++s.topic+'<span class="str">'+s.currentStrength().toFixed(2)+'</span>';
+n.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelector('[data-view=seeds]').classList.add('active);
+document.getElementById('view-seeds').classList.add('active);renderSeeds();};
+tv.appendChild(n);
+s.children.forEach(cid=>{const c=dna.seeds.find(x=>x.id===cid);if(c)draw(c,depth+1);});
+;
+roots.forEach(r=>draw(r,0));
+
+// journal
+const jv=document.getElementById('journal-view');jv.innerHTML='';
+journal.entries.slice().reverse().forEach(e=>{
+const d=document.createElement('div');d.className='entry';
+d.innerHTML='<div class="meta">'+new Date(e.t*1000).toLocaleTimeString()+' · '+e.seedCount+' seeds · arousal '+e.arousal.toFixed(2)+'</div>'+e.summary;
+jv.appendChild(d);
+});
+
+// associations
+const av=document.getElementById('assoc-view');av.innerHTML='';
+dna.seeds.filter(s=>s.links.length).forEach(s=>{
+const d=document.createElement('div');d.className='entry';
+d.innerHTML='<div class="meta">#'+s.id+' '+s.topic+'</div>linked → '+s.links.map(l=>typeof l==='string'?l:('#'+l)).join(', ');
+av.appendChild(d);
+});
+
+renderSeeds();renderBank();renderReflect();
+}
+
+function renderSeeds(){
+const topic=document.getElementById('seed-filter-topic').value;
+const minS=parseFloat(document.getElementById('seed-filter-min').value)||0;
+const list=library.filter(topic,minS);
+const el=document.getElementById('seed-library');el.innerHTML='';
+list.forEach(e=>{
+const d=document.createElement('div');d.className='seed-node';
+d.innerHTML='<span class="swatch" style="background:'+(e.tone==='warm'?'#ff6b6b':e.tone==='cool'?'#4ecdc4':'#5b8cff')+'"></span>'
++'#'+e.id+' '+e.topic+'<span class="str">'+e.strength.toFixed(2)+' · '+e.ageH.toFixed(1)+'h</span>';
+d.onclick=()=>{const pts=library.trajectory(e.id);addMsg('sys','Trajectory for seed #'+e.id+': '+pts.map(p=>p[1].toFixed(2)).join(' → '));};
+el.appendChild(d);
+});
+}
+
+function renderBank(){
+const el=document.getElementById('seed-bank-view');el.innerHTML='';
+bank.shelved.slice().reverse().forEach(r=>{
+const d=document.createElement('div');d.className='bank-item';
+d.innerHTML='#'+r.id+' '+r.topic+' <span class="reason">'+r.reason+'</span><div class="meta">shelved '+new Date(r.t*1000).toLocaleString()+' · strength at shelve '+r.strengthAt.toFixed(2)+'</div>';
+el.appendChild(d);
+});
+}
+
+function renderReflect(){
+const el=document.getElementById('reflect-view');el.innerHTML='';
+journal.entries.slice().reverse().forEach(e=>{
+const d=document.createElement('div');d.className='reflect-entry';
+d.innerHTML='<div class="when">'+new Date(e.t*1000).toLocaleString()+'</div>'+e.summary
++'<div class="meta">'+e.seedCount+' seeds · fast '+e.fastTraces+' · slow '+e.slowTraces+'</div>';
+el.appendChild(d);
+});
+}
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('[id^=view-]').forEach(x=>x.classList.remove('active'));
+t.classList.add('active);
+document.getElementById('view-'+t.dataset.view).classList.add('active);
+});
+
+// chat
+document.getElementById('chat-send').onclick=()=>{
+const v=document.getElementById('chat-in').value.trim();if(!v)return;
+document.getElementById('chat-in').value='';query(v);
+;
+document.getElementById('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chat-send').click();});
+
+// train
+document.getElementById('t-add').onclick=()=>{
+const q=document.getElementById('t-q').value.trim(),a=document.getElementById('t-a').value.trim();
+const tags=document.getElementById('t-tags').value.split(/\s*,\s*/).filter(Boolean);
+if(!q||!a)return;
+trainPair(q,a,tags);
+document.getElementById('t-q').value='';document.getElementById('t-a').value='';document.getElementById('t-tags').value='';
+const tl=document.getElementById('train-log);
+tl.innerHTML='<div class="entry"><div class="meta">planted</div>Q: '+q+' → A: '+a+'</div>'+tl.innerHTML;
+;
+// seed filter
+document.getElementById('seed-filter-topic').addEventListener('change',renderSeeds);
+document.getElementById('seed-filter-min').addEventListener('input',renderSeeds);
+
+// seed bank maintenance: demote weak seeds
+setInterval(()=>{
+const now=Date.now()/1000;
+dna.seeds.filter(s=>s.currentStrength()<0.15&&!bank.shelved.find(b=>b.id===s.id)).forEach(s=>bank.shelve(s,'below_threshold));
+dna.seeds=dna.seeds.filter(s=>s.currentStrength()>=0.15);
+render();
+},30000);
+
+// demo seed on load
+trainPair('What is the fractal seed?','A seed is a stored association vector that sprouts nearest neighbors.','fractal,memory);
+trainPair('How does bipolar decay work?','Fast pole holds session traces, slow pole retains cross-session memory.','bipolar,decay);
+trainPair('What is nearest neighbor sprouting?','New seeds attach to the closest existing seed above similarity threshold.','dna,sprouting);
+addMsg('sys','Seedline v3.1 online. Bipolar poles active. Seed library, seed bank, and reflection journal loaded.');
+render();
+</script>
+</body>
+</html>
