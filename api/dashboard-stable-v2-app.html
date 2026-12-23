@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Eve Brain Lab — Neural Architecture Dashboard · stable v2 · app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0907">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eve Lab v2">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAKBklEQVR42u2dPY7WSBCGzSckBGS7CfFcgGClkQjmFlxgk7kBewi4wSRcYG5BgDQSwVxg4kkg25U228CS5fVPu7p+3qpuV4kAoQ+7q/rxW9XddveLN69fDWlpW3bJEKQlHGkJR1rCkZZwpCUcaQlHWsKRlnCkJRxpCUdaWsKRlnCkye3lCX3+468Hxv/68fn6bIF60f2SPQ+FxKVbOOyAOBUo/cCBB6J7UJqHA1NAnLNMaRgOYofZ9ZB7AxIOTpfg+yNmq04Ex2EHRIh+E43sCo5yxGOGu8U2NwZHIcStPILtuhAajr2wtljitehLUDh6wqJdv8LB0SsWLfoYC47NqPW6hBHf2UBwrIN1hoXQyF6HgONUgtGQ+/5wuDw6n74/Vv3+y4f3J5QQZzhgEamlwYWVaHy4wQHQUl0gMKCESjE+cJg+IhgmTCkJIiEOcBh5bldGuBQoEfhAw2HhM6XzdMUfc0d3PqBwqHtb7qSq7nm+vxmG4d3Hb45tiMYHDg5dPwtdwusPNhx2TXLnAwTHwsNQWGjBgUQEwwcCDgAZ8gSvBYddO/F8vASTERALu2Htus3jv2gNZ6z5QH8ry/Nnk4wvH97HJOOwhbyZmN6GsipKuA6lBRO6acXOC2RyMYRD7saeYFi01hoORXdgfFjBYUGGaRIBwKHoF4YPRM0Rnwx8rSosQRoeygq5xpDxdPe/Vr357dUwDP/8+nf9y6vbh4D6ARAPfTh0ydDFYgEEEQ47UITOWvOhDEdAMgpAMOBQByUyH4Y1hzsZT3fXRDImLEZELK5PLEFq649mhrISitdkPN/fsMcOxD5bPPqbAxbepZD6YSceVnDIyRj/XstHuS/LXUgZzUquv3nH6XZafESEQ5GMeVfR+Sh0G7HPqqY6tG43v2M0Pi7qZGgl4ClkUxAZXXV1+2AxEC1fmZKJNtHXGpppdYd+QSqRjYVR+NisCseeM8KCcqNyrUoUxari1KIyvThySlHRMh+bHQBggnjTzeaVyRAOXnTF4+IlG/T8usfHnmAMTrYnIbWaweZDXTwuXrJRVXmt+dgkYwhgBT7oJbbRxw2eysGWDYrN+ViQ4SsYFAl5urtmD84dxeOCZ5M9YJvCOp/HDIXFnoRMDaaToVJ8CMXjgpcNiX5Oax9juMOSMedjIqNq4YadXBTFA/0OqeRD1jGbLPgIbgsyJGsx+G+A+XDIp+Sqnox5WCc+KPNjVWWN7ptgU/PmmlHFh1w8JJnlZROysa5Ap9BL1ueGYfj7z9/LP3j79aeQjLF5cxee7q55CfHT90fkG3EXuWwYDV/LZAyV8+trJsY/ir8sz2esxy+m4qHSWQo1BzGnqKTMRYhr+eD1dO3/3Ru1WrwcZFqW+hwAyJaN8vzHYdeqNL58Kfp8BlI8cHAwZIonG3sJpZYPLSwOr3lIBju5CIPJyyxS5WDIF+85KGvyHh+KgnEoIUTN4CUXRtDkmSXuubK1T9XYJfOOscNiLSFGr675GgKOuQxayMZaP2BkTPdao2kqHpgJsWo4jF5XLDxPjFAiyVjwwcDdTjyEs2EdHleOJ8P3vg2nFUZOkTxJvj3EvjvRZXBmia4cVTklwrNLb0PwJeVqOAAFR+TqPdToDFB2XFI2Ujx84JAPYhstBu3agyw7OhytpPUJB296I+YYktgqzIRHKkeaHxxaX2CmOVpVJzKVgzKOxcz/R56XBLSNEmT2pAMorVCGKqed4agNAuzdn6A1R/zZwzM423ZBGn+tq+nVuBytpCUcaQlHmqJBv3ijf31E+SVgE/uEIy3KI0H8PeypgMJB3+LzVEPZVI7zGuVBj/lgZEGalnCkJRxp/cNBXIRj76wCM0oLw644guCgrCznCIUYBNjmYIY7+3RzZF9kowQZsbMP/kTk1jNLwLZVdWIWpGmNwBH5VWxA6R2t6upBOWJmlvgjKWc48PuNdG+wjwijKwc9s0R7TIntCZ466+DQ2jdZONAPzgevJUYFh2RjhOg1R8dlaXzXzOFglB1Ni4epbCALjqG/eQ5fPjoYoYjgAJQdg2DC4/n+xquHqu6Lmd4Q7sSEUA75gJbIx3TIBp6P8Y7E10Xlu1pj1q3iphXGufDjX8bX8pB8zMmofZ048lq0w9GhFuKxubs0ho/pLsTzG4Jvhi+Fw2sz/L2wFvYdf/v1px0i64sf8kE8B0I9mLwVdZ+0Qn8ODsNH2ZHego+9a9LPB6KT4bXygDvLXqWGYpz+rS4hh5ein69uJxueZ9nLX/xhiwfj9O9Fv/Ioqfq/h+erI2WD3VnQj5q+fHjPc/Xq9mFxuiLjjOfNpGB3OuS7j9+m8cviuGH2CAX85uWLN6/5R/cy5ljYZ5XPHz4hGYcVjOJl10fLVpHBC5fWLuToglTCvvD0bxdTPF8d/8K2Ghy8Cqg2yyie/g0w4fnqvBSsuKYhgkPllHJ6COSnf+PJWDSYPn8qyb9a4wbNtEJnluHqfGyyHr+EQmTdnqvbB8n52fRw6S6FOhwdytDPw9O/40jIuhmM89VVZr3CHR3KFo9COOinf/tKyObdGeersxOK+hsUF0dCKXyUZ7o2i38XPjZvutm8Mh8qpcYQ9iz7Kn7LzlPmQK9uH/YkBEDJ3o02W1WlH7VkWLx4pQOH1me08+emanZ8ryfsEClcmTKZscmH1gKbVneIZkgL8Fa1b09Ln+9vdE//Jq7xFm4qvH5BGiUJxehgRis4tPhQrAAofbmGg30pOh+KZMSFQ4iwLh+8ynScxKyamJe/5yd03O48V8O1ldoSiT1zWlWrKprK9RXJUDdl5ZCrnLp+VGnJoXLo0qZLhvruOvpwqPMx2CxIboKyCYeF/Mh9tCbDCg55IsTwwRitBCFjgBwdj3ifg5EX18HqZnsPdTJaqjkUdW8TCFMJMVUOLXcACcUcDi03kCnGDg4tL2BkmMNhx4cRIhZwKDYeScaAf4eUlyw3Q/np+2PwQmSvhSpkAMz804Qfn69VvBoDuo71+C/Rdkveo1axnYA9g83TiroeFtRCHnp5WjFqHjihQOHYVMWAiEjgwGAxAPcZx8Fh4We55mC/xlwFh3obgpCBhsPIW0pZSuwkIhyKdwxLhgMcdj7XjlzonWd35chk+MBh7bnX+FZxJBKBDDc49kbtuiHAUKI7igaEpQE4wI+ILihG0ypBBCMKHF4RcSkj2iIjBBzRtDTdjwVH2Efn5F4HguNsEhLf2VhwDPtrjz0h0oqP4eDoG5G2/AoKR3+ItOhLaDiG4hsurSDSrgvR4TiMb9gQt9jmJuGghDtIxJtoZIdwEKPv0gExW3U6OKr6w7RL3BuQcOj0kLDDMHdJOGJRYmHdzNf1A4cvKF3O8fcJBwaU7tcF+4cjC4iEI03fLhmCtIQjLeFISzjSEo60hCMt4UhLONISjrSEIy3hSEtLONISjjS5/QcZL+1Ms4E1VQAAAABJRU5ErkJggg==">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Eve%20Brain%20Lab%20%5Cu00b7%20stable%20v2%22%2C%22short_name%22%3A%22Eve%20Lab%20v2%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%230a0907%22%2C%22theme_color%22%3A%22%230a0907%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAKBklEQVR42u2dPY7WSBCGzSckBGS7CfFcgGClkQjmFlxgk7kBewi4wSRcYG5BgDQSwVxg4kkg25U228CS5fVPu7p%2B3qpuV4kAoQ%2B7q%2FrxW9XddveLN69fDWlpW3bJEKQlHGkJR1rCkZZwpCUcaQlHWsKRlnCkJRxpCUdaWsKRlnCkye3lCX3%2B468Hxv%2F68fn6bIF60f2SPQ%2BFxKVbOOyAOBUo%2FcCBB6J7UJqHA1NAnLNMaRgOYofZ9ZB7AxIOTpfg%2ByNmq04Ex2EHRIh%2BE43sCo5yxGOGu8U2NwZHIcStPILtuhAajr2wtljitehLUDh6wqJdv8LB0SsWLfoYC47NqPW6hBHf2UBwrIN1hoXQyF6HgONUgtGQ%2B%2F5wuDw6n74%2FVv3%2By4f3J5QQZzhgEamlwYWVaHy4wQHQUl0gMKCESjE%2BcJg%2BIhgmTCkJIiEOcBh5bldGuBQoEfhAw2HhM6XzdMUfc0d3PqBwqHtb7qSq7nm%2BvxmG4d3Hb45tiMYHDg5dPwtdwusPNhx2TXLnAwTHwsNQWGjBgUQEwwcCDgAZ8gSvBYddO%2FF8vASTERALu2Htus3jv2gNZ6z5QH8ry%2FNnk4wvH97HJOOwhbyZmN6GsipKuA6lBRO6acXOC2RyMYRD7saeYFi01hoORXdgfFjBYUGGaRIBwKHoF4YPRM0Rnwx8rSosQRoeygq5xpDxdPe%2FVr357dUwDP%2F8%2Bnf9y6vbh4D6ARAPfTh0ydDFYgEEEQ47UITOWvOhDEdAMgpAMOBQByUyH4Y1hzsZT3fXRDImLEZELK5PLEFq649mhrISitdkPN%2FfsMcOxD5bPPqbAxbepZD6YSceVnDIyRj%2FXstHuS%2FLXUgZzUquv3nH6XZafESEQ5GMeVfR%2BSh0G7HPqqY6tG43v2M0Pi7qZGgl4ClkUxAZXXV1%2B2AxEC1fmZKJNtHXGpppdYd%2BQSqRjYVR%2BNisCseeM8KCcqNyrUoUxari1KIyvThySlHRMh%2BbHQBggnjTzeaVyRAOXnTF4%2BIlG%2FT8usfHnmAMTrYnIbWaweZDXTwuXrJRVXmt%2BdgkYwhgBT7oJbbRxw2eysGWDYrN%2BViQ4SsYFAl5urtmD84dxeOCZ5M9YJvCOp%2FHDIXFnoRMDaaToVJ8CMXjgpcNiX5Oax9juMOSMedjIqNq4YadXBTFA%2F0OqeRD1jGbLPgIbgsyJGsx%2BG%2BA%2BXDIp%2BSqnox5WCc%2BKPNjVWWN7ptgU%2FPmmlHFh1w8JJnlZROysa5Ap9BL1ueGYfj7z9%2FLP3j79aeQjLF5cxee7q55CfHT90fkG3EXuWwYDV%2FLZAyV8%2BtrJsY%2Fir8sz2esxy%2Bm4qHSWQo1BzGnqKTMRYhr%2BeD1dO3%2F3Ru1WrwcZFqW%2BhwAyJaN8vzHYdeqNL58Kfp8BlI8cHAwZIonG3sJpZYPLSwOr3lIBju5CIPJyyxS5WDIF%2B85KGvyHh%2BKgnEoIUTN4CUXRtDkmSXuubK1T9XYJfOOscNiLSFGr675GgKOuQxayMZaP2BkTPdao2kqHpgJsWo4jF5XLDxPjFAiyVjwwcDdTjyEs2EdHleOJ8P3vg2nFUZOkTxJvj3EvjvRZXBmia4cVTklwrNLb0PwJeVqOAAFR%2BTqPdToDFB2XFI2Ujx84JAPYhstBu3agyw7OhytpPUJB296I%2BYYktgqzIRHKkeaHxxaX2CmOVpVJzKVgzKOxcz%2FR56XBLSNEmT2pAMorVCGKqed4agNAuzdn6A1R%2FzZwzM423ZBGn%2Btq%2BnVuBytpCUcaQlHmqJBv3ijf31E%2BSVgE%2FuEIy3KI0H8PeypgMJB3%2BLzVEPZVI7zGuVBj%2FlgZEGalnCkJRxp%2FcNBXIRj76wCM0oLw644guCgrCznCIUYBNjmYIY7%2B3RzZF9kowQZsbMP%2FkTk1jNLwLZVdWIWpGmNwBH5VWxA6R2t6upBOWJmlvgjKWc48PuNdG%2BwjwijKwc9s0R7TIntCZ466%2BDQ2jdZONAPzgevJUYFh2RjhOg1R8dlaXzXzOFglB1Ni4epbCALjqG%2FeQ5fPjoYoYjgAJQdg2DC4%2Fn%2BxquHqu6Lmd4Q7sSEUA75gJbIx3TIBp6P8Y7E10Xlu1pj1q3iphXGufDjX8bX8pB8zMmofZ048lq0w9GhFuKxubs0ho%2FpLsTzG4Jvhi%2BFw2sz%2FL2wFvYdf%2Fv1px0i64sf8kE8B0I9mLwVdZ%2B0Qn8ODsNH2ZHego%2B9a9LPB6KT4bXygDvLXqWGYpz%2BrS4hh5ein69uJxueZ9nLX%2Fxhiwfj9O9Fv%2FIoqfq%2Fh%2BerI2WD3VnQj5q%2BfHjPc%2FXq9mFxuiLjjOfNpGB3OuS7j9%2Bm8cviuGH2CAX85uWLN6%2F5R%2Fcy5ljYZ5XPHz4hGYcVjOJl10fLVpHBC5fWLuToglTCvvD0bxdTPF8d%2F8K2Ghy8Cqg2yyie%2Fg0w4fnqvBSsuKYhgkPllHJ6COSnf%2BPJWDSYPn8qyb9a4wbNtEJnluHqfGyyHr%2BEQmTdnqvbB8n52fRw6S6FOhwdytDPw9O%2F40jIuhmM89VVZr3CHR3KFo9COOinf%2FtKyObdGeersxOK%2BhsUF0dCKXyUZ7o2i38XPjZvutm8Mh8qpcYQ9iz7Kn7LzlPmQK9uH%2FYkBEDJ3o02W1WlH7VkWLx4pQOH1me08%2BemanZ8ryfsEClcmTKZscmH1gKbVneIZkgL8Fa1b09Ln%2B9vdE%2F%2FJq7xFm4qvH5BGiUJxehgRis4tPhQrAAofbmGg30pOh%2BKZMSFQ4iwLh%2B8ynScxKyamJe%2F5yd03O48V8O1ldoSiT1zWlWrKprK9RXJUDdl5ZCrnLp%2BVGnJoXLo0qZLhvruOvpwqPMx2CxIboKyCYeF%2FMh9tCbDCg55IsTwwRitBCFjgBwdj3ifg5EX18HqZnsPdTJaqjkUdW8TCFMJMVUOLXcACcUcDi03kCnGDg4tL2BkmMNhx4cRIhZwKDYeScaAf4eUlyw3Q%2Fnp%2B2PwQmSvhSpkAMz804Qfn69VvBoDuo71%2BC%2FRdkveo1axnYA9g83TiroeFtRCHnp5WjFqHjihQOHYVMWAiEjgwGAxAPcZx8Fh4We55mC%2FxlwFh3obgpCBhsPIW0pZSuwkIhyKdwxLhgMcdj7XjlzonWd35chk%2BMBh7bnX%2BFZxJBKBDDc49kbtuiHAUKI7igaEpQE4wI%2BILihG0ypBBCMKHF4RcSkj2iIjBBzRtDTdjwVH2Efn5F4HguNsEhLf2VhwDPtrjz0h0oqP4eDoG5G2%2FAoKR3%2BItOhLaDiG4hsurSDSrgvR4TiMb9gQt9jmJuGghDtIxJtoZIdwEKPv0gExW3U6OKr6w7RL3BuQcOj0kLDDMHdJOGJRYmHdzNf1A4cvKF3O8fcJBwaU7tcF%2B4cjC4iEI03fLhmCtIQjLeFISzjSEo60hCMt4UhLONISjrSEIy3hSEtLONISjjS5%2FQcZL%2B1Ms4E1VQAAAABJRU5ErkJggg%3D%3D%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAcvklEQVR42u3dPY4dx9WH8ZFAgBCd0YlibkCBAQIKtAtuwAl3QC9C2oESb0C7UECAgAJuQLESMzMBZg4GIOiZ4dy%2B3dVV5%2BP34A1evB%2F03O5z%2Fk%2Bdqr63v3n23dMbAEA%2FvnUJAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAcA5PXAIU4x%2F%2FenfSv%2FzHzy9dXlTim2ffPXUVIOLpAQQACHpiAAEA4p4SQACAxOcDEAAg9MkABABIfD4AAQBynwlAABD6IAMQAOQ%2BmAAEALkPJgABQO6DCUAAkPt5ctAVAAFA7ks31woEALkvv1xJEABEv5ByhUEAkEryyJUHAUAAiR73AgSA5nEjaNwdEAAaJYtYcctAAOiVI0LEHQQBoFFwiAz3FASAXjEhI9xiEAB65YJQcMdBABAEcPdBACjd%2FDpfMSgGAkCvbtfqakNtEADadbj2ViSKhACgq6FgFAwBoHQna2P1o34IAFoXakktEQCqd6x2haIiAALQpYACIwBUb06dCZUGAtCQgKojAAKo3oeaEMoPBKD3AKUIAqjecvoNahIEoM0A9YmH%2BdYl0F3AtAKb%2BbJ7mABEP6BiQQBFe0kjQeliH7aAtBCwpvxsB5kARL%2Foh2JWzASgYXQLVDUmYgtInwBjOFKctoNMAKJf9EOdq3MC0BW64hhv3r4f%2BK%2F98uMPLqlqJwDM7gfNMC3luUHZEwC0gaxnBcVPADAIS3w%2B0AUEAGsfic8H2oEAoNyFPhloCgKAQpf7TKA1CAAHS7x8fQt9MtAjBCD9e1W23GcCnUIA0r9XTct9JtAvBCD6e5Wy3GcCvUMA0r9dBYt%2BGtBBBCD9e9Vu2NwfG5FNPqY%2BIgCo2jSZGCH%2BXAfdRADSv1G9roq8LDHn%2BugpApD%2B1cp0fq6dkWh%2F%2FfbTg%2F%2Fz71%2F97rppLgKAAl0ZYWeH13wBVL2SWowApH%2Fx0pwTWDOjaq0Aal9bjUYA0r9IUZ4dT6uCKY4AOlxt7UYA0l%2F0B0qimAJocvE1HQFI%2F47RHyd6ggug1b3QegSgBCsnTsCsySKAbvdFAxKA4isSMZHzJZ0Aet4mDpjDE5dgOInKrnmm5OL22g68Zbf%2FVJZb9sfPL4%2B8WxgmgBnrjrbpnyVH8k4A7l3tfiQA1ZYvPtIt%2BWsIoPOt5AACUGfyggD63lYOIAAVtiwmUm%2F0lxRAw%2FvLAQSgtkQDAfS91xxAAKpqUiKUebynvABa3XQOIAD1JPoJoG8BcMARvnUJdlM%2B%2FX%2F58QfP9admyB0M%2FrZngW4CWLCUqJ3%2BhXO%2F1QTQpyQqNS8BKKDFC%2F%2FCN7qtAMrXBgcQgPS38CeAvkXCAdfiDOCmzA%2BMHGls2%2F19OHivgx8JNGx8AphHzFXDm7fvD6a%2FO9tQA6vqrVt7Rqb7FlCBmVH0X4UtoPL1YyPIBCD9pT9mjALZ54DmG0F9J4DO6d85%2Bk0ATcrJHGACWLCgmNar0h9BRoGYRwLOAwig5tx3JPqlP06qkNRPB7XdCOoogNSzoYU%2FIo8CeYeAng5oJwDpD3AAB%2FSdAFqlv20f7HbAvspJ7QACsPyPyO70V%2BKYPwrkPQ%2FoNgQ0egw07%2BaP9N%2FNn7%2FevY%2FPnj9c8B8%2FfHrwf%2F7itR8MqFCBngolgHcZb%2F%2BO3msY%2FfeD%2FmtcK4Cv0VAM2UsxaQIQgPSX%2Fjvj%2FjwB9FQCBxBA5fQPdeOl%2F6jQnyOAJjJIXZY2gghA%2BrcL%2FfkCqC2DJg4gAOmvwYrk%2FkIBlDQBBxCA9NdaaXI%2FggCKmYADCvDkBpmbqkD0z8n9mB85tQlua%2B%2Bqin3z9r2nk00AJC%2F9l%2BV%2BhAmg2EyQtG4NAZUFIP1FfyIBZNcAByTFFpD%2BaZH7uS5ROhP88uMP9oJMAJb%2Fs9P%2Fr99%2Biv8qq1DRH3kCyD4QZFzHNB8CCgqgVfrf%2FjdhHbA8%2Bu9n6LWvhAz4EYLw4OKDA3JhCyh9%2BsecA%2Bbn5klB%2BeA%2FO%2FPT3f5nRdPAbfndLzx7QSYAMj9FAF9L%2F4tr2KrRvy8Tz3gpfPCPfFL6P3Lpdhe23DABWP7vSf8Ic8DZORh2M%2BTOH3bedYgwDdwvv4NzgCHABNBO48PTf%2FkccF7qjc27MyaA7Nfk%2BNUrMAf0HAI6CiBX%2Bt%2FvjWgOOCPmzgu4mQLIe5WuTf8Hr2G6A%2BEsAUIAiQU%2BpCuCOGB4qE1ItFUCSH3RdpdcLgc0HAKKvBO46p37Wj9cTKuL7RotyF68ftfkHVvDP%2BmEI%2BjdC45cm%2Fvbw6HMq4N7vRR%2BOQN3RRc64M9fX44Knds0bPh6xbEffOAdGT5uXuWAvG%2BTT0qFLaCSmz8b22b%2BXtDA6F9yF5ZvAeW6qqMKLNGBcKuNoEYTQL30nzwHjFpm9lzyz7kmY0eBgcuLRHNAnzfCVxBAmc243cufOQ4Q%2Fbk0ECr9I6zrhU%2FrCSDXkz%2FXcrYDjgeK6J98rQ7esuWPmRkCCKCIgefsfp7kgONbCqJ%2F1XXbfe%2FOS%2F96B8LZh4AWE8BCn888%2BxruANFfQwOh1v5ZHNBkCEgsgGK7%2F0N2SAc64Ej6i%2F5QGth%2BK%2Bfs%2FBQ7DEgdRPUngCzL%2F1Ecd8DBbR%2FRf54Gjjjg4j2N%2BTNThgACSGndhQ8%2BH3GAhX%2FPUWBy%2Bhc7DMg7BBSfAFI4%2FIyJeJ8Ddqe%2F6M%2BigQdv8ZK1f4qNoPJDQEoBVFr%2Bn9cG1zrgSPoL5SUaGOKAhTs%2F24vfEEAAaewdp1i3O0D693RA2NdLxGmr2kNAPgFUevhnwhS8xQH70t%2B2TxAH7LsLf%2F76MkL6V3oiKGM0lZ0A4i%2F%2Fp5X%2BxTZ%2B9vzqHwQU%2FdlHgYs3fdraP%2F5GUOEhwM9Bt2CsA6R%2FdgfESX%2BsJdnPQQd%2FZ1vA5f%2BXXBz5P374VD76Y%2F4c9EAubujFTP%2FgvXNT9IWRJoBGFXxwDrDwLzAKhF37V3oiiAAYOCi7HSD9CzjAzs8RNgZLrqNgE0CX5f9nLu7z3I8J6V%2FAARfT%2F2JhGAJMAJb%2Fk0r8JG43iK9ygPQv4ICN6T%2Fh%2FfLBG6TbEGACmLr8j5D%2B2%2BcAT%2FoXcMCL1%2B%2BuWvsvd4AhYCZpngIKOwFk2fx5sLFtCpdn36Nfa8UfuaeKnUTmmAAc%2F56R%2FlvmgIHvlEeW9E80B8yn2C6QLaD6y%2F%2FHm5kDpH80BzgNJoBSy%2F%2FgR1scIP21TM8h4IlWmbD8X8jGddzHD58ePw%2F467ef8p4H%2FPeff9%2Fx%2F%2FW3f%2F%2Bnefr%2F%2BevL%2BE8BvHn7vtg7Jk0AZzm521rmqil%2B%2BDvlF8b9nf9a%2B%2B9ES%2F%2BrRJ5iI0jglBVA2DEq%2FvJ%2FR%2BvmdcCcmI4vgzN%2B4Tn%2BgXDYZoy%2FC%2BQQuO8q5ks%2BT%2FqJHLA2jgPKYHv6Z%2Fl6h70dAog4jhVb%2Ft%2BJg%2BAOCLgGj%2FAnXbv2v8oBhoAIsdNOANlf%2FrVq%2FXIk%2FSM7IP5G%2FKq%2FcN%2FOTwoHZB8CgoeYLaBqy%2F%2Fj6R%2FNAbnOYOf%2FwUf2%2FSvNAb4T0FEAYQex%2BCuXi82%2F3AG5cn%2FJ33%2F81Df%2BeUDYViqwCxRXAJVe%2Fh5z%2Bb%2BFVQ7IHv1zPsv8t7r7iYhiUZZ7Agh7%2FLtkzTJq82etAypF%2F6mfa2D6x98I2thQjoJ7CQD7uHbqn%2BOAqtF%2Fxmccvvb3u989CSqAmENTjeX%2FvlY%2F2wHlo3%2Fghz1p52d7YRgCagRa7gnAjz9PbsiTHNBh4T%2FwU8%2Ff94%2FjAEFEAJb%2Fhzg46Q93QMPoP%2FLxz07%2F4BtBqYcAAkg%2FLmVf%2Fg9p71EO6LnwP3Id5qz9g28E5SVmrGWdAOz%2FLFzcHXeA6L%2F2gszc%2BXEg3CeObAFtIuz%2Bz6pV2BEHSP9rL0uQff8I5WcXqLgA7P%2Bc0X5nrOkeD50H%2F7e2fS464P71WZL%2BNoKahJsJIPHyfzlfi56vpb9a2jEK7BBtbQwB3QXgAGD58v%2BRAJL%2B0xxwavobAjqEkglg6qpkPhMO9L6MIek%2FzQET1v5hT4O9KKamAALukcUcJKOtuW7DSPpPc0C0nZ%2BYQ0DA5o0WcfkmAPs%2FMVdw0n%2BaA2amv0dCa0eTLaB8A2mWLVfpf%2FYc0HkIsAtUTQD2fyqt3aR%2FmYuZegiwC2QCKEWK5b%2F073lJPQ5kAjiXgLtsMUfRhas26V%2FvwsYcAgK2XrpjABNApuEx%2FgpL%2Bje%2FvAFL1DfCCKAXq9Zr0r%2FwRfY4EAGcSNKfAPIoAqAB88Zdpgmg%2BTcANg7Xlv%2BGgLVDQPOj4FwxZQvoYewbSn8XXDuXhwByjJ%2BRl%2F%2FCqI8DAg4BtmHTC8A7AAC0IkjopZkAZu6sJR0YLf8NAVXLLFdTJzoGsAWUgLCnatLfLUhXtCCAAdh5BDQjASAE8wdzy%2F%2B2Q4AvhRHAMKKdAEc7AIg5Skt%2FtyNd6UZr7QjRl2MC8BIYKzIouURkiSxbQHtovudo%2Be%2BmaMkaEEBoPEoBBQwCQJRh3PLfELCk8EAAp%2BM3QwANTgCTyPgjENN2GwOOz5b%2FhoCwZZzxGGB5ACaYADwCBCAdKYLLFlBuZu7DWv4bAhaWHwgAAEAAJxDqgMjzcyhDqGJ2DkwA%2Bwl10GT%2FB8tvVqhdIF8HIwAAAAHA8t8tA2IKYMszsD2fAXUAACVdgC3xtfarACYAADABIBXTDt9sJiRl2o3zbQACSM%2BWh8M8YwAEZ0uTehKUAACAAAAABIAIhHpewgFAakLdPs%2B2EQDG4NgNChIEAAAgAABACgFkfBdYNxwAuImoHYahJwDvAgOQmuAhZgvo5sa3wIBC%2BC4YAQAACCAVW56V9sgdArKlLH0VgAAAAASAwHh6xK0EAQAACAAAQAAAAAIAAKTkiUtwLX%2F99lPVP%2BD7V7%2B7vwABALCCSfafbgVzLbaAAIAAAAAEAAAgAAAAAQAACAAAkB2PgV7NqY%2Ba%2BTloAAQAINkKxvIlHbaAAIAAAAAEAAAgADTlb%2F%2F%2Bj4vgVoIAAAAEgJPZ8ozElmctgMl4BIgAAAAEkIpffvzh4v%2FNm7fvXSggPltadUvLE8Bi%2FvEvAyOAxAQPsWUC%2BONnG9nR8fSIm4jaYWgLCACaQgAAQADIgydBoSBBAAUJ9ay0HeTUhLp9vgRAAAAAAgAAEEAEfBcMKIBvgRFAC6YduzkGSMq0G%2BcEmAAAAASwmS3ff%2Bv5axCel4CSLsCW%2BFr7mwgmAFzGLpBbBhMAAIAAuhLqQaCZh29WlJb%2Fy4swV3sSQDJCPRzmGABlCFXMngElAAAAASTHLhAW3ibfACCA0%2FFeMADpSBFciwWQ8b1g0w6aAh4DGAIs%2F8OWccYT4OUBaAvo%2F3BABGjwPhBAeibvwxoCLP%2BXFB4IoB0eBoUCBgHEovn3TQwBboqWJIB5eBDIMA4ll4gskbVeANEeBIp2TBRziDYEuB3pSjdaa0eIPltAVmQcIP0t%2F5tCADux5whoRgJAu1HaEOAW5C1apBTAzEOVpN8WWTKYc0C39E%2B6%2FzOzqRM9tBJCABl%2FEAIAsoeeLaD9zNx53DhQGwIs%2FyMs%2F2fu%2FzgAIIDcA6MwgguunQngAs2%2FDhZ5CBBJHS51wOW%2FmCoigKTHAMZPQAPmjTtbQAUxBFj%2BlykqEMAaAu4bxh%2BuOaD55Q1Yog4A6ggg4P5azCF04XqNA%2Bpd2JjL%2F4Ctl%2B6c0gSQjBQnbBzQ85L69q8JYD8Bz4FTD49rV20cUOZipt79D9jCoYLOBJBvFA27zvrrt584oK1KJ5elB%2FCaCsDLYWKu3W7TnwMmpP%2Bdi2z5L5qKCMAuUNIh4MtI4oAJ6T%2FTAXmnUvs%2FBSeAmIQdSCes4O6HEQdMWPtPcEDY5b%2F9n9YCsAt01Zrr1Db%2BWgxxwKnpP8EB28vGwz95Q8kEMGyQbLgqeTyAOODU9J82ByRd%2Fvv%2BV0oBeDdAliHgYvR8%2F%2Br3%2B9FGA49H%2F45T3zMcYPnfJNxMALmHgFXttyP9jQI7Fv4XL%2BbaOWB%2B%2BVn%2BE8DNjWOAM9d0p6Y%2FB%2By7IDMd4NHPPnEUUQB2gU5ahQ1p7OPp%2FznyaOCq6zDHATZ%2FWsWaLaCt1DgKPuiAUelvFNj38c92QPC1v%2F0fAqgwdi0cAkKlf%2BdRYPenDnIeYPlfI4iCCiDmuBR5CDh7I%2Bik9O85Chz8sCc5IPjmT%2Brlf9htbVtAHbnWAWenf59RYNRnHO4AB789yS2A%2BcNXjSHgqoafk%2F7lNTD8cw10wFXpb%2Fm%2FNoK6CMCzQGc7IGD6l9TAeZ9l%2FnmArf9iUZZ%2BCyisgeP%2FMsTFdd%2Bq9C%2BjgQl%2F%2F3EHxN%2F8CdtKBZ5DcQZwNcEfMhu1EbQ8%2Fe%2FEaCITTP6Djzgg%2FuZPmcYkgFKjU%2BSVy3EHxEn%2FXAPBqr9wnwNSpH%2F231gMHmIVJoCwR8FJ54CY6R95IIjwJ13rgEpr%2FxvHv50FYAg4zuc4CJ7%2BD8bukuRd%2B59%2B0AFZHvr04pfuAgg7QBUbAtKl%2F5I4Dhj6B%2BcAy%2F%2Be8fWZb5599zT4n7hx1Jp%2FrbcvTxYW6Pa13rPnT5Om%2F0X%2B%2B8%2B%2F74v7pJ%2F3Ysp%2F%2FPApfvpH7q%2BwoXQtTwxBR9Yd8UfUF6%2FfbXFA4fS%2F6feTc9%2B%2F%2Bv1xBzx7%2FnSLA1I89e%2FhnyMkOAPYaNHIZzLBPVE7%2FXty8ZZdvOlapvzy%2F8Yh8LTVx8KCfnwdJ%2F05INryP8XmqgnAEJCGrzWz9OeAaOkfnErL%2FxtnAEOGgI0Lljdv3y9csNw%2FDOic%2Fl%2FbIq%2F3kXecB6xNf8t%2FE0A%2BB6SbAy6m%2F8cPn%2F789aVfCU7N7R28eN77ZTFkWftL%2F14CqLELtPxo67a9t6T%2FlyGiT5Km%2F4M39BEHLE%2F%2F4I9LFNv%2FMQEsWI8sL%2FGr0p8DCqT%2FVQ5Ikf6W%2Fx0F4Cj4OLu%2FIsQBqdN%2FowPmvE84KfWW%2FyaAXkPAwS%2BIckDq9A%2FuAMv%2FJST4KYhcHg5bxzV%2BHuDsq5H6KaC8P%2FsRP%2F1LLv9NAF0YmP5Ggezpf2MvCOUFsOokIOBG0Nj054Ds6R%2FNAWWW%2FwQwg0ovi5%2FggC2%2F8LxvS8e3BIJE%2F7678OL1u%2FnvlF%2B4DBJNvSaAFENAhPT%2FHAfT1p5YuPC%2Fc7sjOMDynwCqmTbCRtC1b3fhgG7pv9wBlZ78SbozUfwQOIW9z3DAvnd7HXEADcyM%2FlHpv9ABKTZ%2Fyn%2BpKKsAKg0Bw5vhyJsdjzziSQORo%2F%2FxmzvZAVcVvOU%2FAaR0%2BJLCPf5e3xev3x3UgKQ%2BKf2PRP%2FFexrzPGBh%2Bnf4TYHEAqj0ONCoIWDgW92NAh0W%2FkscUOnJn%2BxB1OKLYFmGgIONMTD9jzuABiJE%2F46beLYDsmz%2BNPlJsdwCSOHeOQ4Ynv7btw5oIGz077t35zmg2NZ%2FgX2ILj8FsdbnZ5fySek%2FahSggfnX6uAtW34esDb9%2B%2FyicHoBFDsJ2DEEnJ3%2BoxxAA9Ouz5CbNdwBxbb%2Ba4RPox%2BDSzQEbG%2BVOel%2FcEuBBmZG%2F8Dfah3ogESbP61eKJLv56AP3rO10h7bBjPT%2F05aDZTKkhsR5%2Beg41%2FM42VWMv1r7D34Oeisc8Cq9B%2B7zLxd%2BTYcCMZ%2B8LEL%2F7FzQL2D30oUEcB2G%2Bea777WPAvT%2F6T1Zh8NDP%2BkE6ao3Q7Ite%2Ffbfl%2FU2YL6Kr7t%2FzmXdsVd5ZFEdL%2FpE2MaaE2fwso41U6uOw4WOcChADKCvzgXPxIK656qeF56%2FczYm6OAHJdk%2BEOyLX503D5X00AHLD2lbZn7%2BEMTL1TBZDoOox1gPRPx5MbLOKXH3%2FY3iRv3r6%2F0yTfv%2Fr9Tisuf6H5bTCdF393%2FuU476afdnoR4SPfL7zs6d%2BZahNA4SHg8TlgefqvysR94XhwAgj%2B6ebPAbvT3%2FLfBGAIuEIYD84B0dJ%2FwjSwMZSH%2FIhFhCsZjS%2FngNTpbwJ4Wu9T5VJ6%2BZ4J%2BHzns%2BcPl%2F3HD5%2BiSTQydxYfGSu58%2FK%2FrAA4gAZSCyB%2B9Neo4ebpf2MLKAjH94Li8znU%2FBBQpdzvs4IpSdkJIKPeW3XRWg1EmwDyRn%2FeurX8Ly4ADmCC4AJInfvSvwC2gGKxYy8ouwYabg0VyP2bXb%2FzY%2BfHBED1Wmv9TLBkAqiR%2BwVK1PK%2FkQA4gAnWCqBS7kt%2FAqgsAA5oIoOzBVAv9LulPwEYAjRbWRmcIYDCoV%2BmIC3%2FmwqAAyhhrAA6xL30J4COAijggBtPXDwqhu0CaBj0JSvQ5k93AXAAPhPnpfDSX%2BMvpNdL4fPe2n3tlOuNrJD%2BIoIAUq4aIjuABjCzcqKlf7RGJoA0hq%2FhAKMAphVM6vTvtvxvOgFwACD9pf9N2y2g1Df7iANoACdVSOonDnqm%2F40zgIxDwG2zGQUQZ%2BEfMP1t%2FW%2Bh12Og9SbEI2ne%2BSFRj4HWriKbPyaAwTc%2B5oLiSPsZBSD9O6d%2F9wnAHNB2FDABVC0b6W8CiFJeM%2BcAowBmLvwLpD8IoNQq4KADaKBP9Ds6svy%2FxRZQtcnxeI532BHquQVUuzZs%2FhCAAhrT6uUd0FAAtUtC%2BhOAMjIKEEDHSpD%2Bu3EGMKns5nO8aR0MFIh%2B6Q8TwIn1FH9BMSTEi00D5SeAJje9XrcSgKoKGgeVNFBYAH3utfQnALUlGgig4%2F2V%2FgSgwpZlRHYNFBNAt9sq%2FQlAnckLAuh4K6U%2FAai2WNmRzgTZBdD23kl%2FAlBzQXMkUZTkFUDbWyb9z%2BCJS3BGmWapvNvmH5gpt%2F9U5zcNiP4g6Q8TwMriS7f6OOM7X2EjJtEE0Oq%2BdG5AAlCCBbMmZuLEF0Cfe6H1CEAhttBAnPQJK4AOF1%2FTEQAHtNbA8jCKJoDaV1u7EQAHpGTOj8HNj6cIAqh6bTUaAXBAqdKc%2BZugcwJrlQDqXUktRgAc0KJA5%2F809HkRNlMAla6b5iIA7C%2FTGpW66iUBWXLN9dFTBMABxes1wrtiIkSe66CbCIADmlZt2FeGjc3EJh9THxEA1G6piCxJsR%2Fb0EEEoIJpAO2iX%2B8QgFIuWMpMIPf1CwFwQPeaZgK5r1MIgAO6VzYTyH09QgAcoMTJoGPoaw0C4ACFzgQdc19TEAAHKHcyaBf62oEAOEDdt%2FZB83dk6gICoAHV38gH3oqs%2BAkA2qC%2BFWS9sicAGIQru0HKq3YCgK4A1DkBQHsAajs537oE8zlS6EcaDJD%2BMAGk7xYNA8UMAtA5OgcKGDuxBbSYgw1gRwjSHyaA1o2kl6BiQQCaSlNBlWIrtoACcbwx7AhB%2BsMEoM20GdQkCKBrv2k5KEUQgN7Te1B%2BIICuTagPoepAABpSQ0KlgQC6dqbmhAIDAehSXQpFRQDo2q46Vi2pJQKA1tW66kf9EAAat7FOVjAKhgCgq3W1IlEkBICu7a3D1YbaIAB0b3XdrhgUAwGge%2Bdrfnff5SUACAJB4I6DANA4FOSCWwwCQPeMEBPuKQgA3SNDcLiDIAAIETniloEAIFYki7sDAoCgETfuBQgAokcAufIgAMijZqnkCoMAIKRaBJYrCQKA%2FKqfZa4VCABMUDP1XAEQAJjgnYsg90EAYALIfRAAmAByHwQAJoDcBwGADCD0QQBgAsh9EAD4ABIfBAAygNAHAYAP2vhA4oMAgBZKEPcgAKC4GAQ9CAAoqwcRDwIAAFTgW5cAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAA5%2FA%2FxWV8t0xYiMYAAAAASUVORK5CYII%3D%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<style>
+  /* Palette and component styling follow the stable v1.2 / v1.5 dashboard.html foundation */
+  :root { --bg:#0a0907; --panel:#14110d; --line:#2c241a; --fg:#f1e6d2; --mut:#9b8b72; --pos:#f2b544; --neg:#221b14; --acc:#ff6a1a; --ok:#9ccf6a; --bad:#ff6b5b; --cyan:#7fd0d8; --cool:#3d7fd1; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); }
+  body { font:14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 8px 0 0; }
+  .pill { padding:3px 10px; border-radius:999px; background:var(--neg); color:var(--mut); font-size:12px; white-space:nowrap; }
+  .pill.ok { background:#163b2a; color:var(--ok); } .pill.bad { background:#3d1a22; color:var(--bad); } .pill.warn { background:#3d2a0c; color:#ffcf6a; }
+  main { flex:1; display:grid; gap:14px; padding:14px 18px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0; }
+  section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 10px; display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+  section h2 .sub { text-transform:none; letter-spacing:0; font-weight:400; }
+  button { background:#2a2016; color:var(--fg); border:1px solid #4a3a26; border-radius:6px; padding:6px 11px; font:inherit; cursor:pointer; margin:3px 3px 3px 0; }
+  button.primary { background:#b8480f; border-color:#ff6a1a; } button:disabled { opacity:.45; cursor:default; }
+  input, select, textarea { background:#0d0b08; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .mut { color:var(--mut); font-size:12px; } .mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; word-break:break-all; }
+  canvas { display:block; background:#070605; border:1px solid var(--line); border-radius:8px; }
+  /* radar */
+  .radarwrap { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  #radar { width:100%; max-width:340px; aspect-ratio:1/1; height:auto; border-radius:50%; margin:0 auto; }
+  .readouts { flex:1; min-width:200px; font:12px/1.5 ui-monospace, Menlo, monospace; }
+  .readouts .big { font:600 20px ui-monospace, Menlo, monospace; }
+  .sig { border-left:3px solid var(--line); padding:4px 8px; margin-bottom:8px; }
+  .sig.a { border-color:var(--acc); } .sig.h { border-color:#e8a33d; } .sig.d { border-color:var(--cyan); }
+  #phaseTrack { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+  #phaseTrack span { font:11px ui-monospace, Menlo, monospace; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); }
+  #phaseTrack span.on { border-color:var(--acc); color:var(--fg); background:#3a170a; }
+  /* tree */
+  #tree { width:100%; height:360px; touch-action:none; cursor:grab; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:var(--mut); margin-top:6px; }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  #treeInfo { min-height:18px; margin-top:4px; }
+  /* journal */
+  #journal { height:190px; overflow-y:auto; background:#0d0b08; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:12px/1.55 ui-monospace, Menlo, monospace; }
+  .je { display:grid; grid-template-columns:86px 92px 1fr; gap:8px; border-bottom:1px dotted #221b14; padding:2px 0; }
+  .je .t { color:var(--mut); } .je .p { font-weight:600; }
+  .je .p.input { color:var(--pos); } .je .p.retrieval { color:var(--acc); } .je .p.reasoning { color:var(--cyan); }
+  .je .p.answer { color:var(--ok); } .je .p.seed { color:#c9a0ff; } .je .p.system, .je .p.voice { color:var(--mut); }
+  .filters button { font-size:12px; padding:3px 8px; } .filters button.on { border-color:var(--pos); color:var(--pos); }
+  /* chat */
+  #chatDock { border-top:1px solid var(--line); background:#0d0b08; padding:10px 18px 12px; }
+  #chatDock h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 8px; display:flex; justify-content:space-between; }
+  #chatThread { height:120px; overflow-y:auto; padding:8px; background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  .msg { margin-bottom:10px; padding:8px 10px; border-radius:8px; max-width:85%; font-size:13px; line-height:1.45; }
+  .msg.user { background:#2a1d0b; border:1px solid var(--pos); margin-left:auto; color:var(--fg); }
+  .msg.eve { background:#14110d; border:1px solid var(--line); color:var(--fg); }
+  .msg .step { font:11px ui-monospace, Menlo, monospace; color:var(--mut); margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
+  .msg .step b { color:var(--cyan); }
+  #chatInputRow { display:flex; gap:6px; align-items:center; }
+  #chatInput { flex:1; height:40px; resize:none; }
+  #micBtn { font-size:18px; padding:6px 10px; }
+  #micBtn.listening { background:#3d1a22; border-color:var(--bad); animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  #chatStatus { font:11px ui-monospace, Menlo, monospace; color:var(--mut); min-height:14px; margin-top:4px; }
+  #interim { color:var(--pos); font-style:italic; }
+  .srcline { font-size:11px; color:var(--mut); margin-top:6px; }
+
+  body { padding-top: env(safe-area-inset-top); }
+  header { padding: 10px 12px; gap: 6px; } header h1 { font-size: 15px; width: 100%; }
+  main { grid-template-columns: 1fr; padding: 10px 10px 6px; gap: 10px; }
+  main > section { display: none; }
+  body[data-view="radar"] #radarSection, body[data-view="tree"] #treeSection, body[data-view="journal"] #journalSection { display: block; }
+  #radar { max-width: min(340px, 62vw); }
+  .radarwrap { flex-direction: column; align-items: stretch; }
+  #treeSection { display: flex; flex-direction: column; height: 100%; }
+  #tree { flex: 1; height: auto; min-height: 150px; }
+  #journal { height: 58vh; min-height: 300px; }
+  .je { grid-template-columns: 70px 76px 1fr; gap: 6px; }
+  body.app { height: 100vh; height: 100dvh; overflow: hidden; }
+  body.app main { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+  #chatDock { padding: 8px 10px 8px; }
+  #chatDock h2 { margin-bottom: 4px; }
+  #chatThread { height: 11vh; min-height: 60px; }
+  button, #micBtn { min-height: 40px; } #micBtn, #btnSend { min-width: 48px; }
+  #chatInput { font-size: 16px; } /* prevents iOS zoom on focus */
+  nav#appNav { display: flex; border-top: 1px solid var(--line); background: #0d0b08; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); padding-left: calc(6px + env(safe-area-inset-left)); padding-right: calc(6px + env(safe-area-inset-right)); position: sticky; bottom: 0; }
+  nav#appNav button { flex: 1; margin: 2px; padding: 9px 4px; background: transparent; border-color: transparent; color: var(--mut); font-size: 13px; }
+  nav#appNav button.on { color: var(--pos); border-color: #4a3a26; background: #1c1610; }
+  #a2hs { margin: 8px 10px 0; padding: 8px 10px; border: 1px solid #4a3a26; border-radius: 8px; background: #1c1610; font-size: 12px; color: var(--fg); display: flex; gap: 8px; align-items: flex-start; }
+  #a2hs button { margin: 0 0 0 auto; padding: 2px 8px; min-height: 28px; }
+  #a2hs.hidden { display: none; }
+  @media (min-width: 981px) { main { max-width: 1100px; margin: 0 auto; width: 100%; } #radar { max-width: 420px; } .radarwrap { flex-direction: row; } }
+
+</style>
+</head>
+<body class="app">
+<header>
+  <h1>Eve Brain Lab · neural architecture dashboard</h1>
+  <span class="pill ok" id="verPill">stable v2 app</span>
+  <span class="pill" id="modePill">offline · embedded snapshot</span>
+  <span class="pill" id="hbPill">heartbeat —</span>
+  <span class="pill" id="seedPill">seeds —</span>
+  <span class="pill" id="clockPill">—</span>
+</header>
+<div id="a2hs"><span id="a2hsText"><b>Add to Home Screen:</b> on iPhone tap Share → <i>Add to Home Screen</i>; on Android open the browser menu → <i>Add to Home screen</i> / <i>Install app</i>. Works offline once saved.</span><button id="a2hsClose" aria-label="Dismiss">✕</button></div>
+<main>
+  <section id="radarSection">
+    <h2>Radar orb · conversation-driven <span class="sub mut">swell = input · spike = retrieval · rings = reasoning · settle = answer</span></h2>
+    <div class="radarwrap">
+      <canvas id="radar" width="840" height="840" role="img" aria-label="Conversation-driven radar orb"></canvas>
+      <div class="readouts">
+        <div class="sig a"><div>PHASE · orb state</div><div class="big" id="roPhase">idle</div><div class="mut" id="roPhase2">waiting for conversation</div></div>
+        <div class="sig h"><div>EXCHANGES · this session</div><div class="big" id="roEx">0</div><div class="mut" id="roLast">last: —</div></div>
+        <div class="sig d"><div>RETRIEVAL · seed-bank matches</div><div class="big" id="roRet">—</div><div class="mut" id="roRet2">keyword overlap against embedded seed lineage</div></div>
+        <div id="phaseTrack"><span data-p="swell">input</span><span data-p="spike">retrieval</span><span data-p="rings">reasoning</span><span data-p="settle">answer</span></div>
+      </div>
+    </div>
+    <div class="srcline" id="telemetrySrc"></div>
+  </section>
+
+  <section id="treeSection">
+    <h2>Fractal seeding tree · live growth <span class="sub mut" id="treeCount">0 / 0 seeds</span></h2>
+    <div class="row">
+      <button id="btnGrow" title="Grow one seed now">✦ Grow</button>
+      <button id="btnPause">❚❚ Pause</button>
+      <button id="btnReplay">↺ Replay lineage</button>
+      <button id="btnFit">⤢ Fit</button>
+      <label class="mut">speed <input id="speed" type="range" min="1" max="10" value="4" style="width:110px;vertical-align:middle"></label>
+    </div>
+    <canvas id="tree" width="1200" height="880" aria-label="Fractal seeding tree"></canvas>
+    <div class="legend">
+      <span><i style="background:#9ccf6a"></i>accepted</span><span><i style="background:#7fd0d8"></i>created</span>
+      <span><i style="background:#f2b544"></i>retired</span><span><i style="background:#6b5a45"></i>rolled back</span>
+      <span><i style="background:#ff6a1a"></i>session sprout (conversation)</span>
+    </div>
+    <div class="mut mono" id="treeInfo">drag to pan · wheel / pinch to zoom · tap a seed for details</div>
+    <div class="srcline" id="treeSrc"></div>
+  </section>
+
+  <section id="journalSection">
+    <h2>Journal / log · deduction steps <span class="sub mut" id="jCount">0 entries</span></h2>
+    <div class="row filters" id="jFilters">
+      <button data-f="all" class="on">all</button><button data-f="input">input</button><button data-f="retrieval">retrieval</button>
+      <button data-f="reasoning">reasoning</button><button data-f="answer">answer</button><button data-f="seed">seed</button>
+      <button id="btnExport">Export JSONL</button><button id="btnClear">Clear</button>
+    </div>
+    <div id="journal" aria-live="polite"></div>
+    <div class="srcline">Timestamps: local device time (<span id="tzName"></span>). Log lives in this browser session only.</div>
+  </section>
+</main>
+
+<div id="chatDock">
+  <h2><span>Chat · talk to Eve</span><span class="mut" id="speechPill" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div id="chatThread"></div>
+  <div id="chatInputRow">
+    <button id="micBtn" title="Voice input (Web Speech API)" aria-label="Voice input">🎤</button>
+    <textarea id="chatInput" placeholder="Ask Eve…" aria-label="Message"></textarea>
+    <button id="btnSend" class="primary">Send</button>
+  </div>
+  <div id="chatStatus">idle <span id="interim"></span></div>
+</div>
+<nav id="appNav" aria-label="Views"><button data-v="radar" class="on">◉ Radar</button><button data-v="tree">❉ Seeding tree</button><button data-v="journal">☰ Journal</button></nav>
+
+<script id="seedData" type="application/json">{"src":"artifacts/seed_bank/seedbank.db","ops":["angle_jitter","c_shift","depth_delta","legacy_resample","phyllotaxis_exact","stochastic_variant"],"nodes":[["096b7f6ee2ce","legacy_param","legacy-journal-workload",0,"retired","2026-10-19T15:09",null],["1994a4185c40","legacy_param","legacy-journal-workload",1,"retired","2026-10-19T15:09",1.0],["9b1934eb9fbf","legacy_param","legacy-journal-workload",1,"retired","2026-10-19T15:09",1.0],["660d6cf3c37f","legacy_param","legacy-journal-workload",1,"retired","2026-10-19T15:09",1.0],["5e6add613ccb","legacy_param","legacy-journal-workload",2,"rolled_back","2026-10-19T15:09",1.0],["53df267b8514","legacy_param","legacy-journal-workload",2,"rolled_back","2026-10-19T15:09",1.0],["7141d6a0a439","legacy_param","legacy-journal-workload",2,"rolled_back","2026-10-19T15:09",1.0],["d74c02ba8929","legacy_param","legacy-journal-workload",2,"retired","2026-10-19T16:34",1.0],["364f0c09eb38","legacy_param","legacy-journal-workload",2,"retired","2026-10-19T16:34",1.0],["3cd5c9fa1fc1","legacy_param","legacy-journal-workload",2,"retired","2026-10-19T16:34",1.0],["d6ce9b6e8bc6","legacy_param","legacy-journal-workload",3,"rolled_back","2026-10-19T18:01",1.0],["11db89069c0f","legacy_param","legacy-journal-workload",3,"rolled_back","2026-10-19T18:01",1.0],["a7dd3dd1b78c","legacy_param","legacy-journal-workload",3,"rolled_back","2026-10-19T18:01",1.0],["db0edf075a47","legacy_param","legacy-journal-workload",3,"retired","2026-10-19T20:08",1.0],["d3c22d517247","legacy_param","legacy-journal-workload",3,"retired","2026-10-19T20:08",1.0],["65b944ee6fbb","legacy_param","legacy-journal-workload",3,"retired","2026-10-19T20:08",1.0],["adadbd4cf128","legacy_param","legacy-journal-workload",4,"retired","2026-10-19T22:04",1.0],["b2ca3023132c","legacy_param","legacy-journal-workload",4,"retired","2026-10-19T22:04",1.0],["5006478a596b","legacy_param","legacy-journal-workload",4,"retired","2026-10-19T22:04",1.0],["a0bb528d3744","legacy_param","legacy-journal-workload",5,"rolled_back","2026-10-20T00:03",1.0],["49ffa1bdce66","legacy_param","legacy-journal-workload",5,"rolled_back","2026-10-20T00:03",1.0],["050cc37e875d","legacy_param","legacy-journal-workload",5,"rolled_back","2026-10-20T00:03",1.0],["7e2d73eefac1","legacy_param","legacy-journal-workload",5,"retired","2026-10-20T02:03",1.0],["d712fd55dd63","legacy_param","legacy-journal-workload",5,"retired","2026-10-20T02:03",1.0],["cec1c18a16cb","legacy_param","legacy-journal-workload",5,"retired","2026-10-20T02:03",1.0],["fc43d4b81ea8","legacy_param","legacy-journal-workload",6,"retired","2026-10-20T04:02",1.0],["974eef7fadb2","legacy_param","legacy-journal-workload",6,"retired","2026-10-20T04:02",1.0],["2be15cdd1c74","legacy_param","legacy-journal-workload",6,"retired","2026-10-20T04:02",1.0],["14c11264676c","legacy_param","legacy-journal-workload",7,"retired","2026-10-20T06:05",1.0],["cf800e90f7e6","legacy_param","legacy-journal-workload",7,"retired","2026-10-20T06:05",1.0],["1732af7e8170","legacy_param","legacy-journal-workload",7,"retired","2026-10-20T06:05",1.0],["ec2c0f3fd210","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T08:00",1.0],["61911046a32d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T08:00",1.0],["41d59195429d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T08:00",1.0],["1fe934de8df7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T10:04",1.0],["2c3ccfae0f30","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T10:04",1.0],["39b661922dfa","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T10:04",1.0],["4c8102c38151","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T12:10",1.0],["cfea3e1d4e2a","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T12:10",1.0],["9d3b015c13bb","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T12:10",1.0],["c0a2e40138b1","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T17:05",1.0],["ed950664208d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T17:05",1.0],["bbb6a6340efb","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T17:05",1.0],["63ea0edcbdc5","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T18:01",1.0],["8127ac5be8c4","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T18:01",1.0],["e776b019d98c","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T18:01",1.0],["5e3d59654aa7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T19:01",1.0],["c769b40feab8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T19:01",1.0],["260d173e788d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T19:01",1.0],["1be750739c18","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T20:01",1.0],["d097035bd3e1","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T20:01",1.0],["76ffbab51d9d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T20:01",1.0],["d4da4890eaf4","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T21:01",1.0],["45b8c409c25f","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T21:01",1.0],["9f0a29021112","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T21:01",1.0],["892522e26a83","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T22:01",1.0],["1ca487153e98","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T22:01",1.0],["c9c3717be591","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T22:01",1.0],["9708100b8201","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T23:01",1.0],["0f4b334b6c91","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T23:01",1.0],["23915b573903","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T23:01",1.0],["5461db06ab15","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T00:02",1.0],["0630833ea284","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T00:02",1.0],["a3c2d08437fd","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T00:02",1.0],["fdbcf4993188","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T01:01",1.0],["920534e5647c","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T01:01",1.0],["5121dcd6a724","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T01:01",1.0],["8b5f1a66d582","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T02:01",1.0],["8ad52ef93d11","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T02:01",1.0],["158adbf391f7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T02:01",1.0],["6c3e8937045b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T03:01",1.0],["7d093515cbc6","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T03:01",1.0],["dadd95e143a7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T03:01",1.0],["a53b997e11e8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T04:02",1.0],["326671b1172b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T04:02",1.0],["485aad5fe9af","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T04:02",1.0],["bbdf91c4b5bb","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T05:01",1.0],["7ba4eb7bd68b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T05:01",1.0],["b84cf12634a5","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T05:01",1.0],["26e42927f2f4","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T06:01",1.0],["b871ddf131cf","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T06:01",1.0],["34c79df3edf1","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T06:01",1.0],["44d67d50a0d9","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T07:01",1.0],["3ef5f0670492","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T07:01",1.0],["15d4b65b6436","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T07:01",1.0],["ed5fe01afa04","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T08:02",1.0],["9ebb4f01246e","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T08:02",1.0],["289d2f8f7ebc","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T08:02",1.0],["07d498e95484","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T09:01",1.0],["f80752b9b0b8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T09:01",1.0],["221951825aa8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T09:01",1.0],["dd1c6c4dee9b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T10:01",1.0],["03573d488882","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T10:01",1.0],["2b9ef3ea274c","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T10:01",1.0],["5d6194ac12ad","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T11:02",1.0],["60fa2b7c0588","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T11:02",1.0],["cc229198fa63","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T11:02",1.0],["41b5165750e3","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T12:02",1.0],["9f846263c286","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T12:02",1.0],["4f87f74d9ca2","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T12:02",1.0],["5003f9771722","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T13:03",1.0],["4124ee5d3f51","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T13:03",1.0],["a1ea13d39555","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T13:03",1.0],["6b2ce67dae11","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T14:10",1.0],["e0cb49fd0b6a","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T14:10",1.0],["667b1daf69e7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T14:10",1.0],["df3eeae833ba","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T15:02",1.0],["7a5ac0b57caa","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T15:02",1.0],["cb602dbe1f43","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T15:02",1.0],["eb8860f91913","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T16:02",1.0],["9b38b8f09549","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T16:02",1.0],["4751c496bff6","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T16:02",1.0],["add35bcd7db0","legacy_param","legacy-journal-workload",7,"retired","2026-10-23T17:02",1.0],["e8e5c48aeaf1","legacy_param","legacy-journal-workload",7,"retired","2026-10-23T17:02",1.0],["4b31ffb42787","legacy_param","legacy-journal-workload",7,"retired","2026-10-23T17:02",1.0],["63995bde6a6b","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T18:01",1.0],["4b0c39d3d0d1","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T18:01",1.0],["ba1c23a675bd","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T18:01",1.0],["2b9d9608e439","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T19:02",1.0],["62fd82a5ec4c","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T19:02",1.0],["c98c9b368572","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T19:02",1.0],["51a222bf56c5","legacy_param","legacy-journal-workload",8,"accepted","2026-10-23T20:01",1.0],["b5bbf4a1a7f1","legacy_param","legacy-journal-workload",8,"retired","2026-10-23T20:01",1.0],["8b76c71e1adf","legacy_param","legacy-journal-workload",8,"retired","2026-10-23T20:01",1.0],["678e20a2b6de","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T21:01",1.0],["0fb05443c94f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T21:01",1.0],["d456d4ee7f5a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T21:01",1.0],["18e5fcaab42e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T22:02",1.0],["1072f03296ef","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T22:02",1.0],["3646aae1f14f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T22:02",1.0],["e5136f46585a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T23:01",1.0],["969608e42563","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T23:01",1.0],["693848ca2452","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T23:01",1.0],["1d95bd666872","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T00:02",1.0],["ce2b7c984d36","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T00:02",1.0],["12e8304effa5","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T00:02",1.0],["2ec10c90c429","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T01:01",1.0],["61b00f3fc82e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T01:01",1.0],["1db1f591881e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T01:01",1.0],["2a60459291ef","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T02:01",1.0],["1db66ca416d0","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T02:01",1.0],["e69950c33626","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T02:01",1.0],["04f12a4fec78","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T03:01",1.0],["2cdc9462b60e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T03:01",1.0],["32130eda3b43","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T03:01",1.0],["5cca67aa8e02","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T04:01",1.0],["497426a5000c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T04:01",1.0],["dba06cea3ccb","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T04:01",1.0],["f6075a0120a3","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T05:01",1.0],["ff4125b162a0","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T05:01",1.0],["08902df8c6e2","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T05:01",1.0],["77e9356c8778","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T06:01",1.0],["a6008f28768b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T06:01",1.0],["51fdf1618905","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T06:01",1.0],["807979419324","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T07:02",1.0],["0ed5df8441c4","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T07:02",1.0],["09a117343466","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T07:02",1.0],["fb6c2f3de8c9","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T08:01",1.0],["be4c24ad327f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T08:01",1.0],["9730da2b5cde","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T08:01",1.0],["48e6c74fc4d1","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T09:01",1.0],["c4dc2e348765","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T09:01",1.0],["e61da579bc5b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T09:01",1.0],["32b6b1758489","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T10:01",1.0],["ed8e78da2960","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T10:01",1.0],["316d7ac6dfe5","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T10:01",1.0],["83d1bc286dc3","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T11:01",1.0],["f6ee46af91fd","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T11:01",1.0],["f59713816fb7","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T11:01",1.0],["0cff14508bbc","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T12:01",1.0],["c4630e11c2b5","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T12:01",1.0],["882317b6c62b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T12:01",1.0],["491a16fe3533","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T13:03",1.0],["deab97e95a50","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T13:03",1.0],["a8690dc9f5ed","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T13:03",1.0],["234ae9a6f256","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T14:02",1.0],["fa6a9233e49a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T14:02",1.0],["dfa16730dd81","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T14:02",1.0],["0143e2f3243c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T15:01",1.0],["42e78cdcdf1b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T15:01",1.0],["f3e786d59fec","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T15:01",1.0],["26d7d120e005","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T16:01",1.0],["6d52e747eb47","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T16:01",1.0],["cfa5f7e40ebc","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T16:01",1.0],["7d71f9f2d05d","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T17:02",1.0],["b2b5f59a825b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T17:02",1.0],["ab06136f4c2b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T17:02",1.0],["a851fa12b3f2","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T18:01",1.0],["d28786fb054c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T18:01",1.0],["d0e60315fc1f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T18:01",1.0],["a8919453458c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-25T04:43",1.0],["88f6f4227b30","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-25T04:43",1.0],["f143c471574f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-25T04:43",1.0],["d6e878cdddfa","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T06:22",0.9587],["19f5343f7970","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T06:22",0.9568],["9ab9af5e2e36","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T06:22",0.9487],["f4b38b29ab0d","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T17:47",1.0],["5208c3560e02","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T17:47",1.0],["34df392f7d9e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T17:47",1.0],["94cc47524ff0","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T21:42",1.0],["f7302d76e59a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T21:42",1.0],["e68fff8b042c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T21:42",1.0],["8be237ca2adf","lsystem","binary-tree",0,"created","2026-12-10T16:36",null],["1f7a33fe9cd5","lsystem","binary-tree",1,"created","2026-12-10T16:36",null],["0fb1071429db","lsystem","binary-tree",1,"created","2026-12-10T16:36",null],["f2720b574d76","lsystem","monopodial-tree",0,"created","2026-12-10T16:36",null],["17f923e9e6bd","lsystem","monopodial-tree",1,"created","2026-12-10T16:36",null],["4b820790f48d","lsystem","monopodial-tree",1,"created","2026-12-10T16:36",null],["77ed8fd2dee8","escape_time","mandelbrot",0,"created","2026-12-10T16:36",null],["bfcaf9e9e4ca","escape_time","julia",0,"created","2026-12-10T16:36",null],["ecce959f3344","escape_time","julia",1,"created","2026-12-10T16:36",null],["f00d00ed8fca","escape_time","julia",1,"created","2026-12-10T16:36",null],["cd0b48fe79c5","escape_time","julia",1,"created","2026-12-10T16:36",null]],"edges":[[0,1,3],[0,2,3],[0,3,3],[1,4,3],[1,5,3],[1,6,3],[1,7,3],[1,8,3],[1,9,3],[7,10,3],[7,11,3],[7,12,3],[7,13,3],[7,14,3],[7,15,3],[13,16,3],[13,17,3],[13,18,3],[16,19,3],[16,20,3],[16,21,3],[16,22,3],[16,23,3],[16,24,3],[22,25,3],[22,26,3],[22,27,3],[25,28,3],[25,29,3],[25,30,3],[25,31,3],[25,32,3],[25,33,3],[25,34,3],[25,35,3],[25,36,3],[25,37,3],[25,38,3],[25,39,3],[25,40,3],[25,41,3],[25,42,3],[25,43,3],[25,44,3],[25,45,3],[25,46,3],[25,47,3],[25,48,3],[25,49,3],[25,50,3],[25,51,3],[25,52,3],[25,53,3],[25,54,3],[25,55,3],[25,56,3],[25,57,3],[25,58,3],[25,59,3],[25,60,3],[25,61,3],[25,62,3],[25,63,3],[25,64,3],[25,65,3],[25,66,3],[25,67,3],[25,68,3],[25,69,3],[25,70,3],[25,71,3],[25,72,3],[25,73,3],[25,74,3],[25,75,3],[25,76,3],[25,77,3],[25,78,3],[25,79,3],[25,80,3],[25,81,3],[25,82,3],[25,83,3],[25,84,3],[25,85,3],[25,86,3],[25,87,3],[25,88,3],[25,89,3],[25,90,3],[25,91,3],[25,92,3],[25,93,3],[25,94,3],[25,95,3],[25,96,3],[25,97,3],[25,98,3],[25,99,3],[25,100,3],[25,101,3],[25,102,3],[25,103,3],[25,104,3],[25,105,3],[25,106,3],[25,107,3],[25,108,3],[25,109,3],[25,110,3],[25,111,3],[25,112,3],[25,113,3],[25,114,3],[112,115,3],[112,116,3],[112,117,3],[112,118,3],[112,119,3],[112,120,3],[112,121,3],[112,122,3],[112,123,3],[121,124,3],[121,125,3],[121,126,3],[121,127,3],[121,128,3],[121,129,3],[121,130,3],[121,131,3],[121,132,3],[121,133,3],[121,134,3],[121,135,3],[121,136,3],[121,137,3],[121,138,3],[121,139,3],[121,140,3],[121,141,3],[121,142,3],[121,143,3],[121,144,3],[121,145,3],[121,146,3],[121,147,3],[121,148,3],[121,149,3],[121,150,3],[121,151,3],[121,152,3],[121,153,3],[121,154,3],[121,155,3],[121,156,3],[121,157,3],[121,158,3],[121,159,3],[121,160,3],[121,161,3],[121,162,3],[121,163,3],[121,164,3],[121,165,3],[121,166,3],[121,167,3],[121,168,3],[121,169,3],[121,170,3],[121,171,3],[121,172,3],[121,173,3],[121,174,3],[121,175,3],[121,176,3],[121,177,3],[121,178,3],[121,179,3],[121,180,3],[121,181,3],[121,182,3],[121,183,3],[121,184,3],[121,185,3],[121,186,3],[121,187,3],[121,188,3],[121,189,3],[121,190,3],[121,191,3],[121,192,3],[121,193,3],[121,194,3],[121,195,3],[121,196,3],[121,197,3],[121,198,3],[121,199,3],[121,200,3],[121,201,3],[202,203,0],[202,204,2],[205,206,5],[205,207,4],[209,210,1],[209,211,1],[209,212,1]]}</script>
+<script id="telemetryData" type="application/json">{"heartbeat":{"seq":1269,"ledger_max_id":818,"ts":"2026-12-23T17:14:39+11:00","watchdog":"2026-12-23T06:14:38+00:00"},"self_improve":{"n_runs":423,"champion":"recent5y_diag_v1","regime":"plateau","decision":"NO_DIFFERENCE","ts":"2026-12-22T18:59:17+00:00"},"seeds":{"total":213,"edges":208,"roots":5,"families":5,"max_gen":9,"status":{"retired":27,"rolled_back":174,"accepted":1,"created":11}}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const IS_APP = true;
+const SEED = JSON.parse($("seedData").textContent);
+const TEL = JSON.parse($("telemetryData").textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const nowLocal = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+const fmtTs = iso => { if (!iso) return "—"; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(); };
+try { $("tzName").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "local"; } catch (e) { $("tzName").textContent = "local"; }
+
+/* ---------------- Journal / log: deduction steps ---------------- */
+const Journal = {
+  entries: [], filter: "all",
+  add(phase, detail) {
+    const e = { ts: new Date().toISOString(), local: nowLocal(), phase, detail: String(detail) };
+    this.entries.push(e); if (this.entries.length > 2000) this.entries.shift();
+    if (this.filter === "all" || this.filter === phase) this.renderRow(e);
+    $("jCount").textContent = this.entries.length + " entries";
+    return e;
+  },
+  renderRow(e) {
+    const row = document.createElement("div"); row.className = "je";
+    row.innerHTML = '<span class="t">' + esc(e.local) + '</span><span class="p ' + esc(e.phase) + '">' + esc(e.phase) + '</span><span class="d">' + esc(e.detail) + '</span>';
+    const j = $("journal"); const atBottom = j.scrollHeight - j.scrollTop - j.clientHeight < 30;
+    j.appendChild(row); if (atBottom) j.scrollTop = j.scrollHeight;
+  },
+  rerender() { $("journal").innerHTML = ""; this.entries.filter(e => this.filter === "all" || e.phase === this.filter).forEach(e => this.renderRow(e)); $("journal").scrollTop = $("journal").scrollHeight; }
+};
+$("jFilters").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-f]"); if (!b) return;
+  Journal.filter = b.dataset.f; [...$("jFilters").querySelectorAll("button[data-f]")].forEach(x => x.classList.toggle("on", x === b)); Journal.rerender();
+});
+$("btnClear").onclick = () => { Journal.entries = []; Journal.rerender(); $("jCount").textContent = "0 entries"; };
+$("btnExport").onclick = () => {
+  try {
+    const blob = new Blob([Journal.entries.map(e => JSON.stringify(e)).join("\n") + "\n"], { type: "application/x-ndjson" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "eve-deduction-log.jsonl";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    Journal.add("system", "exported " + Journal.entries.length + " log entries");
+  } catch (e) { Journal.add("system", "export unavailable: " + (e && e.message || e)); }
+};
+
+/* ---------------- Radar orb (v1.5 conversation-driven model, smoothed) ---------------- */
+const Radar = {
+  state: "idle", t: 0, breath: 0, R: 120, target: 120, rings: [], spikes: [], ringTimer: 0, history: [],
+  set(state, note) {
+    this.state = state; this.history.push(state);
+    if (state === "spike") {
+      this.spikes = [];
+      const n = 7; for (let i = 0; i < n; i++) this.spikes.push({ a: (i / n) * Math.PI * 2 + Math.random() * .4, len: 0, max: 55 + Math.random() * 45, life: 1 });
+    }
+    if (state === "rings") { this.rings = []; this.ringTimer = 0; this.emitRing(); }
+    $("roPhase").textContent = state === "swell" ? "input · swell" : state === "spike" ? "retrieval · spike" : state === "rings" ? "reasoning · rings" : state === "settle" ? "answer · settle" : "idle";
+    if (note) $("roPhase2").textContent = note;
+    [...$("phaseTrack").children].forEach(s => s.classList.toggle("on", s.dataset.p === state));
+  },
+  emitRing() { this.rings.push({ r: this.R * .6, a: .95 }); },
+  tick(dt) {
+    this.t += dt; this.breath = .5 + .5 * Math.sin(this.t * 1.6);
+    const s = this.state;
+    this.target = s === "swell" ? 128 + 34 * this.breath : s === "spike" ? 150 : s === "rings" ? 126 + 8 * this.breath : s === "settle" ? 118 + 7 * Math.sin(this.t * 1.1) : 116 + 5 * Math.sin(this.t * 1.0);
+    this.R += (this.target - this.R) * Math.min(1, dt * (s === "spike" ? 9 : 4));
+    this.spikes.forEach(sp => { sp.len += (sp.max - sp.len) * Math.min(1, dt * 7); if (s !== "spike") sp.life -= dt * 1.6; });
+    this.spikes = this.spikes.filter(sp => sp.life > 0);
+    if (s === "rings") { this.ringTimer += dt; if (this.ringTimer > .55) { this.ringTimer = 0; this.emitRing(); } }
+    this.rings.forEach(rg => { rg.r += dt * 95; rg.a -= dt * .55; });
+    this.rings = this.rings.filter(rg => rg.a > 0);
+  },
+  draw(ctx, W, H) {
+    const cx = W / 2, cy = H / 2, R = this.R, k = W / 840; // scale relative to design size
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k * 2, k * 2); ctx.translate(0, 0);
+    // sweep line
+    ctx.strokeStyle = "rgba(127,208,216,.18)"; ctx.lineWidth = 1;
+    const sa = this.t * .8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sa) * 200, Math.sin(sa) * 200); ctx.stroke();
+    // reasoning rings (outward)
+    this.rings.forEach(rg => { ctx.strokeStyle = "rgba(127,208,216," + Math.max(0, rg.a) + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, rg.r, 0, 7); ctx.stroke(); });
+    // retrieval spikes (directional)
+    this.spikes.forEach(sp => {
+      const a0 = R * .85, a1 = R + sp.len;
+      ctx.strokeStyle = "rgba(255,106,26," + Math.max(0, Math.min(1, sp.life)) + ")"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(Math.cos(sp.a) * a0, Math.sin(sp.a) * a0); ctx.lineTo(Math.cos(sp.a) * a1, Math.sin(sp.a) * a1); ctx.stroke();
+      ctx.fillStyle = "rgba(242,181,68," + Math.max(0, Math.min(1, sp.life)) + ")"; ctx.beginPath(); ctx.arc(Math.cos(sp.a) * a1, Math.sin(sp.a) * a1, 3.5, 0, 7); ctx.fill();
+    });
+    // inner orb
+    const g1 = ctx.createRadialGradient(0, 0, 8, 0, 0, R);
+    const warm = this.state === "spike" || this.state === "swell";
+    g1.addColorStop(0, warm ? "rgba(255,140,50,.95)" : "rgba(255,106,26,.88)"); g1.addColorStop(1, "rgba(255,106,26,0)");
+    ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+    // middle ring (amber) and outer ring (cyan)
+    ctx.strokeStyle = "rgba(232,163,61,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 1.35, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(127,208,216,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * 1.7, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(61,127,209,.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 200, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#9b8b72"; ctx.font = "12px ui-monospace, Menlo, monospace"; ctx.textAlign = "center";
+    ctx.fillText(this.state.toUpperCase(), 0, 196);
+    ctx.restore();
+  }
+};
+
+/* ---------------- Fractal seeding tree ---------------- */
+const STATUS_COLOR = { accepted: "#9ccf6a", created: "#7fd0d8", retired: "#f2b544", rolled_back: "#6b5a45", session: "#ff6a1a" };
+const Tree = {
+  nodes: [], edges: [], children: [], parent: [], order: [], shown: 0, playing: true, acc: 0, session: 0,
+  view: { x: 0, y: 0, s: 1 }, selected: -1, canvas: null, ctx: null, W: 0, H: 0, dpr: 1, bounds: null,
+  init() {
+    const N = SEED.nodes;
+    this.nodes = N.map((n, i) => ({ i, id: "sd_" + n[0], kind: n[1], family: n[2], gen: n[3], status: n[4], ts: n[5], fit: n[6], x: 0, y: 0, born: -1, session: false, depth: 0 }));
+    this.parent = new Array(N.length).fill(-1);
+    this.children = N.map(() => []);
+    SEED.edges.forEach(e => { this.parent[e[1]] = e[0]; this.children[e[0]].push(e[1]); this.edges.push({ p: e[0], c: e[1], op: SEED.ops[e[2]], prog: 0 }); });
+    this.layout();
+    // growth order: breadth by depth, then creation sequence
+    this.order = this.nodes.map(n => n.i).sort((a, b) => (this.nodes[a].depth - this.nodes[b].depth) || (a - b));
+    this.canvas = $("tree"); this.ctx = this.canvas.getContext("2d");
+    this.resize(); this.fit();
+    this.bindPointer();
+  },
+  layout() {
+    const roots = this.nodes.filter(n => this.parent[n.i] < 0).map(n => n.i);
+    const leaves = new Array(this.nodes.length).fill(0);
+    const depth = i => { let d = 0, p = this.parent[i]; while (p >= 0 && d < 64) { d++; p = this.parent[p]; } return d; };
+    this.nodes.forEach(n => { n.depth = depth(n.i); });
+    const countLeaves = i => { const ch = this.children[i]; if (!ch.length) return (leaves[i] = 1); let s = 0; ch.forEach(c => s += countLeaves(c)); return (leaves[i] = s); };
+    roots.forEach(r => countLeaves(r));
+    const total = roots.reduce((s, r) => s + leaves[r], 0) || 1;
+    const RING = 78;
+    const place = (i, a0, a1, baseAngle) => {
+      const n = this.nodes[i], mid = (a0 + a1) / 2, r = n.depth === 0 ? 0 : 46 + n.depth * RING;
+      // roots sit on a small ring around the centre
+      const rr = this.parent[i] < 0 ? 40 : r;
+      n.x = Math.cos(mid) * rr; n.y = Math.sin(mid) * rr;
+      let a = a0;
+      this.children[i].forEach(c => { const span = (a1 - a0) * leaves[c] / Math.max(1, leaves[i]); place(c, a, a + span, mid); a += span; });
+    };
+    let a = -Math.PI / 2;
+    roots.forEach(r => { const span = Math.PI * 2 * leaves[r] / total; place(r, a, a + span, 0); a += span; });
+    this.roots = roots;
+    this.recomputeBounds();
+  },
+  recomputeBounds() {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    this.nodes.forEach(n => { if (n.born < 0) return; x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
+    if (x0 > x1) { let fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9; this.nodes.forEach(n => { fx0 = Math.min(fx0, n.x); fy0 = Math.min(fy0, n.y); fx1 = Math.max(fx1, n.x); fy1 = Math.max(fy1, n.y); }); x0 = fx0; y0 = fy0; x1 = fx1; y1 = fy1; }
+    if (x0 > x1) { x0 = -60; y0 = -60; x1 = 60; y1 = 60; }
+    this.bounds = { x0, y0, x1, y1 };
+  },
+  resize() {
+    const c = this.canvas, rect = c.getBoundingClientRect();
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.W = Math.max(200, rect.width); this.H = Math.max(200, rect.height);
+    c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr);
+  },
+  fit() {
+    this.recomputeBounds(); const b = this.bounds, pad = 36;
+    const sx = (this.W - pad * 2) / Math.max(40, b.x1 - b.x0), sy = (this.H - pad * 2) / Math.max(40, b.y1 - b.y0);
+    const ns = Math.max(.05, Math.min(sx, sy, 2.2));
+    this.viewTo = { s: ns, x: this.W / 2 - (b.x0 + b.x1) / 2 * ns, y: this.H / 2 - (b.y0 + b.y1) / 2 * ns };
+    if (!this.viewInit) { Object.assign(this.view, this.viewTo); this.viewInit = true; }
+  },
+  fitNow() { this.fit(); if (this.viewTo) Object.assign(this.view, this.viewTo); this.userMoved = false; },
+  revealNext(reason) {
+    if (this.shown >= this.order.length) return false;
+    const i = this.order[this.shown++], n = this.nodes[i];
+    n.born = performance.now();
+    const p = this.parent[i];
+    if (this.shown % 12 === 1 || this.shown === this.order.length) Journal.add("seed", "grew " + n.id + " · " + n.family + " · gen " + n.gen + " · " + n.status + (p >= 0 ? " · from " + this.nodes[p].id : " · root") + (reason ? " · " + reason : ""));
+    $("treeCount").textContent = this.shown + " / " + this.order.length + " lineage seeds" + (this.session ? " · +" + this.session + " session" : "");
+    if (this.shown === this.order.length) { Journal.add("seed", "lineage replay complete: " + this.order.length + " seeds, " + this.edges.length + " edges — gentle live sprouting continues"); this.fitSoon = performance.now() + 900; }
+    return true;
+  },
+  sprout(label) {
+    // session sprout: branch from a random visible leaf-ish node, clearly marked as session growth (not written to the seed bank)
+    const vis = this.nodes.filter(n => n.born >= 0);
+    if (!vis.length) return null;
+    const base = vis[Math.floor(Math.random() * vis.length)];
+    const i = this.nodes.length;
+    const ang = Math.atan2(base.y, base.x) + (Math.random() - .5) * .9 + (base.depth === 0 ? Math.random() * 6.28 : 0);
+    const dist = 34 + Math.random() * 22;
+    const n = { i, id: "session_" + (++this.session), kind: "session", family: label || "conversation", gen: base.gen + 1, status: "session", ts: new Date().toISOString(), fit: null, depth: base.depth + 1,
+      x: base.x + Math.cos(ang) * dist, y: base.y + Math.sin(ang) * dist, born: performance.now(), session: true };
+    this.nodes.push(n); this.parent.push(base.i); this.children.push([]); this.children[base.i].push(i);
+    this.edges.push({ p: base.i, c: i, op: "session_sprout", prog: 0 });
+    Journal.add("seed", "session sprout " + n.id + " from " + base.id + (label ? " · " + label : "") + " (visual only, seed bank unchanged)");
+    $("treeCount").textContent = Math.min(this.shown, this.order.length) + " / " + this.order.length + " lineage seeds · +" + this.session + " session";
+    return n;
+  },
+  replay() {
+    this.nodes = this.nodes.filter(n => !n.session); this.nodes.forEach(n => { n.born = -1; });
+    this.parent = this.parent.slice(0, this.nodes.length); this.children = this.children.slice(0, this.nodes.length); this.children.forEach(ch => { for (let k = ch.length - 1; k >= 0; k--) if (ch[k] >= this.nodes.length) ch.splice(k, 1); });
+    this.edges = this.edges.filter(e => e.c < this.nodes.length); this.edges.forEach(e => e.prog = 0);
+    this.shown = 0; this.session = 0; this.selected = -1; this.playing = true; $("btnPause").textContent = "❚❚ Pause";
+    Journal.add("seed", "replay: tree reset to empty, regrowing lineage"); this.fit();
+  },
+  tick(dt) {
+    if (this.viewTo && !this.userMoved) { const v = this.view, g = this.viewTo, k = Math.min(1, dt * 3); v.s += (g.s - v.s) * k; v.x += (g.x - v.x) * k; v.y += (g.y - v.y) * k; }
+    if (!this.userMoved && this.playing) { this.fitAcc = (this.fitAcc || 0) + dt; if (this.fitAcc > .4) { this.fitAcc = 0; this.fit(); } }
+    const sp = +$("speed").value;
+    if (this.playing) {
+      if (this.shown < this.order.length) { this.acc += dt * (0.8 + sp * 1.6); while (this.acc >= 1 && this.shown < this.order.length) { this.acc -= 1; this.revealNext(); } }
+      else { this.acc += dt * (0.05 + sp * 0.06); if (this.acc >= 1) { this.acc = 0; if (this.session < 60) this.sprout("live growth"); } }
+    }
+    this.edges.forEach(e => { if (e.prog < 1 && this.nodes[e.c].born >= 0) e.prog = Math.min(1, e.prog + dt * 2.2); });
+    if (this.fitSoon && performance.now() > this.fitSoon) { this.fitSoon = 0; this.fit(); }
+  },
+  draw(now) {
+    const ctx = this.ctx, dpr = this.dpr, v = this.view;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, this.W, this.H);
+    ctx.save(); ctx.translate(v.x, v.y); ctx.scale(v.s, v.s);
+    // edges
+    this.edges.forEach(e => {
+      const a = this.nodes[e.p], b = this.nodes[e.c]; if (b.born < 0 || a.born < 0) return;
+      const t = e.prog, ex = a.x + (b.x - a.x) * t, ey = a.y + (b.y - a.y) * t;
+      ctx.strokeStyle = b.session ? "rgba(255,106,26,.85)" : b.status === "rolled_back" ? "rgba(107,90,69,.55)" : "rgba(242,181,68,.55)";
+      ctx.lineWidth = (b.session ? 1.8 : 1.2) / Math.sqrt(v.s);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y);
+      const mx = (a.x + ex) / 2, my = (a.y + ey) / 2, nx = -(ey - a.y) * .12, ny = (ex - a.x) * .12;
+      ctx.quadraticCurveTo(mx + nx, my + ny, ex, ey); ctx.stroke();
+    });
+    // nodes
+    this.nodes.forEach(n => {
+      if (n.born < 0) return;
+      const age = (now - n.born) / 600, grow = Math.min(1, Math.max(0, age)), pop = grow < 1 ? 1 + .6 * Math.sin(grow * Math.PI) : 1;
+      const r = (n.depth === 0 ? 7 : n.session ? 4.5 : 3.6) * pop;
+      if (grow < 1) { ctx.strokeStyle = "rgba(255,106,26," + (1 - grow) * .8 + ")"; ctx.lineWidth = 1.5 / v.s; ctx.beginPath(); ctx.arc(n.x, n.y, r + 10 * grow, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = STATUS_COLOR[n.status] || "#9b8b72";
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill();
+      if (n.i === this.selected) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 / v.s; ctx.beginPath(); ctx.arc(n.x, n.y, r + 4, 0, 7); ctx.stroke(); }
+      if (n.depth === 0 && v.s > .25) { ctx.fillStyle = "#9b8b72"; ctx.font = (11 / v.s) + "px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.fillText(n.family, n.x, n.y - 12 / v.s - 2); }
+    });
+    ctx.restore();
+  },
+  pick(px, py) {
+    const v = this.view, x = (px - v.x) / v.s, y = (py - v.y) / v.s; let best = -1, bd = 14 / v.s;
+    this.nodes.forEach(n => { if (n.born < 0) return; const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n.i; } });
+    return best;
+  },
+  bindPointer() {
+    const c = this.canvas, pts = new Map(); let moved = false, pinch = 0;
+    const pos = ev => { const r = c.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+    c.addEventListener("pointerdown", ev => { c.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, pos(ev)); moved = false; });
+    c.addEventListener("pointermove", ev => {
+      if (!pts.has(ev.pointerId)) return; const p = pos(ev), prev = pts.get(ev.pointerId);
+      if (pts.size === 1) { const dx = p.x - prev.x, dy = p.y - prev.y; if (Math.abs(dx) + Math.abs(dy) > 2) { moved = true; this.userMoved = true; } this.view.x += dx; this.view.y += dy; }
+      pts.set(ev.pointerId, p);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { this.userMoved = true; this.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch); } pinch = d; moved = true; }
+    });
+    const up = ev => {
+      if (pts.has(ev.pointerId) && !moved && pts.size === 1) { const p = pos(ev); const i = this.pick(p.x, p.y); this.selected = i;
+        if (i >= 0) { const n = this.nodes[i], par = this.parent[i]; $("treeInfo").textContent = n.id + " · " + n.family + " · " + n.kind + " · gen " + n.gen + " · " + n.status + (n.fit != null ? " · best fitness " + n.fit : "") + (par >= 0 ? " · parent " + this.nodes[par].id : " · root") + (n.session ? "" : " · created " + fmtTs(n.ts + ":00Z")); }
+        else $("treeInfo").textContent = "drag to pan · wheel / pinch to zoom · tap a seed for details"; }
+      pts.delete(ev.pointerId); if (pts.size < 2) pinch = 0;
+    };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("wheel", ev => { ev.preventDefault(); const r = c.getBoundingClientRect(); this.userMoved = true; this.zoomAt(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+    window.addEventListener("resize", () => { this.resize(); this.fitNow(); });
+  },
+  zoomAt(px, py, f) { const v = this.view, ns = Math.max(.04, Math.min(6, v.s * f)); v.x = px - (px - v.x) * ns / v.s; v.y = py - (py - v.y) * ns / v.s; v.s = ns; }
+};
+$("btnGrow").onclick = () => { if (!Tree.revealNext("manual grow")) Tree.sprout("manual grow"); };
+$("btnPause").onclick = () => { Tree.playing = !Tree.playing; $("btnPause").textContent = Tree.playing ? "❚❚ Pause" : "▶ Play"; Journal.add("seed", Tree.playing ? "growth resumed" : "growth paused"); };
+$("btnReplay").onclick = () => Tree.replay();
+$("btnFit").onclick = () => Tree.fitNow();
+
+/* ---------------- Chat + deduction pipeline ---------------- */
+let exchanges = 0, busy = false, queue = [];
+function addMsg(role, text, steps) {
+  const el = document.createElement("div"); el.className = "msg " + role; el.textContent = text;
+  if (steps && steps.length) { const st = document.createElement("div"); st.className = "step"; st.innerHTML = steps.map(s => "<b>" + esc(s.phase) + "</b> · " + esc(s.detail)).join("<br>"); el.appendChild(st); }
+  $("chatThread").appendChild(el); $("chatThread").scrollTop = $("chatThread").scrollHeight;
+}
+const STOP = new Set("the and for with what how does this that from have are was were you your about into over than then them they will would can could should tell show please eve".split(" "));
+function retrieve(text) {
+  const words = text.toLowerCase().split(/[^a-z0-9_]+/).filter(w => w.length > 2 && !STOP.has(w));
+  const hits = [];
+  Tree.nodes.forEach(n => { if (n.session) return; const hay = (n.id + " " + n.kind + " " + n.family + " " + n.status + " gen" + n.gen).toLowerCase();
+    const score = words.filter(w => hay.includes(w) || (w.endsWith("s") && hay.includes(w.slice(0, -1)))).length; if (score > 0) hits.push({ n, score }); });
+  hits.sort((a, b) => b.score - a.score || (b.n.fit || 0) - (a.n.fit || 0));
+  return { words, hits };
+}
+function synthesize(text, ret) {
+  const q = text.toLowerCase(), s = TEL.seeds;
+  if (/heartbeat|ledger|alive|status/.test(q)) return "Heartbeat seq " + TEL.heartbeat.seq + ", ledger max id " + TEL.heartbeat.ledger_max_id + ", last beat " + fmtTs(TEL.heartbeat.ts) + ". Watchdog last check " + fmtTs(TEL.heartbeat.watchdog) + ".";
+  if (/self.?improve|champion|regime|pubmed/.test(q)) return "Self-improve loop: " + TEL.self_improve.n_runs + " runs, champion " + TEL.self_improve.champion + ", regime " + TEL.self_improve.regime + ", last decision " + TEL.self_improve.decision + " (" + fmtTs(TEL.self_improve.ts) + ").";
+  if (ret.hits.length) {
+    const top = ret.hits.slice(0, 3).map(h => h.n.id + " (" + h.n.family + ", gen " + h.n.gen + ", " + h.n.status + ")").join("; ");
+    return "Retrieved " + ret.hits.length + " matching seed" + (ret.hits.length === 1 ? "" : "s") + " from the embedded lineage. Strongest: " + top + ".";
+  }
+  if (/seed|tree|lineage|fractal/.test(q)) return "The seed bank snapshot holds " + s.total + " seeds and " + s.edges + " lineage edges across " + s.families + " families (" + s.roots + " roots, max generation " + s.max_gen + "). Status mix: " + Object.entries(s.status).map(kv => kv[1] + " " + kv[0].replace("_", " ")).join(", ") + ".";
+  return "No seed in the embedded lineage matches those terms, so I'm treating this as new territory. The seed bank holds " + s.total + " seeds; ask about a family (binary-tree, julia, mandelbrot…), the heartbeat, or the self-improve loop.";
+}
+function runExchange(text) {
+  busy = true; const steps = [];
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  Radar.set("swell", "input received · " + tokens.length + " tokens");
+  Journal.add("input", "parsed “" + text + "” · " + tokens.length + " tokens, " + text.length + " chars");
+  steps.push({ phase: "input", detail: "captured " + tokens.length + " tokens" });
+  setTimeout(() => {
+    const ret = retrieve(text);
+    Radar.set("spike", "retrieval · " + ret.hits.length + " seed matches");
+    const det = ret.hits.length ? ret.hits.length + " seeds matched on [" + ret.words.join(", ") + "]; top " + ret.hits[0].n.id + " (score " + ret.hits[0].score + ")" : "no seed matched [" + ret.words.join(", ") + "] — novel query";
+    Journal.add("retrieval", det); steps.push({ phase: "retrieval", detail: det });
+    $("roRet").textContent = String(ret.hits.length);
+    setTimeout(() => {
+      Radar.set("rings", "reasoning · weighing candidates");
+      const r1 = "step 1 · scored " + SEED.nodes.length + " lineage seeds by keyword overlap";
+      const r2 = "step 2 · ranked candidates by score, then best recorded fitness";
+      const r3 = "step 3 · checked lab telemetry context (heartbeat seq " + TEL.heartbeat.seq + ")";
+      Journal.add("reasoning", r1); steps.push({ phase: "reasoning", detail: r1 });
+      setTimeout(() => { Journal.add("reasoning", r2); steps.push({ phase: "reasoning", detail: r2 }); }, 380);
+      setTimeout(() => { Journal.add("reasoning", r3); steps.push({ phase: "reasoning", detail: r3 }); }, 760);
+      setTimeout(() => {
+        const answer = synthesize(text, ret);
+        Radar.set("settle", "answer ready");
+        Journal.add("answer", "synthesised reply (" + answer.length + " chars)"); steps.push({ phase: "answer", detail: "settled · reply composed" });
+        addMsg("eve", answer, steps);
+        exchanges++; $("roEx").textContent = String(exchanges); $("roLast").textContent = "last: " + nowLocal();
+        const sp = Tree.sprout("conversation: " + (ret.hits.length ? "retrieved " + ret.hits[0].n.family : "novel input"));
+        if (sp) steps.push({ phase: "seed", detail: sp.id + " sprouted" });
+        $("chatStatus").firstChild.textContent = "last exchange: " + nowLocal() + " ";
+        setTimeout(() => { Radar.set("idle", "waiting for conversation"); busy = false; const nx = queue.shift(); if (nx) runExchange(nx); }, 1600);
+      }, 1250);
+    }, 700);
+  }, 650);
+}
+function handleChat(text) {
+  text = String(text || "").trim(); if (!text) return;
+  addMsg("user", text);
+  if (busy) { queue.push(text); Journal.add("input", "queued “" + text + "” (previous exchange still settling)"); return; }
+  runExchange(text);
+}
+$("btnSend").onclick = () => { const t = $("chatInput").value.trim(); if (!t) return; $("chatInput").value = ""; handleChat(t); };
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("btnSend").click(); } });
+$("chatInput").addEventListener("input", () => { if (!busy && $("chatInput").value.trim()) Radar.set("swell", "typing…"); else if (!busy) Radar.set("idle", "waiting for conversation"); });
+
+/* ---------------- Web Speech API mic ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, listening = false;
+const setStatus = (t, bad) => { $("chatStatus").firstChild.textContent = t + " "; $("chatStatus").style.color = bad ? "var(--bad)" : ""; };
+if (SR) {
+  try {
+    recog = new SR(); recog.continuous = false; recog.interimResults = true; recog.lang = "en-AU";
+    recog.onstart = () => { listening = true; $("micBtn").classList.add("listening"); setStatus("listening…"); Radar.set("swell", "listening (voice)"); Journal.add("voice", "microphone listening"); };
+    recog.onresult = e => {
+      let fin = "", interim = "";
+      for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+      $("chatInput").value = (fin + interim).trim();
+      $("interim").textContent = interim ? "“" + interim + "”" : "";
+      if (fin.trim() && e.results[e.results.length - 1].isFinal) { const t = $("chatInput").value.trim(); $("chatInput").value = ""; $("interim").textContent = ""; Journal.add("voice", "final transcript: “" + t + "”"); handleChat(t); }
+    };
+    recog.onend = () => { listening = false; $("micBtn").classList.remove("listening"); $("interim").textContent = ""; if ($("chatStatus").firstChild.textContent.startsWith("listening")) setStatus("idle"); };
+    recog.onerror = ev => { listening = false; $("micBtn").classList.remove("listening"); const err = ev && ev.error || "unknown";
+      const msg = err === "not-allowed" || err === "service-not-allowed" ? "microphone permission denied — type instead" : err === "no-speech" ? "no speech detected — tap the mic to retry" : "speech error: " + err + " — type instead";
+      setStatus(msg, true); Journal.add("voice", msg); if (!busy) Radar.set("idle"); };
+  } catch (e) { recog = null; }
+}
+$("speechPill").textContent = recog ? "voice: Web Speech ready" : "voice: not supported here — type instead";
+$("micBtn").onclick = () => {
+  if (!recog) { setStatus("Web Speech API not available in this browser — type your message instead", true); Journal.add("voice", "mic tapped: Web Speech API unavailable"); return; }
+  if (listening) { try { recog.stop(); } catch (e) {} return; }
+  try { recog.start(); } catch (e) { setStatus("could not start microphone: " + (e && e.message || e), true); }
+};
+
+/* ---------------- Header telemetry ---------------- */
+(function header() {
+  $("hbPill").textContent = "heartbeat #" + TEL.heartbeat.seq + " · ledger " + TEL.heartbeat.ledger_max_id;
+  $("seedPill").textContent = "seeds " + TEL.seeds.total + " · edges " + TEL.seeds.edges;
+  const tick = () => { $("clockPill").textContent = new Date().toLocaleTimeString() + " local"; };
+  tick(); setInterval(tick, 1000);
+  $("telemetrySrc").textContent = "Telemetry snapshot: artifacts/heartbeat.json (" + fmtTs(TEL.heartbeat.ts) + "), artifacts/last_self_improve.json (" + fmtTs(TEL.self_improve.ts) + "). Embedded for offline use.";
+  $("treeSrc").textContent = "Lineage snapshot: artifacts/seed_bank/seedbank.db (read-only) — " + TEL.seeds.total + " seeds, " + TEL.seeds.edges + " edges, " + TEL.seeds.roots + " roots. Session sprouts are visual only.";
+})();
+
+/* ---------------- Animation loop ---------------- */
+Tree.init();
+Journal.add("system", "stable v2" + (IS_APP ? " app" : "") + " loaded · lineage " + SEED.nodes.length + " seeds / " + SEED.edges.length + " edges · Web Speech " + (recog ? "available" : "unavailable"));
+addMsg("eve", "Eve Brain Lab stable v2" + (IS_APP ? " app" : "") + " online. Type or tap the mic. The radar swells on input, spikes on retrieval, rings on reasoning and settles on the answer; the seeding tree grows as we talk.");
+let last = performance.now();
+(function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  const c = $("radar"), ctx = c.getContext("2d");
+  Radar.tick(dt); ctx.clearRect(0, 0, c.width, c.height); Radar.draw(ctx, c.width, c.height);
+  Tree.tick(dt); Tree.draw(now);
+  requestAnimationFrame(loop);
+})(last);
+
+
+/* ---- app shell: view switch + Add-to-Home-Screen + service worker hint ---- */
+(function appShell() {
+  document.body.dataset.view = "radar";
+  $("appNav").addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-v]"); if (!b) return;
+    document.body.dataset.view = b.dataset.v;
+    [...$("appNav").children].forEach(x => x.classList.toggle("on", x === b));
+    requestAnimationFrame(() => { Tree.resize(); Tree.fit(); });
+    window.scrollTo(0, 0);
+  });
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (standalone) $("a2hs").classList.add("hidden");
+  $("a2hsClose").onclick = () => $("a2hs").classList.add("hidden");
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); deferredPrompt = ev; $("a2hsText").innerHTML = "<b>Install app:</b> tap here to add Eve Lab v2 to your home screen."; $("a2hs").classList.remove("hidden"); });
+  $("a2hs").addEventListener("click", async ev => { if (ev.target.id === "a2hsClose" || !deferredPrompt) return; try { deferredPrompt.prompt(); await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; $("a2hs").classList.add("hidden"); });
+  // Service worker: only possible over https (or localhost) from a separate sw file. A single self-contained file
+  // cannot host one, so we register ./sw-stable-v2.js only if it exists; otherwise fall back silently (still installable via Add to Home Screen).
+  // Service worker hint: a service worker must be loaded from a separate same-origin script over https/localhost,
+  // which a single self-contained file cannot provide. So nothing is fetched or registered here (no 404s);
+  // the app still installs to the Home Screen and runs offline from the saved copy.
+  Journal.add("system", "single-file app: no service worker registered (" + location.protocol + ") - Add to Home Screen works; offline use from the saved copy");
+})();
+
+window.EVE_STABLE_V2 = { Radar, Tree, Journal, handleChat, version: "stable-v2" + (IS_APP ? "-app" : "") };
+</script>
+</body>
+</html>

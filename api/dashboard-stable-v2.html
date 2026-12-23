@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Eve Brain Lab — Neural Architecture Dashboard · stable v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Palette and component styling follow the stable v1.2 / v1.5 dashboard.html foundation */
+  :root { --bg:#0a0907; --panel:#14110d; --line:#2c241a; --fg:#f1e6d2; --mut:#9b8b72; --pos:#f2b544; --neg:#221b14; --acc:#ff6a1a; --ok:#9ccf6a; --bad:#ff6b5b; --cyan:#7fd0d8; --cool:#3d7fd1; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); }
+  body { font:14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 8px 0 0; }
+  .pill { padding:3px 10px; border-radius:999px; background:var(--neg); color:var(--mut); font-size:12px; white-space:nowrap; }
+  .pill.ok { background:#163b2a; color:var(--ok); } .pill.bad { background:#3d1a22; color:var(--bad); } .pill.warn { background:#3d2a0c; color:#ffcf6a; }
+  main { flex:1; display:grid; gap:14px; padding:14px 18px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0; }
+  section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 10px; display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+  section h2 .sub { text-transform:none; letter-spacing:0; font-weight:400; }
+  button { background:#2a2016; color:var(--fg); border:1px solid #4a3a26; border-radius:6px; padding:6px 11px; font:inherit; cursor:pointer; margin:3px 3px 3px 0; }
+  button.primary { background:#b8480f; border-color:#ff6a1a; } button:disabled { opacity:.45; cursor:default; }
+  input, select, textarea { background:#0d0b08; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .mut { color:var(--mut); font-size:12px; } .mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; word-break:break-all; }
+  canvas { display:block; background:#070605; border:1px solid var(--line); border-radius:8px; }
+  /* radar */
+  .radarwrap { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  #radar { width:100%; max-width:340px; aspect-ratio:1/1; height:auto; border-radius:50%; margin:0 auto; }
+  .readouts { flex:1; min-width:200px; font:12px/1.5 ui-monospace, Menlo, monospace; }
+  .readouts .big { font:600 20px ui-monospace, Menlo, monospace; }
+  .sig { border-left:3px solid var(--line); padding:4px 8px; margin-bottom:8px; }
+  .sig.a { border-color:var(--acc); } .sig.h { border-color:#e8a33d; } .sig.d { border-color:var(--cyan); }
+  #phaseTrack { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+  #phaseTrack span { font:11px ui-monospace, Menlo, monospace; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); }
+  #phaseTrack span.on { border-color:var(--acc); color:var(--fg); background:#3a170a; }
+  /* tree */
+  #tree { width:100%; height:360px; touch-action:none; cursor:grab; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:var(--mut); margin-top:6px; }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  #treeInfo { min-height:18px; margin-top:4px; }
+  /* journal */
+  #journal { height:190px; overflow-y:auto; background:#0d0b08; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:12px/1.55 ui-monospace, Menlo, monospace; }
+  .je { display:grid; grid-template-columns:86px 92px 1fr; gap:8px; border-bottom:1px dotted #221b14; padding:2px 0; }
+  .je .t { color:var(--mut); } .je .p { font-weight:600; }
+  .je .p.input { color:var(--pos); } .je .p.retrieval { color:var(--acc); } .je .p.reasoning { color:var(--cyan); }
+  .je .p.answer { color:var(--ok); } .je .p.seed { color:#c9a0ff; } .je .p.system, .je .p.voice { color:var(--mut); }
+  .filters button { font-size:12px; padding:3px 8px; } .filters button.on { border-color:var(--pos); color:var(--pos); }
+  /* chat */
+  #chatDock { border-top:1px solid var(--line); background:#0d0b08; padding:10px 18px 12px; }
+  #chatDock h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 8px; display:flex; justify-content:space-between; }
+  #chatThread { height:120px; overflow-y:auto; padding:8px; background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  .msg { margin-bottom:10px; padding:8px 10px; border-radius:8px; max-width:85%; font-size:13px; line-height:1.45; }
+  .msg.user { background:#2a1d0b; border:1px solid var(--pos); margin-left:auto; color:var(--fg); }
+  .msg.eve { background:#14110d; border:1px solid var(--line); color:var(--fg); }
+  .msg .step { font:11px ui-monospace, Menlo, monospace; color:var(--mut); margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
+  .msg .step b { color:var(--cyan); }
+  #chatInputRow { display:flex; gap:6px; align-items:center; }
+  #chatInput { flex:1; height:40px; resize:none; }
+  #micBtn { font-size:18px; padding:6px 10px; }
+  #micBtn.listening { background:#3d1a22; border-color:var(--bad); animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  #chatStatus { font:11px ui-monospace, Menlo, monospace; color:var(--mut); min-height:14px; margin-top:4px; }
+  #interim { color:var(--pos); font-style:italic; }
+  .srcline { font-size:11px; color:var(--mut); margin-top:6px; }
+
+  body.web { height: 100vh; overflow: hidden; }
+  body.web main { flex: 1; min-height: 0; overflow: auto; grid-template-columns: minmax(380px, 5fr) minmax(420px, 7fr); grid-template-rows: minmax(0, auto) minmax(170px, 1fr); grid-template-areas: "radar tree" "journal tree"; align-items: stretch; }
+  body.web #treeSection { display: flex; flex-direction: column; }
+  body.web #tree { flex: 1; height: auto; min-height: 300px; }
+  body.web #journalSection { display: flex; flex-direction: column; min-height: 0; }
+  body.web #journal { flex: 1; height: auto; min-height: 60px; }
+  @media (min-width: 981px) { body.web .radarwrap { flex-wrap: nowrap; } body.web #radar { max-width: 270px; } }
+  body.web .readouts { min-width: 150px; }
+  #radarSection { grid-area: radar; } #treeSection { grid-area: tree; } #journalSection { grid-area: journal; }
+  #chatDock { position: sticky; bottom: 0; }
+  @media (max-width: 980px) { body.web { height: auto; overflow: visible; } body.web main { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "radar" "tree" "journal"; } body.web #tree { height: 380px; flex: none; } body.web #journal { height: 240px; flex: none; } }
+
+</style>
+</head>
+<body class="web">
+<header>
+  <h1>Eve Brain Lab · neural architecture dashboard</h1>
+  <span class="pill ok" id="verPill">stable v2</span>
+  <span class="pill" id="modePill">offline · embedded snapshot</span>
+  <span class="pill" id="hbPill">heartbeat —</span>
+  <span class="pill" id="seedPill">seeds —</span>
+  <span class="pill" id="clockPill">—</span>
+</header>
+
+<main>
+  <section id="radarSection">
+    <h2>Radar orb · conversation-driven <span class="sub mut">swell = input · spike = retrieval · rings = reasoning · settle = answer</span></h2>
+    <div class="radarwrap">
+      <canvas id="radar" width="840" height="840" role="img" aria-label="Conversation-driven radar orb"></canvas>
+      <div class="readouts">
+        <div class="sig a"><div>PHASE · orb state</div><div class="big" id="roPhase">idle</div><div class="mut" id="roPhase2">waiting for conversation</div></div>
+        <div class="sig h"><div>EXCHANGES · this session</div><div class="big" id="roEx">0</div><div class="mut" id="roLast">last: —</div></div>
+        <div class="sig d"><div>RETRIEVAL · seed-bank matches</div><div class="big" id="roRet">—</div><div class="mut" id="roRet2">keyword overlap against embedded seed lineage</div></div>
+        <div id="phaseTrack"><span data-p="swell">input</span><span data-p="spike">retrieval</span><span data-p="rings">reasoning</span><span data-p="settle">answer</span></div>
+      </div>
+    </div>
+    <div class="srcline" id="telemetrySrc"></div>
+  </section>
+
+  <section id="treeSection">
+    <h2>Fractal seeding tree · live growth <span class="sub mut" id="treeCount">0 / 0 seeds</span></h2>
+    <div class="row">
+      <button id="btnGrow" title="Grow one seed now">✦ Grow</button>
+      <button id="btnPause">❚❚ Pause</button>
+      <button id="btnReplay">↺ Replay lineage</button>
+      <button id="btnFit">⤢ Fit</button>
+      <label class="mut">speed <input id="speed" type="range" min="1" max="10" value="4" style="width:110px;vertical-align:middle"></label>
+    </div>
+    <canvas id="tree" width="1200" height="880" aria-label="Fractal seeding tree"></canvas>
+    <div class="legend">
+      <span><i style="background:#9ccf6a"></i>accepted</span><span><i style="background:#7fd0d8"></i>created</span>
+      <span><i style="background:#f2b544"></i>retired</span><span><i style="background:#6b5a45"></i>rolled back</span>
+      <span><i style="background:#ff6a1a"></i>session sprout (conversation)</span>
+    </div>
+    <div class="mut mono" id="treeInfo">drag to pan · wheel / pinch to zoom · tap a seed for details</div>
+    <div class="srcline" id="treeSrc"></div>
+  </section>
+
+  <section id="journalSection">
+    <h2>Journal / log · deduction steps <span class="sub mut" id="jCount">0 entries</span></h2>
+    <div class="row filters" id="jFilters">
+      <button data-f="all" class="on">all</button><button data-f="input">input</button><button data-f="retrieval">retrieval</button>
+      <button data-f="reasoning">reasoning</button><button data-f="answer">answer</button><button data-f="seed">seed</button>
+      <button id="btnExport">Export JSONL</button><button id="btnClear">Clear</button>
+    </div>
+    <div id="journal" aria-live="polite"></div>
+    <div class="srcline">Timestamps: local device time (<span id="tzName"></span>). Log lives in this browser session only.</div>
+  </section>
+</main>
+
+<div id="chatDock">
+  <h2><span>Chat · talk to Eve</span><span class="mut" id="speechPill" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div id="chatThread"></div>
+  <div id="chatInputRow">
+    <button id="micBtn" title="Voice input (Web Speech API)" aria-label="Voice input">🎤</button>
+    <textarea id="chatInput" placeholder="Ask Eve…" aria-label="Message"></textarea>
+    <button id="btnSend" class="primary">Send</button>
+  </div>
+  <div id="chatStatus">idle <span id="interim"></span></div>
+</div>
+
+
+<script id="seedData" type="application/json">{"src":"artifacts/seed_bank/seedbank.db","ops":["angle_jitter","c_shift","depth_delta","legacy_resample","phyllotaxis_exact","stochastic_variant"],"nodes":[["096b7f6ee2ce","legacy_param","legacy-journal-workload",0,"retired","2026-10-19T15:09",null],["1994a4185c40","legacy_param","legacy-journal-workload",1,"retired","2026-10-19T15:09",1.0],["9b1934eb9fbf","legacy_param","legacy-journal-workload",1,"retired","2026-10-19T15:09",1.0],["660d6cf3c37f","legacy_param","legacy-journal-workload",1,"retired","2026-10-19T15:09",1.0],["5e6add613ccb","legacy_param","legacy-journal-workload",2,"rolled_back","2026-10-19T15:09",1.0],["53df267b8514","legacy_param","legacy-journal-workload",2,"rolled_back","2026-10-19T15:09",1.0],["7141d6a0a439","legacy_param","legacy-journal-workload",2,"rolled_back","2026-10-19T15:09",1.0],["d74c02ba8929","legacy_param","legacy-journal-workload",2,"retired","2026-10-19T16:34",1.0],["364f0c09eb38","legacy_param","legacy-journal-workload",2,"retired","2026-10-19T16:34",1.0],["3cd5c9fa1fc1","legacy_param","legacy-journal-workload",2,"retired","2026-10-19T16:34",1.0],["d6ce9b6e8bc6","legacy_param","legacy-journal-workload",3,"rolled_back","2026-10-19T18:01",1.0],["11db89069c0f","legacy_param","legacy-journal-workload",3,"rolled_back","2026-10-19T18:01",1.0],["a7dd3dd1b78c","legacy_param","legacy-journal-workload",3,"rolled_back","2026-10-19T18:01",1.0],["db0edf075a47","legacy_param","legacy-journal-workload",3,"retired","2026-10-19T20:08",1.0],["d3c22d517247","legacy_param","legacy-journal-workload",3,"retired","2026-10-19T20:08",1.0],["65b944ee6fbb","legacy_param","legacy-journal-workload",3,"retired","2026-10-19T20:08",1.0],["adadbd4cf128","legacy_param","legacy-journal-workload",4,"retired","2026-10-19T22:04",1.0],["b2ca3023132c","legacy_param","legacy-journal-workload",4,"retired","2026-10-19T22:04",1.0],["5006478a596b","legacy_param","legacy-journal-workload",4,"retired","2026-10-19T22:04",1.0],["a0bb528d3744","legacy_param","legacy-journal-workload",5,"rolled_back","2026-10-20T00:03",1.0],["49ffa1bdce66","legacy_param","legacy-journal-workload",5,"rolled_back","2026-10-20T00:03",1.0],["050cc37e875d","legacy_param","legacy-journal-workload",5,"rolled_back","2026-10-20T00:03",1.0],["7e2d73eefac1","legacy_param","legacy-journal-workload",5,"retired","2026-10-20T02:03",1.0],["d712fd55dd63","legacy_param","legacy-journal-workload",5,"retired","2026-10-20T02:03",1.0],["cec1c18a16cb","legacy_param","legacy-journal-workload",5,"retired","2026-10-20T02:03",1.0],["fc43d4b81ea8","legacy_param","legacy-journal-workload",6,"retired","2026-10-20T04:02",1.0],["974eef7fadb2","legacy_param","legacy-journal-workload",6,"retired","2026-10-20T04:02",1.0],["2be15cdd1c74","legacy_param","legacy-journal-workload",6,"retired","2026-10-20T04:02",1.0],["14c11264676c","legacy_param","legacy-journal-workload",7,"retired","2026-10-20T06:05",1.0],["cf800e90f7e6","legacy_param","legacy-journal-workload",7,"retired","2026-10-20T06:05",1.0],["1732af7e8170","legacy_param","legacy-journal-workload",7,"retired","2026-10-20T06:05",1.0],["ec2c0f3fd210","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T08:00",1.0],["61911046a32d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T08:00",1.0],["41d59195429d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T08:00",1.0],["1fe934de8df7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T10:04",1.0],["2c3ccfae0f30","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T10:04",1.0],["39b661922dfa","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T10:04",1.0],["4c8102c38151","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T12:10",1.0],["cfea3e1d4e2a","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T12:10",1.0],["9d3b015c13bb","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-20T12:10",1.0],["c0a2e40138b1","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T17:05",1.0],["ed950664208d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T17:05",1.0],["bbb6a6340efb","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T17:05",1.0],["63ea0edcbdc5","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T18:01",1.0],["8127ac5be8c4","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T18:01",1.0],["e776b019d98c","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T18:01",1.0],["5e3d59654aa7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T19:01",1.0],["c769b40feab8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T19:01",1.0],["260d173e788d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T19:01",1.0],["1be750739c18","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T20:01",1.0],["d097035bd3e1","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T20:01",1.0],["76ffbab51d9d","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T20:01",1.0],["d4da4890eaf4","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T21:01",1.0],["45b8c409c25f","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T21:01",1.0],["9f0a29021112","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T21:01",1.0],["892522e26a83","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T22:01",1.0],["1ca487153e98","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T22:01",1.0],["c9c3717be591","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T22:01",1.0],["9708100b8201","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T23:01",1.0],["0f4b334b6c91","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T23:01",1.0],["23915b573903","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-22T23:01",1.0],["5461db06ab15","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T00:02",1.0],["0630833ea284","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T00:02",1.0],["a3c2d08437fd","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T00:02",1.0],["fdbcf4993188","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T01:01",1.0],["920534e5647c","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T01:01",1.0],["5121dcd6a724","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T01:01",1.0],["8b5f1a66d582","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T02:01",1.0],["8ad52ef93d11","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T02:01",1.0],["158adbf391f7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T02:01",1.0],["6c3e8937045b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T03:01",1.0],["7d093515cbc6","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T03:01",1.0],["dadd95e143a7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T03:01",1.0],["a53b997e11e8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T04:02",1.0],["326671b1172b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T04:02",1.0],["485aad5fe9af","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T04:02",1.0],["bbdf91c4b5bb","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T05:01",1.0],["7ba4eb7bd68b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T05:01",1.0],["b84cf12634a5","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T05:01",1.0],["26e42927f2f4","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T06:01",1.0],["b871ddf131cf","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T06:01",1.0],["34c79df3edf1","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T06:01",1.0],["44d67d50a0d9","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T07:01",1.0],["3ef5f0670492","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T07:01",1.0],["15d4b65b6436","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T07:01",1.0],["ed5fe01afa04","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T08:02",1.0],["9ebb4f01246e","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T08:02",1.0],["289d2f8f7ebc","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T08:02",1.0],["07d498e95484","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T09:01",1.0],["f80752b9b0b8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T09:01",1.0],["221951825aa8","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T09:01",1.0],["dd1c6c4dee9b","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T10:01",1.0],["03573d488882","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T10:01",1.0],["2b9ef3ea274c","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T10:01",1.0],["5d6194ac12ad","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T11:02",1.0],["60fa2b7c0588","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T11:02",1.0],["cc229198fa63","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T11:02",1.0],["41b5165750e3","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T12:02",1.0],["9f846263c286","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T12:02",1.0],["4f87f74d9ca2","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T12:02",1.0],["5003f9771722","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T13:03",1.0],["4124ee5d3f51","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T13:03",1.0],["a1ea13d39555","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T13:03",1.0],["6b2ce67dae11","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T14:10",1.0],["e0cb49fd0b6a","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T14:10",1.0],["667b1daf69e7","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T14:10",1.0],["df3eeae833ba","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T15:02",1.0],["7a5ac0b57caa","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T15:02",1.0],["cb602dbe1f43","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T15:02",1.0],["eb8860f91913","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T16:02",1.0],["9b38b8f09549","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T16:02",1.0],["4751c496bff6","legacy_param","legacy-journal-workload",7,"rolled_back","2026-10-23T16:02",1.0],["add35bcd7db0","legacy_param","legacy-journal-workload",7,"retired","2026-10-23T17:02",1.0],["e8e5c48aeaf1","legacy_param","legacy-journal-workload",7,"retired","2026-10-23T17:02",1.0],["4b31ffb42787","legacy_param","legacy-journal-workload",7,"retired","2026-10-23T17:02",1.0],["63995bde6a6b","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T18:01",1.0],["4b0c39d3d0d1","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T18:01",1.0],["ba1c23a675bd","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T18:01",1.0],["2b9d9608e439","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T19:02",1.0],["62fd82a5ec4c","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T19:02",1.0],["c98c9b368572","legacy_param","legacy-journal-workload",8,"rolled_back","2026-10-23T19:02",1.0],["51a222bf56c5","legacy_param","legacy-journal-workload",8,"accepted","2026-10-23T20:01",1.0],["b5bbf4a1a7f1","legacy_param","legacy-journal-workload",8,"retired","2026-10-23T20:01",1.0],["8b76c71e1adf","legacy_param","legacy-journal-workload",8,"retired","2026-10-23T20:01",1.0],["678e20a2b6de","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T21:01",1.0],["0fb05443c94f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T21:01",1.0],["d456d4ee7f5a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T21:01",1.0],["18e5fcaab42e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T22:02",1.0],["1072f03296ef","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T22:02",1.0],["3646aae1f14f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T22:02",1.0],["e5136f46585a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T23:01",1.0],["969608e42563","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T23:01",1.0],["693848ca2452","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-23T23:01",1.0],["1d95bd666872","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T00:02",1.0],["ce2b7c984d36","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T00:02",1.0],["12e8304effa5","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T00:02",1.0],["2ec10c90c429","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T01:01",1.0],["61b00f3fc82e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T01:01",1.0],["1db1f591881e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T01:01",1.0],["2a60459291ef","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T02:01",1.0],["1db66ca416d0","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T02:01",1.0],["e69950c33626","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T02:01",1.0],["04f12a4fec78","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T03:01",1.0],["2cdc9462b60e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T03:01",1.0],["32130eda3b43","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T03:01",1.0],["5cca67aa8e02","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T04:01",1.0],["497426a5000c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T04:01",1.0],["dba06cea3ccb","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T04:01",1.0],["f6075a0120a3","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T05:01",1.0],["ff4125b162a0","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T05:01",1.0],["08902df8c6e2","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T05:01",1.0],["77e9356c8778","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T06:01",1.0],["a6008f28768b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T06:01",1.0],["51fdf1618905","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T06:01",1.0],["807979419324","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T07:02",1.0],["0ed5df8441c4","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T07:02",1.0],["09a117343466","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T07:02",1.0],["fb6c2f3de8c9","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T08:01",1.0],["be4c24ad327f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T08:01",1.0],["9730da2b5cde","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T08:01",1.0],["48e6c74fc4d1","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T09:01",1.0],["c4dc2e348765","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T09:01",1.0],["e61da579bc5b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T09:01",1.0],["32b6b1758489","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T10:01",1.0],["ed8e78da2960","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T10:01",1.0],["316d7ac6dfe5","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T10:01",1.0],["83d1bc286dc3","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T11:01",1.0],["f6ee46af91fd","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T11:01",1.0],["f59713816fb7","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T11:01",1.0],["0cff14508bbc","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T12:01",1.0],["c4630e11c2b5","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T12:01",1.0],["882317b6c62b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T12:01",1.0],["491a16fe3533","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T13:03",1.0],["deab97e95a50","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T13:03",1.0],["a8690dc9f5ed","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T13:03",1.0],["234ae9a6f256","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T14:02",1.0],["fa6a9233e49a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T14:02",1.0],["dfa16730dd81","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T14:02",1.0],["0143e2f3243c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T15:01",1.0],["42e78cdcdf1b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T15:01",1.0],["f3e786d59fec","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T15:01",1.0],["26d7d120e005","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T16:01",1.0],["6d52e747eb47","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T16:01",1.0],["cfa5f7e40ebc","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T16:01",1.0],["7d71f9f2d05d","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T17:02",1.0],["b2b5f59a825b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T17:02",1.0],["ab06136f4c2b","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T17:02",1.0],["a851fa12b3f2","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T18:01",1.0],["d28786fb054c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T18:01",1.0],["d0e60315fc1f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-10-24T18:01",1.0],["a8919453458c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-25T04:43",1.0],["88f6f4227b30","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-25T04:43",1.0],["f143c471574f","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-25T04:43",1.0],["d6e878cdddfa","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T06:22",0.9587],["19f5343f7970","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T06:22",0.9568],["9ab9af5e2e36","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T06:22",0.9487],["f4b38b29ab0d","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T17:47",1.0],["5208c3560e02","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T17:47",1.0],["34df392f7d9e","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T17:47",1.0],["94cc47524ff0","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T21:42",1.0],["f7302d76e59a","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T21:42",1.0],["e68fff8b042c","legacy_param","legacy-journal-workload",9,"rolled_back","2026-11-27T21:42",1.0],["8be237ca2adf","lsystem","binary-tree",0,"created","2026-12-10T16:36",null],["1f7a33fe9cd5","lsystem","binary-tree",1,"created","2026-12-10T16:36",null],["0fb1071429db","lsystem","binary-tree",1,"created","2026-12-10T16:36",null],["f2720b574d76","lsystem","monopodial-tree",0,"created","2026-12-10T16:36",null],["17f923e9e6bd","lsystem","monopodial-tree",1,"created","2026-12-10T16:36",null],["4b820790f48d","lsystem","monopodial-tree",1,"created","2026-12-10T16:36",null],["77ed8fd2dee8","escape_time","mandelbrot",0,"created","2026-12-10T16:36",null],["bfcaf9e9e4ca","escape_time","julia",0,"created","2026-12-10T16:36",null],["ecce959f3344","escape_time","julia",1,"created","2026-12-10T16:36",null],["f00d00ed8fca","escape_time","julia",1,"created","2026-12-10T16:36",null],["cd0b48fe79c5","escape_time","julia",1,"created","2026-12-10T16:36",null]],"edges":[[0,1,3],[0,2,3],[0,3,3],[1,4,3],[1,5,3],[1,6,3],[1,7,3],[1,8,3],[1,9,3],[7,10,3],[7,11,3],[7,12,3],[7,13,3],[7,14,3],[7,15,3],[13,16,3],[13,17,3],[13,18,3],[16,19,3],[16,20,3],[16,21,3],[16,22,3],[16,23,3],[16,24,3],[22,25,3],[22,26,3],[22,27,3],[25,28,3],[25,29,3],[25,30,3],[25,31,3],[25,32,3],[25,33,3],[25,34,3],[25,35,3],[25,36,3],[25,37,3],[25,38,3],[25,39,3],[25,40,3],[25,41,3],[25,42,3],[25,43,3],[25,44,3],[25,45,3],[25,46,3],[25,47,3],[25,48,3],[25,49,3],[25,50,3],[25,51,3],[25,52,3],[25,53,3],[25,54,3],[25,55,3],[25,56,3],[25,57,3],[25,58,3],[25,59,3],[25,60,3],[25,61,3],[25,62,3],[25,63,3],[25,64,3],[25,65,3],[25,66,3],[25,67,3],[25,68,3],[25,69,3],[25,70,3],[25,71,3],[25,72,3],[25,73,3],[25,74,3],[25,75,3],[25,76,3],[25,77,3],[25,78,3],[25,79,3],[25,80,3],[25,81,3],[25,82,3],[25,83,3],[25,84,3],[25,85,3],[25,86,3],[25,87,3],[25,88,3],[25,89,3],[25,90,3],[25,91,3],[25,92,3],[25,93,3],[25,94,3],[25,95,3],[25,96,3],[25,97,3],[25,98,3],[25,99,3],[25,100,3],[25,101,3],[25,102,3],[25,103,3],[25,104,3],[25,105,3],[25,106,3],[25,107,3],[25,108,3],[25,109,3],[25,110,3],[25,111,3],[25,112,3],[25,113,3],[25,114,3],[112,115,3],[112,116,3],[112,117,3],[112,118,3],[112,119,3],[112,120,3],[112,121,3],[112,122,3],[112,123,3],[121,124,3],[121,125,3],[121,126,3],[121,127,3],[121,128,3],[121,129,3],[121,130,3],[121,131,3],[121,132,3],[121,133,3],[121,134,3],[121,135,3],[121,136,3],[121,137,3],[121,138,3],[121,139,3],[121,140,3],[121,141,3],[121,142,3],[121,143,3],[121,144,3],[121,145,3],[121,146,3],[121,147,3],[121,148,3],[121,149,3],[121,150,3],[121,151,3],[121,152,3],[121,153,3],[121,154,3],[121,155,3],[121,156,3],[121,157,3],[121,158,3],[121,159,3],[121,160,3],[121,161,3],[121,162,3],[121,163,3],[121,164,3],[121,165,3],[121,166,3],[121,167,3],[121,168,3],[121,169,3],[121,170,3],[121,171,3],[121,172,3],[121,173,3],[121,174,3],[121,175,3],[121,176,3],[121,177,3],[121,178,3],[121,179,3],[121,180,3],[121,181,3],[121,182,3],[121,183,3],[121,184,3],[121,185,3],[121,186,3],[121,187,3],[121,188,3],[121,189,3],[121,190,3],[121,191,3],[121,192,3],[121,193,3],[121,194,3],[121,195,3],[121,196,3],[121,197,3],[121,198,3],[121,199,3],[121,200,3],[121,201,3],[202,203,0],[202,204,2],[205,206,5],[205,207,4],[209,210,1],[209,211,1],[209,212,1]]}</script>
+<script id="telemetryData" type="application/json">{"heartbeat":{"seq":1269,"ledger_max_id":818,"ts":"2026-12-23T17:14:39+11:00","watchdog":"2026-12-23T06:14:38+00:00"},"self_improve":{"n_runs":423,"champion":"recent5y_diag_v1","regime":"plateau","decision":"NO_DIFFERENCE","ts":"2026-12-22T18:59:17+00:00"},"seeds":{"total":213,"edges":208,"roots":5,"families":5,"max_gen":9,"status":{"retired":27,"rolled_back":174,"accepted":1,"created":11}}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const IS_APP = false;
+const SEED = JSON.parse($("seedData").textContent);
+const TEL = JSON.parse($("telemetryData").textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const nowLocal = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+const fmtTs = iso => { if (!iso) return "—"; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(); };
+try { $("tzName").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "local"; } catch (e) { $("tzName").textContent = "local"; }
+
+/* ---------------- Journal / log: deduction steps ---------------- */
+const Journal = {
+  entries: [], filter: "all",
+  add(phase, detail) {
+    const e = { ts: new Date().toISOString(), local: nowLocal(), phase, detail: String(detail) };
+    this.entries.push(e); if (this.entries.length > 2000) this.entries.shift();
+    if (this.filter === "all" || this.filter === phase) this.renderRow(e);
+    $("jCount").textContent = this.entries.length + " entries";
+    return e;
+  },
+  renderRow(e) {
+    const row = document.createElement("div"); row.className = "je";
+    row.innerHTML = '<span class="t">' + esc(e.local) + '</span><span class="p ' + esc(e.phase) + '">' + esc(e.phase) + '</span><span class="d">' + esc(e.detail) + '</span>';
+    const j = $("journal"); const atBottom = j.scrollHeight - j.scrollTop - j.clientHeight < 30;
+    j.appendChild(row); if (atBottom) j.scrollTop = j.scrollHeight;
+  },
+  rerender() { $("journal").innerHTML = ""; this.entries.filter(e => this.filter === "all" || e.phase === this.filter).forEach(e => this.renderRow(e)); $("journal").scrollTop = $("journal").scrollHeight; }
+};
+$("jFilters").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-f]"); if (!b) return;
+  Journal.filter = b.dataset.f; [...$("jFilters").querySelectorAll("button[data-f]")].forEach(x => x.classList.toggle("on", x === b)); Journal.rerender();
+});
+$("btnClear").onclick = () => { Journal.entries = []; Journal.rerender(); $("jCount").textContent = "0 entries"; };
+$("btnExport").onclick = () => {
+  try {
+    const blob = new Blob([Journal.entries.map(e => JSON.stringify(e)).join("\n") + "\n"], { type: "application/x-ndjson" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "eve-deduction-log.jsonl";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    Journal.add("system", "exported " + Journal.entries.length + " log entries");
+  } catch (e) { Journal.add("system", "export unavailable: " + (e && e.message || e)); }
+};
+
+/* ---------------- Radar orb (v1.5 conversation-driven model, smoothed) ---------------- */
+const Radar = {
+  state: "idle", t: 0, breath: 0, R: 120, target: 120, rings: [], spikes: [], ringTimer: 0, history: [],
+  set(state, note) {
+    this.state = state; this.history.push(state);
+    if (state === "spike") {
+      this.spikes = [];
+      const n = 7; for (let i = 0; i < n; i++) this.spikes.push({ a: (i / n) * Math.PI * 2 + Math.random() * .4, len: 0, max: 55 + Math.random() * 45, life: 1 });
+    }
+    if (state === "rings") { this.rings = []; this.ringTimer = 0; this.emitRing(); }
+    $("roPhase").textContent = state === "swell" ? "input · swell" : state === "spike" ? "retrieval · spike" : state === "rings" ? "reasoning · rings" : state === "settle" ? "answer · settle" : "idle";
+    if (note) $("roPhase2").textContent = note;
+    [...$("phaseTrack").children].forEach(s => s.classList.toggle("on", s.dataset.p === state));
+  },
+  emitRing() { this.rings.push({ r: this.R * .6, a: .95 }); },
+  tick(dt) {
+    this.t += dt; this.breath = .5 + .5 * Math.sin(this.t * 1.6);
+    const s = this.state;
+    this.target = s === "swell" ? 128 + 34 * this.breath : s === "spike" ? 150 : s === "rings" ? 126 + 8 * this.breath : s === "settle" ? 118 + 7 * Math.sin(this.t * 1.1) : 116 + 5 * Math.sin(this.t * 1.0);
+    this.R += (this.target - this.R) * Math.min(1, dt * (s === "spike" ? 9 : 4));
+    this.spikes.forEach(sp => { sp.len += (sp.max - sp.len) * Math.min(1, dt * 7); if (s !== "spike") sp.life -= dt * 1.6; });
+    this.spikes = this.spikes.filter(sp => sp.life > 0);
+    if (s === "rings") { this.ringTimer += dt; if (this.ringTimer > .55) { this.ringTimer = 0; this.emitRing(); } }
+    this.rings.forEach(rg => { rg.r += dt * 95; rg.a -= dt * .55; });
+    this.rings = this.rings.filter(rg => rg.a > 0);
+  },
+  draw(ctx, W, H) {
+    const cx = W / 2, cy = H / 2, R = this.R, k = W / 840; // scale relative to design size
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k * 2, k * 2); ctx.translate(0, 0);
+    // sweep line
+    ctx.strokeStyle = "rgba(127,208,216,.18)"; ctx.lineWidth = 1;
+    const sa = this.t * .8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sa) * 200, Math.sin(sa) * 200); ctx.stroke();
+    // reasoning rings (outward)
+    this.rings.forEach(rg => { ctx.strokeStyle = "rgba(127,208,216," + Math.max(0, rg.a) + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, rg.r, 0, 7); ctx.stroke(); });
+    // retrieval spikes (directional)
+    this.spikes.forEach(sp => {
+      const a0 = R * .85, a1 = R + sp.len;
+      ctx.strokeStyle = "rgba(255,106,26," + Math.max(0, Math.min(1, sp.life)) + ")"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(Math.cos(sp.a) * a0, Math.sin(sp.a) * a0); ctx.lineTo(Math.cos(sp.a) * a1, Math.sin(sp.a) * a1); ctx.stroke();
+      ctx.fillStyle = "rgba(242,181,68," + Math.max(0, Math.min(1, sp.life)) + ")"; ctx.beginPath(); ctx.arc(Math.cos(sp.a) * a1, Math.sin(sp.a) * a1, 3.5, 0, 7); ctx.fill();
+    });
+    // inner orb
+    const g1 = ctx.createRadialGradient(0, 0, 8, 0, 0, R);
+    const warm = this.state === "spike" || this.state === "swell";
+    g1.addColorStop(0, warm ? "rgba(255,140,50,.95)" : "rgba(255,106,26,.88)"); g1.addColorStop(1, "rgba(255,106,26,0)");
+    ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+    // middle ring (amber) and outer ring (cyan)
+    ctx.strokeStyle = "rgba(232,163,61,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 1.35, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(127,208,216,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * 1.7, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(61,127,209,.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 200, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#9b8b72"; ctx.font = "12px ui-monospace, Menlo, monospace"; ctx.textAlign = "center";
+    ctx.fillText(this.state.toUpperCase(), 0, 196);
+    ctx.restore();
+  }
+};
+
+/* ---------------- Fractal seeding tree ---------------- */
+const STATUS_COLOR = { accepted: "#9ccf6a", created: "#7fd0d8", retired: "#f2b544", rolled_back: "#6b5a45", session: "#ff6a1a" };
+const Tree = {
+  nodes: [], edges: [], children: [], parent: [], order: [], shown: 0, playing: true, acc: 0, session: 0,
+  view: { x: 0, y: 0, s: 1 }, selected: -1, canvas: null, ctx: null, W: 0, H: 0, dpr: 1, bounds: null,
+  init() {
+    const N = SEED.nodes;
+    this.nodes = N.map((n, i) => ({ i, id: "sd_" + n[0], kind: n[1], family: n[2], gen: n[3], status: n[4], ts: n[5], fit: n[6], x: 0, y: 0, born: -1, session: false, depth: 0 }));
+    this.parent = new Array(N.length).fill(-1);
+    this.children = N.map(() => []);
+    SEED.edges.forEach(e => { this.parent[e[1]] = e[0]; this.children[e[0]].push(e[1]); this.edges.push({ p: e[0], c: e[1], op: SEED.ops[e[2]], prog: 0 }); });
+    this.layout();
+    // growth order: breadth by depth, then creation sequence
+    this.order = this.nodes.map(n => n.i).sort((a, b) => (this.nodes[a].depth - this.nodes[b].depth) || (a - b));
+    this.canvas = $("tree"); this.ctx = this.canvas.getContext("2d");
+    this.resize(); this.fit();
+    this.bindPointer();
+  },
+  layout() {
+    const roots = this.nodes.filter(n => this.parent[n.i] < 0).map(n => n.i);
+    const leaves = new Array(this.nodes.length).fill(0);
+    const depth = i => { let d = 0, p = this.parent[i]; while (p >= 0 && d < 64) { d++; p = this.parent[p]; } return d; };
+    this.nodes.forEach(n => { n.depth = depth(n.i); });
+    const countLeaves = i => { const ch = this.children[i]; if (!ch.length) return (leaves[i] = 1); let s = 0; ch.forEach(c => s += countLeaves(c)); return (leaves[i] = s); };
+    roots.forEach(r => countLeaves(r));
+    const total = roots.reduce((s, r) => s + leaves[r], 0) || 1;
+    const RING = 78;
+    const place = (i, a0, a1, baseAngle) => {
+      const n = this.nodes[i], mid = (a0 + a1) / 2, r = n.depth === 0 ? 0 : 46 + n.depth * RING;
+      // roots sit on a small ring around the centre
+      const rr = this.parent[i] < 0 ? 40 : r;
+      n.x = Math.cos(mid) * rr; n.y = Math.sin(mid) * rr;
+      let a = a0;
+      this.children[i].forEach(c => { const span = (a1 - a0) * leaves[c] / Math.max(1, leaves[i]); place(c, a, a + span, mid); a += span; });
+    };
+    let a = -Math.PI / 2;
+    roots.forEach(r => { const span = Math.PI * 2 * leaves[r] / total; place(r, a, a + span, 0); a += span; });
+    this.roots = roots;
+    this.recomputeBounds();
+  },
+  recomputeBounds() {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    this.nodes.forEach(n => { if (n.born < 0) return; x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
+    if (x0 > x1) { let fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9; this.nodes.forEach(n => { fx0 = Math.min(fx0, n.x); fy0 = Math.min(fy0, n.y); fx1 = Math.max(fx1, n.x); fy1 = Math.max(fy1, n.y); }); x0 = fx0; y0 = fy0; x1 = fx1; y1 = fy1; }
+    if (x0 > x1) { x0 = -60; y0 = -60; x1 = 60; y1 = 60; }
+    this.bounds = { x0, y0, x1, y1 };
+  },
+  resize() {
+    const c = this.canvas, rect = c.getBoundingClientRect();
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.W = Math.max(200, rect.width); this.H = Math.max(200, rect.height);
+    c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr);
+  },
+  fit() {
+    this.recomputeBounds(); const b = this.bounds, pad = 36;
+    const sx = (this.W - pad * 2) / Math.max(40, b.x1 - b.x0), sy = (this.H - pad * 2) / Math.max(40, b.y1 - b.y0);
+    const ns = Math.max(.05, Math.min(sx, sy, 2.2));
+    this.viewTo = { s: ns, x: this.W / 2 - (b.x0 + b.x1) / 2 * ns, y: this.H / 2 - (b.y0 + b.y1) / 2 * ns };
+    if (!this.viewInit) { Object.assign(this.view, this.viewTo); this.viewInit = true; }
+  },
+  fitNow() { this.fit(); if (this.viewTo) Object.assign(this.view, this.viewTo); this.userMoved = false; },
+  revealNext(reason) {
+    if (this.shown >= this.order.length) return false;
+    const i = this.order[this.shown++], n = this.nodes[i];
+    n.born = performance.now();
+    const p = this.parent[i];
+    if (this.shown % 12 === 1 || this.shown === this.order.length) Journal.add("seed", "grew " + n.id + " · " + n.family + " · gen " + n.gen + " · " + n.status + (p >= 0 ? " · from " + this.nodes[p].id : " · root") + (reason ? " · " + reason : ""));
+    $("treeCount").textContent = this.shown + " / " + this.order.length + " lineage seeds" + (this.session ? " · +" + this.session + " session" : "");
+    if (this.shown === this.order.length) { Journal.add("seed", "lineage replay complete: " + this.order.length + " seeds, " + this.edges.length + " edges — gentle live sprouting continues"); this.fitSoon = performance.now() + 900; }
+    return true;
+  },
+  sprout(label) {
+    // session sprout: branch from a random visible leaf-ish node, clearly marked as session growth (not written to the seed bank)
+    const vis = this.nodes.filter(n => n.born >= 0);
+    if (!vis.length) return null;
+    const base = vis[Math.floor(Math.random() * vis.length)];
+    const i = this.nodes.length;
+    const ang = Math.atan2(base.y, base.x) + (Math.random() - .5) * .9 + (base.depth === 0 ? Math.random() * 6.28 : 0);
+    const dist = 34 + Math.random() * 22;
+    const n = { i, id: "session_" + (++this.session), kind: "session", family: label || "conversation", gen: base.gen + 1, status: "session", ts: new Date().toISOString(), fit: null, depth: base.depth + 1,
+      x: base.x + Math.cos(ang) * dist, y: base.y + Math.sin(ang) * dist, born: performance.now(), session: true };
+    this.nodes.push(n); this.parent.push(base.i); this.children.push([]); this.children[base.i].push(i);
+    this.edges.push({ p: base.i, c: i, op: "session_sprout", prog: 0 });
+    Journal.add("seed", "session sprout " + n.id + " from " + base.id + (label ? " · " + label : "") + " (visual only, seed bank unchanged)");
+    $("treeCount").textContent = Math.min(this.shown, this.order.length) + " / " + this.order.length + " lineage seeds · +" + this.session + " session";
+    return n;
+  },
+  replay() {
+    this.nodes = this.nodes.filter(n => !n.session); this.nodes.forEach(n => { n.born = -1; });
+    this.parent = this.parent.slice(0, this.nodes.length); this.children = this.children.slice(0, this.nodes.length); this.children.forEach(ch => { for (let k = ch.length - 1; k >= 0; k--) if (ch[k] >= this.nodes.length) ch.splice(k, 1); });
+    this.edges = this.edges.filter(e => e.c < this.nodes.length); this.edges.forEach(e => e.prog = 0);
+    this.shown = 0; this.session = 0; this.selected = -1; this.playing = true; $("btnPause").textContent = "❚❚ Pause";
+    Journal.add("seed", "replay: tree reset to empty, regrowing lineage"); this.fit();
+  },
+  tick(dt) {
+    if (this.viewTo && !this.userMoved) { const v = this.view, g = this.viewTo, k = Math.min(1, dt * 3); v.s += (g.s - v.s) * k; v.x += (g.x - v.x) * k; v.y += (g.y - v.y) * k; }
+    if (!this.userMoved && this.playing) { this.fitAcc = (this.fitAcc || 0) + dt; if (this.fitAcc > .4) { this.fitAcc = 0; this.fit(); } }
+    const sp = +$("speed").value;
+    if (this.playing) {
+      if (this.shown < this.order.length) { this.acc += dt * (0.8 + sp * 1.6); while (this.acc >= 1 && this.shown < this.order.length) { this.acc -= 1; this.revealNext(); } }
+      else { this.acc += dt * (0.05 + sp * 0.06); if (this.acc >= 1) { this.acc = 0; if (this.session < 60) this.sprout("live growth"); } }
+    }
+    this.edges.forEach(e => { if (e.prog < 1 && this.nodes[e.c].born >= 0) e.prog = Math.min(1, e.prog + dt * 2.2); });
+    if (this.fitSoon && performance.now() > this.fitSoon) { this.fitSoon = 0; this.fit(); }
+  },
+  draw(now) {
+    const ctx = this.ctx, dpr = this.dpr, v = this.view;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, this.W, this.H);
+    ctx.save(); ctx.translate(v.x, v.y); ctx.scale(v.s, v.s);
+    // edges
+    this.edges.forEach(e => {
+      const a = this.nodes[e.p], b = this.nodes[e.c]; if (b.born < 0 || a.born < 0) return;
+      const t = e.prog, ex = a.x + (b.x - a.x) * t, ey = a.y + (b.y - a.y) * t;
+      ctx.strokeStyle = b.session ? "rgba(255,106,26,.85)" : b.status === "rolled_back" ? "rgba(107,90,69,.55)" : "rgba(242,181,68,.55)";
+      ctx.lineWidth = (b.session ? 1.8 : 1.2) / Math.sqrt(v.s);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y);
+      const mx = (a.x + ex) / 2, my = (a.y + ey) / 2, nx = -(ey - a.y) * .12, ny = (ex - a.x) * .12;
+      ctx.quadraticCurveTo(mx + nx, my + ny, ex, ey); ctx.stroke();
+    });
+    // nodes
+    this.nodes.forEach(n => {
+      if (n.born < 0) return;
+      const age = (now - n.born) / 600, grow = Math.min(1, Math.max(0, age)), pop = grow < 1 ? 1 + .6 * Math.sin(grow * Math.PI) : 1;
+      const r = (n.depth === 0 ? 7 : n.session ? 4.5 : 3.6) * pop;
+      if (grow < 1) { ctx.strokeStyle = "rgba(255,106,26," + (1 - grow) * .8 + ")"; ctx.lineWidth = 1.5 / v.s; ctx.beginPath(); ctx.arc(n.x, n.y, r + 10 * grow, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = STATUS_COLOR[n.status] || "#9b8b72";
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill();
+      if (n.i === this.selected) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 / v.s; ctx.beginPath(); ctx.arc(n.x, n.y, r + 4, 0, 7); ctx.stroke(); }
+      if (n.depth === 0 && v.s > .25) { ctx.fillStyle = "#9b8b72"; ctx.font = (11 / v.s) + "px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.fillText(n.family, n.x, n.y - 12 / v.s - 2); }
+    });
+    ctx.restore();
+  },
+  pick(px, py) {
+    const v = this.view, x = (px - v.x) / v.s, y = (py - v.y) / v.s; let best = -1, bd = 14 / v.s;
+    this.nodes.forEach(n => { if (n.born < 0) return; const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n.i; } });
+    return best;
+  },
+  bindPointer() {
+    const c = this.canvas, pts = new Map(); let moved = false, pinch = 0;
+    const pos = ev => { const r = c.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+    c.addEventListener("pointerdown", ev => { c.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, pos(ev)); moved = false; });
+    c.addEventListener("pointermove", ev => {
+      if (!pts.has(ev.pointerId)) return; const p = pos(ev), prev = pts.get(ev.pointerId);
+      if (pts.size === 1) { const dx = p.x - prev.x, dy = p.y - prev.y; if (Math.abs(dx) + Math.abs(dy) > 2) { moved = true; this.userMoved = true; } this.view.x += dx; this.view.y += dy; }
+      pts.set(ev.pointerId, p);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { this.userMoved = true; this.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch); } pinch = d; moved = true; }
+    });
+    const up = ev => {
+      if (pts.has(ev.pointerId) && !moved && pts.size === 1) { const p = pos(ev); const i = this.pick(p.x, p.y); this.selected = i;
+        if (i >= 0) { const n = this.nodes[i], par = this.parent[i]; $("treeInfo").textContent = n.id + " · " + n.family + " · " + n.kind + " · gen " + n.gen + " · " + n.status + (n.fit != null ? " · best fitness " + n.fit : "") + (par >= 0 ? " · parent " + this.nodes[par].id : " · root") + (n.session ? "" : " · created " + fmtTs(n.ts + ":00Z")); }
+        else $("treeInfo").textContent = "drag to pan · wheel / pinch to zoom · tap a seed for details"; }
+      pts.delete(ev.pointerId); if (pts.size < 2) pinch = 0;
+    };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("wheel", ev => { ev.preventDefault(); const r = c.getBoundingClientRect(); this.userMoved = true; this.zoomAt(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+    window.addEventListener("resize", () => { this.resize(); this.fitNow(); });
+  },
+  zoomAt(px, py, f) { const v = this.view, ns = Math.max(.04, Math.min(6, v.s * f)); v.x = px - (px - v.x) * ns / v.s; v.y = py - (py - v.y) * ns / v.s; v.s = ns; }
+};
+$("btnGrow").onclick = () => { if (!Tree.revealNext("manual grow")) Tree.sprout("manual grow"); };
+$("btnPause").onclick = () => { Tree.playing = !Tree.playing; $("btnPause").textContent = Tree.playing ? "❚❚ Pause" : "▶ Play"; Journal.add("seed", Tree.playing ? "growth resumed" : "growth paused"); };
+$("btnReplay").onclick = () => Tree.replay();
+$("btnFit").onclick = () => Tree.fitNow();
+
+/* ---------------- Chat + deduction pipeline ---------------- */
+let exchanges = 0, busy = false, queue = [];
+function addMsg(role, text, steps) {
+  const el = document.createElement("div"); el.className = "msg " + role; el.textContent = text;
+  if (steps && steps.length) { const st = document.createElement("div"); st.className = "step"; st.innerHTML = steps.map(s => "<b>" + esc(s.phase) + "</b> · " + esc(s.detail)).join("<br>"); el.appendChild(st); }
+  $("chatThread").appendChild(el); $("chatThread").scrollTop = $("chatThread").scrollHeight;
+}
+const STOP = new Set("the and for with what how does this that from have are was were you your about into over than then them they will would can could should tell show please eve".split(" "));
+function retrieve(text) {
+  const words = text.toLowerCase().split(/[^a-z0-9_]+/).filter(w => w.length > 2 && !STOP.has(w));
+  const hits = [];
+  Tree.nodes.forEach(n => { if (n.session) return; const hay = (n.id + " " + n.kind + " " + n.family + " " + n.status + " gen" + n.gen).toLowerCase();
+    const score = words.filter(w => hay.includes(w) || (w.endsWith("s") && hay.includes(w.slice(0, -1)))).length; if (score > 0) hits.push({ n, score }); });
+  hits.sort((a, b) => b.score - a.score || (b.n.fit || 0) - (a.n.fit || 0));
+  return { words, hits };
+}
+function synthesize(text, ret) {
+  const q = text.toLowerCase(), s = TEL.seeds;
+  if (/heartbeat|ledger|alive|status/.test(q)) return "Heartbeat seq " + TEL.heartbeat.seq + ", ledger max id " + TEL.heartbeat.ledger_max_id + ", last beat " + fmtTs(TEL.heartbeat.ts) + ". Watchdog last check " + fmtTs(TEL.heartbeat.watchdog) + ".";
+  if (/self.?improve|champion|regime|pubmed/.test(q)) return "Self-improve loop: " + TEL.self_improve.n_runs + " runs, champion " + TEL.self_improve.champion + ", regime " + TEL.self_improve.regime + ", last decision " + TEL.self_improve.decision + " (" + fmtTs(TEL.self_improve.ts) + ").";
+  if (ret.hits.length) {
+    const top = ret.hits.slice(0, 3).map(h => h.n.id + " (" + h.n.family + ", gen " + h.n.gen + ", " + h.n.status + ")").join("; ");
+    return "Retrieved " + ret.hits.length + " matching seed" + (ret.hits.length === 1 ? "" : "s") + " from the embedded lineage. Strongest: " + top + ".";
+  }
+  if (/seed|tree|lineage|fractal/.test(q)) return "The seed bank snapshot holds " + s.total + " seeds and " + s.edges + " lineage edges across " + s.families + " families (" + s.roots + " roots, max generation " + s.max_gen + "). Status mix: " + Object.entries(s.status).map(kv => kv[1] + " " + kv[0].replace("_", " ")).join(", ") + ".";
+  return "No seed in the embedded lineage matches those terms, so I'm treating this as new territory. The seed bank holds " + s.total + " seeds; ask about a family (binary-tree, julia, mandelbrot…), the heartbeat, or the self-improve loop.";
+}
+function runExchange(text) {
+  busy = true; const steps = [];
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  Radar.set("swell", "input received · " + tokens.length + " tokens");
+  Journal.add("input", "parsed “" + text + "” · " + tokens.length + " tokens, " + text.length + " chars");
+  steps.push({ phase: "input", detail: "captured " + tokens.length + " tokens" });
+  setTimeout(() => {
+    const ret = retrieve(text);
+    Radar.set("spike", "retrieval · " + ret.hits.length + " seed matches");
+    const det = ret.hits.length ? ret.hits.length + " seeds matched on [" + ret.words.join(", ") + "]; top " + ret.hits[0].n.id + " (score " + ret.hits[0].score + ")" : "no seed matched [" + ret.words.join(", ") + "] — novel query";
+    Journal.add("retrieval", det); steps.push({ phase: "retrieval", detail: det });
+    $("roRet").textContent = String(ret.hits.length);
+    setTimeout(() => {
+      Radar.set("rings", "reasoning · weighing candidates");
+      const r1 = "step 1 · scored " + SEED.nodes.length + " lineage seeds by keyword overlap";
+      const r2 = "step 2 · ranked candidates by score, then best recorded fitness";
+      const r3 = "step 3 · checked lab telemetry context (heartbeat seq " + TEL.heartbeat.seq + ")";
+      Journal.add("reasoning", r1); steps.push({ phase: "reasoning", detail: r1 });
+      setTimeout(() => { Journal.add("reasoning", r2); steps.push({ phase: "reasoning", detail: r2 }); }, 380);
+      setTimeout(() => { Journal.add("reasoning", r3); steps.push({ phase: "reasoning", detail: r3 }); }, 760);
+      setTimeout(() => {
+        const answer = synthesize(text, ret);
+        Radar.set("settle", "answer ready");
+        Journal.add("answer", "synthesised reply (" + answer.length + " chars)"); steps.push({ phase: "answer", detail: "settled · reply composed" });
+        addMsg("eve", answer, steps);
+        exchanges++; $("roEx").textContent = String(exchanges); $("roLast").textContent = "last: " + nowLocal();
+        const sp = Tree.sprout("conversation: " + (ret.hits.length ? "retrieved " + ret.hits[0].n.family : "novel input"));
+        if (sp) steps.push({ phase: "seed", detail: sp.id + " sprouted" });
+        $("chatStatus").firstChild.textContent = "last exchange: " + nowLocal() + " ";
+        setTimeout(() => { Radar.set("idle", "waiting for conversation"); busy = false; const nx = queue.shift(); if (nx) runExchange(nx); }, 1600);
+      }, 1250);
+    }, 700);
+  }, 650);
+}
+function handleChat(text) {
+  text = String(text || "").trim(); if (!text) return;
+  addMsg("user", text);
+  if (busy) { queue.push(text); Journal.add("input", "queued “" + text + "” (previous exchange still settling)"); return; }
+  runExchange(text);
+}
+$("btnSend").onclick = () => { const t = $("chatInput").value.trim(); if (!t) return; $("chatInput").value = ""; handleChat(t); };
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("btnSend").click(); } });
+$("chatInput").addEventListener("input", () => { if (!busy && $("chatInput").value.trim()) Radar.set("swell", "typing…"); else if (!busy) Radar.set("idle", "waiting for conversation"); });
+
+/* ---------------- Web Speech API mic ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, listening = false;
+const setStatus = (t, bad) => { $("chatStatus").firstChild.textContent = t + " "; $("chatStatus").style.color = bad ? "var(--bad)" : ""; };
+if (SR) {
+  try {
+    recog = new SR(); recog.continuous = false; recog.interimResults = true; recog.lang = "en-AU";
+    recog.onstart = () => { listening = true; $("micBtn").classList.add("listening"); setStatus("listening…"); Radar.set("swell", "listening (voice)"); Journal.add("voice", "microphone listening"); };
+    recog.onresult = e => {
+      let fin = "", interim = "";
+      for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+      $("chatInput").value = (fin + interim).trim();
+      $("interim").textContent = interim ? "“" + interim + "”" : "";
+      if (fin.trim() && e.results[e.results.length - 1].isFinal) { const t = $("chatInput").value.trim(); $("chatInput").value = ""; $("interim").textContent = ""; Journal.add("voice", "final transcript: “" + t + "”"); handleChat(t); }
+    };
+    recog.onend = () => { listening = false; $("micBtn").classList.remove("listening"); $("interim").textContent = ""; if ($("chatStatus").firstChild.textContent.startsWith("listening")) setStatus("idle"); };
+    recog.onerror = ev => { listening = false; $("micBtn").classList.remove("listening"); const err = ev && ev.error || "unknown";
+      const msg = err === "not-allowed" || err === "service-not-allowed" ? "microphone permission denied — type instead" : err === "no-speech" ? "no speech detected — tap the mic to retry" : "speech error: " + err + " — type instead";
+      setStatus(msg, true); Journal.add("voice", msg); if (!busy) Radar.set("idle"); };
+  } catch (e) { recog = null; }
+}
+$("speechPill").textContent = recog ? "voice: Web Speech ready" : "voice: not supported here — type instead";
+$("micBtn").onclick = () => {
+  if (!recog) { setStatus("Web Speech API not available in this browser — type your message instead", true); Journal.add("voice", "mic tapped: Web Speech API unavailable"); return; }
+  if (listening) { try { recog.stop(); } catch (e) {} return; }
+  try { recog.start(); } catch (e) { setStatus("could not start microphone: " + (e && e.message || e), true); }
+};
+
+/* ---------------- Header telemetry ---------------- */
+(function header() {
+  $("hbPill").textContent = "heartbeat #" + TEL.heartbeat.seq + " · ledger " + TEL.heartbeat.ledger_max_id;
+  $("seedPill").textContent = "seeds " + TEL.seeds.total + " · edges " + TEL.seeds.edges;
+  const tick = () => { $("clockPill").textContent = new Date().toLocaleTimeString() + " local"; };
+  tick(); setInterval(tick, 1000);
+  $("telemetrySrc").textContent = "Telemetry snapshot: artifacts/heartbeat.json (" + fmtTs(TEL.heartbeat.ts) + "), artifacts/last_self_improve.json (" + fmtTs(TEL.self_improve.ts) + "). Embedded for offline use.";
+  $("treeSrc").textContent = "Lineage snapshot: artifacts/seed_bank/seedbank.db (read-only) — " + TEL.seeds.total + " seeds, " + TEL.seeds.edges + " edges, " + TEL.seeds.roots + " roots. Session sprouts are visual only.";
+})();
+
+/* ---------------- Animation loop ---------------- */
+Tree.init();
+Journal.add("system", "stable v2" + (IS_APP ? " app" : "") + " loaded · lineage " + SEED.nodes.length + " seeds / " + SEED.edges.length + " edges · Web Speech " + (recog ? "available" : "unavailable"));
+addMsg("eve", "Eve Brain Lab stable v2" + (IS_APP ? " app" : "") + " online. Type or tap the mic. The radar swells on input, spikes on retrieval, rings on reasoning and settles on the answer; the seeding tree grows as we talk.");
+let last = performance.now();
+(function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  const c = $("radar"), ctx = c.getContext("2d");
+  Radar.tick(dt); ctx.clearRect(0, 0, c.width, c.height); Radar.draw(ctx, c.width, c.height);
+  Tree.tick(dt); Tree.draw(now);
+  requestAnimationFrame(loop);
+})(last);
+
+
+window.EVE_STABLE_V2 = { Radar, Tree, Journal, handleChat, version: "stable-v2" + (IS_APP ? "-app" : "") };
+</script>
+</body>
+</html>
