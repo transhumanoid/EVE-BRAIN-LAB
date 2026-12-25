@@ -1,0 +1,3450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seedline v4.0 — Eve Brain Lab · Fractal Memory Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+
+:root {
+  --bg: #08120e;
+  --bg-deep: #050c09;
+  --panel: #0f1c16;
+  --panel-2: #15251d;
+  --panel-3: #1b2f25;
+  --line: #233a2e;
+  --line-soft: #1a2d23;
+  --cream: #f3ead8;
+  --fg: #f3ead8;
+  --mut: #93a89a;
+  --gold: #d8ad4c;
+  --gold-dim: #7c6227;
+  --sage: #7eb88c;
+  --sage-dim: #264933;
+  --cyan: #45d6e6;
+  --cyan-dim: #164852;
+  --amber: #f5a638;
+  --amber-dim: #543712;
+  --danger: #e56b6f;
+  --danger-dim: #441c21;
+  --violet: #b69ef5;
+  --radius: 10px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.45 var(--sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.web, body.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + var(--safe-top)) 16px 10px;
+  background: linear-gradient(180deg, #0d1a14 0%, #0a1510 100%);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  flex: none;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: 6px;
+}
+.brand-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--cream), var(--gold) 55%, var(--sage));
+  box-shadow: 0 0 10px rgba(216, 173, 76, 0.55);
+  flex: none;
+}
+header h1 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--cream);
+}
+header h1 span {
+  color: var(--gold);
+  font-weight: 500;
+}
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.pill.sage { background: #132c1f; border-color: #2b593f; color: var(--sage); }
+.pill.gold { background: #2b220f; border-color: #634d1d; color: var(--gold); }
+.pill.cyan { background: #0f2c33; border-color: #1f5c69; color: var(--cyan); }
+.pill.amber { background: #2d1f0d; border-color: #694517; color: var(--amber); }
+.pill.bad { background: var(--danger-dim); border-color: #7a2e36; color: var(--danger); }
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+/* PWA Add-to-Home-Screen hint banner (only shown in app variant when not standalone) */
+#a2hsBanner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  background: #14271d;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--cream);
+  flex: none;
+}
+body.app #a2hsBanner.show { display: flex; }
+#a2hsBanner .a2hs-text { color: var(--mut); }
+#a2hsBanner .a2hs-text b { color: var(--gold); }
+
+/* Buttons & Inputs */
+button {
+  background: var(--panel-2);
+  color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+button:hover { background: var(--panel-3); border-color: #355846; }
+button:active { transform: translateY(0.5px); }
+button.primary {
+  background: linear-gradient(180deg, #9c792a 0%, #7d5f1d 100%);
+  border-color: var(--gold);
+  color: #fffaf0;
+  font-weight: 600;
+}
+button.primary:hover { background: linear-gradient(180deg, #b38c34 0%, #8e6c22 100%); }
+button.sage-btn { background: #183626; border-color: #316b4b; color: var(--sage); }
+button.sage-btn:hover { background: #1f4631; }
+button.cyan-btn { background: #10323a; border-color: #266c7b; color: var(--cyan); }
+button.amber-btn { background: #33230f; border-color: #754e1a; color: var(--amber); }
+button.danger-btn { background: var(--danger-dim); border-color: #7e3038; color: #f6a4a7; }
+button.sm { padding: 4px 8px; font-size: 11.5px; }
+button.ghost { background: transparent; border-color: transparent; color: var(--mut); }
+button.ghost:hover { background: var(--panel-2); color: var(--cream); }
+
+input, select, textarea {
+  background: var(--bg-deep);
+  color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  max-width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(216, 173, 76, 0.14);
+}
+input[type="range"] {
+  padding: 0;
+  accent-color: var(--gold);
+  background: transparent;
+  border: 0;
+}
+.mut { color: var(--mut); font-size: 12px; }
+.mono { font-family: var(--mono); font-size: 11.5px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hidden { display: none !important; }
+
+/* Stage: Left Training Dock + Right Main Content */
+#stage {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Left Training Dock */
+#trainPane {
+  flex: 0 0 320px;
+  width: 320px;
+  background: #0b1611;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  transition: flex-basis 0.22s ease, width 0.22s ease, transform 0.22s ease;
+  z-index: 30;
+}
+#trainPane.collapsed { flex-basis: 44px; width: 44px; }
+#trainPane .tp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+#trainPane .tp-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+#trainPane .tp-rail {
+  display: none;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 12px auto 0;
+  cursor: pointer;
+}
+#trainPane.collapsed .tp-body,
+#trainPane.collapsed .tp-title { display: none; }
+#trainPane.collapsed .tp-head { flex-direction: column; padding: 10px 4px; border-bottom: 0; }
+#trainPane.collapsed .tp-rail { display: block; }
+#trainPane .tp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dock-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 11px;
+}
+.dock-card h3 {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--mut);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; min-width: 0; }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; }
+.field label { font-size: 11.5px; color: var(--mut); }
+.field textarea { resize: vertical; min-height: 52px; }
+.field-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+
+/* Lineage trace pills */
+.lineage-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.lineage-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--cream);
+  font-size: 11px;
+  cursor: pointer;
+}
+.lineage-node:hover { border-color: var(--gold); color: var(--gold); }
+.lineage-node.target { border-color: var(--cyan); color: var(--cyan); background: #0f2c33; }
+.lineage-arrow { color: var(--mut); font-size: 10px; }
+
+/* Right workspace */
+#workspace {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* View Tabs (Desktop) */
+#viewTabs {
+  display: flex;
+  gap: 5px;
+  padding: 9px 16px 0;
+  background: #0a1510;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  flex: none;
+}
+#viewTabs button {
+  margin: 0;
+  padding: 7px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  color: var(--mut);
+  font-size: 12.5px;
+  position: relative;
+  bottom: -1px;
+}
+#viewTabs button:hover { color: var(--cream); background: #101f18; }
+#viewTabs button.on {
+  color: var(--gold);
+  background: var(--bg);
+  border-color: var(--line);
+  border-bottom-color: var(--bg);
+  font-weight: 600;
+}
+.tab-badge {
+  display: inline-block;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  color: var(--sage);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.tab-badge.amber { color: var(--amber); background: var(--amber-dim); }
+.tab-badge.cyan { color: var(--cyan); background: var(--cyan-dim); }
+
+/* Main Scrollable Area */
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+main > section.view { display: none; }
+body[data-view="radar"] #radarSection,
+body[data-view="tree"] #treeSection,
+body[data-view="library"] #librarySection,
+body[data-view="bank"] #bankSection,
+body[data-view="reflection"] #reflectionSection,
+body[data-view="journal"] #journalSection,
+body[data-view="assoc"] #assocSection {
+  display: block;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panel h2 .sub {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+/* Radar & Bipolar Grid */
+.radar-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.orb-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#radarCanvas {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #0c1b15 0%, #060e0b 75%, #040907 100%);
+  border: 1px solid var(--line);
+  display: block;
+}
+.phase-track {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.phase-track span {
+  font: 11px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--mut);
+}
+.phase-track span.on {
+  border-color: var(--gold);
+  color: var(--cream);
+  background: #2b220f;
+}
+
+/* Bipolar Dual-Decay Live Panel */
+.bipolar-curves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pole-card {
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 11px;
+  min-width: 0;
+}
+.pole-card.fast { border-top: 3px solid var(--cyan); }
+.pole-card.slow { border-top: 3px solid var(--amber); }
+.pole-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pole-title {
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.pole-card.fast .pole-title { color: var(--cyan); }
+.pole-card.slow .pole-title { color: var(--amber); }
+.pole-val {
+  font: 700 18px var(--mono);
+  color: var(--cream);
+}
+.pole-svg {
+  width: 100%;
+  height: 92px;
+  display: block;
+  margin: 4px 0 6px;
+}
+.pole-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--mut);
+}
+.pole-ctrl input[type="range"] { flex: 1; }
+.effective-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.kpi {
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.kpi .k { font-size: 10.5px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi .v { font: 700 16px var(--mono); color: var(--cream); margin-top: 2px; }
+.kpi .v.cyan { color: var(--cyan); }
+.kpi .v.amber { color: var(--amber); }
+.kpi .v.gold { color: var(--gold); }
+.kpi .v.sage { color: var(--sage); }
+
+/* Quick Query Bar on Radar */
+.query-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.query-box input { flex: 1; min-width: 0; }
+#queryResultBox {
+  margin-top: 10px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sage);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+/* Fractal Tree */
+#treeCanvas {
+  width: 100%;
+  height: 410px;
+  background: radial-gradient(circle at 50% 45%, #0e1e17 0%, #060e0b 100%);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+#treeCanvas:active { cursor: grabbing; }
+.legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-top: 8px;
+}
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.inspector-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 11px;
+  color: var(--cream);
+  margin: 2px 4px 2px 0;
+}
+.chip.gold { border-color: var(--gold-dim); color: var(--gold); }
+.chip.sage { border-color: #2f5e42; color: var(--sage); }
+.chip.cyan { border-color: var(--cyan-dim); color: var(--cyan); }
+.chip.amber { border-color: var(--amber-dim); color: var(--amber); }
+.chip.clickable { cursor: pointer; }
+.chip.clickable:hover { border-color: var(--gold); }
+
+/* Seed Library */
+.filter-bar {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(120px, 1fr) minmax(150px, 1.2fr) minmax(110px, 0.9fr) minmax(100px, 0.8fr);
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+}
+.filter-bar .fitem { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.filter-bar label { font-size: 11px; color: var(--mut); }
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 11px;
+}
+.seed-card {
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.15s;
+}
+.seed-card:hover { border-color: var(--gold-dim); }
+.seed-card.shelved { border-style: dashed; opacity: 0.88; }
+.seed-card-title {
+  font-weight: 600;
+  color: var(--cream);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.seed-card-title:hover { color: var(--gold); }
+.spark-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+.spark-box span { display: block; font-size: 10px; color: var(--mut); margin-bottom: 2px; }
+.spark-svg { width: 100%; height: 34px; display: block; }
+
+/* Seed Bank */
+.bank-banner {
+  background: linear-gradient(90deg, rgba(245, 166, 56, 0.10), rgba(15, 28, 22, 0.9));
+  border: 1px solid var(--amber-dim);
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--cream);
+}
+.bank-banner b { color: var(--amber); }
+.bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+/* Reflection Journal — Two-Column Companion Thread */
+.refl-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+.refl-sys {
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  border-radius: 9px;
+  padding: 11px 13px;
+}
+.refl-eve {
+  background: #102119;
+  border: 1px solid #264935;
+  border-left: 3px solid var(--gold);
+  border-radius: 9px;
+  padding: 11px 13px;
+}
+.refl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--mut);
+}
+.refl-head .who { font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.refl-sys .who { color: var(--cyan); }
+.refl-eve .who { color: var(--gold); }
+.refl-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.refl-stat {
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 3px 7px;
+  font: 11px var(--mono);
+  color: var(--mut);
+}
+.refl-stat b { color: var(--cream); }
+
+/* Operational Event Journal */
+#eventJournal {
+  max-height: 430px;
+  overflow-y: auto;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: 12px/1.55 var(--mono);
+}
+.je {
+  display: grid;
+  grid-template-columns: 78px 94px minmax(0, 1fr);
+  gap: 8px;
+  border-bottom: 1px dotted var(--line-soft);
+  padding: 4px 0;
+}
+.je .t { color: var(--mut); }
+.je .p { font-weight: 650; }
+.je .p.training { color: var(--gold); }
+.je .p.sprout { color: var(--sage); }
+.je .p.bank { color: var(--amber); }
+.je .p.sidechain { color: var(--cyan); }
+.je .p.decay { color: var(--violet); }
+.je .p.note { color: var(--cream); }
+.je .p.system { color: var(--mut); }
+
+/* Associations Pane */
+.assoc-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 12px;
+}
+#assocList {
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.arow {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px dotted var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 10px;
+}
+.arow.sel {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+#forceCanvas {
+  width: 100%;
+  height: 250px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: block;
+}
+.pending-box {
+  background: #142219;
+  border: 1px solid var(--gold-dim);
+  border-radius: 8px;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+}
+.pq-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px dotted var(--line);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+/* Mobile Bottom Nav & Scrim */
+#trainScrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 7, 5, 0.68);
+  z-index: 25;
+}
+#trainScrim.on { display: block; }
+
+#mobileNav {
+  display: none;
+  background: #0a1510;
+  border-top: 1px solid var(--line);
+  padding: 6px 6px calc(6px + var(--safe-bottom));
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  flex: none;
+  z-index: 20;
+}
+#mobileNav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  font-size: 10.5px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mut);
+  border-radius: 8px;
+}
+#mobileNav button.on {
+  color: var(--gold);
+  background: var(--panel-2);
+  border-color: var(--line);
+}
+#mobileNav button .ico { font-size: 15px; line-height: 1; }
+#mobileSubTabs {
+  display: none;
+  gap: 5px;
+  padding: 7px 10px;
+  background: #0a1510;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  flex: none;
+}
+#mobileSubTabs button {
+  white-space: nowrap;
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+#mobileSubTabs button.on {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--panel-2);
+}
+
+/* App variant & Mobile Responsive */
+body.app #viewTabs { display: none; }
+body.app #mobileNav { display: grid; }
+body.app #mobileSubTabs { display: flex; }
+body.app #trainPane {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(330px, 90vw);
+  flex-basis: auto;
+  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.7);
+  transform: translateX(0);
+}
+body.app #trainPane.collapsed {
+  transform: translateX(-105%);
+  width: min(330px, 90vw);
+}
+body.app #trainPane.collapsed .tp-body,
+body.app #trainPane.collapsed .tp-title { display: block; }
+body.app #trainPane.collapsed .tp-head { flex-direction: row; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); }
+body.app #trainPane.collapsed .tp-rail { display: none; }
+body.app .radar-grid,
+body.app .bipolar-curves,
+body.app .inspector-grid,
+body.app .refl-pair,
+body.app .assoc-grid { grid-template-columns: 1fr; }
+body.app .effective-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.app .filter-bar { grid-template-columns: 1fr 1fr; }
+body.app .library-grid,
+body.app .bank-grid { grid-template-columns: 1fr; }
+body.app header { padding: calc(8px + var(--safe-top)) 10px 8px; }
+body.app header h1 { font-size: 14.5px; }
+body.app main { padding: 10px 10px 16px; }
+body.app #treeCanvas { height: 320px; }
+
+@media (max-width: 900px) {
+  .radar-grid,
+  .inspector-grid,
+  .refl-pair,
+  .assoc-grid { grid-template-columns: 1fr; }
+  .filter-bar { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  #trainPane {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(330px, 90vw);
+    flex-basis: auto;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.7);
+  }
+  #trainPane.collapsed { transform: translateX(-105%); width: min(330px, 90vw); }
+  #trainPane.collapsed .tp-body,
+  #trainPane.collapsed .tp-title { display: block; }
+  #trainPane.collapsed .tp-head { flex-direction: row; padding: 10px 12px; }
+  #trainPane.collapsed .tp-rail { display: none; }
+  .bipolar-curves { grid-template-columns: 1fr; }
+  .effective-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-grid, .bank-grid { grid-template-columns: 1fr; }
+  #viewTabs { padding: 7px 10px 0; }
+  #viewTabs button { padding: 6px 9px; font-size: 12px; }
+  main { padding: 10px; }
+  .je { grid-template-columns: 64px 76px minmax(0, 1fr); gap: 5px; font-size: 11px; }
+}
+
+/* Subtle dark ink-green scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #284234 #08120e; }
+*::-webkit-scrollbar { width: 7px; height: 7px; }
+*::-webkit-scrollbar-track { background: #08120e; }
+*::-webkit-scrollbar-thumb { background: #284234; border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background: #365a47; }
+
+</style>
+</head>
+<body class="web" data-view="radar">
+
+<div id="a2hsBanner">
+  <div class="a2hs-text"><b>Seedline v4 App:</b> Tap Share → <b>Add to Home Screen</b> for standalone fullscreen mode.</div>
+  <button class="sm ghost" id="a2hsDismiss" type="button">Dismiss</button>
+</div>
+
+<header>
+  <div class="brand">
+    <button class="sm" id="mobileTrainBtn" type="button" title="Toggle Training Dock">☰ Train</button>
+    <span class="brand-dot" aria-hidden="true"></span>
+    <h1>Seedline <span>v4.0</span> · Eve Brain Lab</h1>
+  </div>
+  <span class="pill sage" id="seedCountPill">0 live · 0 bank</span>
+  <span class="pill cyan" id="bipolarSummaryPill">Fast 0.00 · Slow 0.00</span>
+  <div class="hdr-right">
+    <span class="pill amber" id="sidechainPill" title="Optional local Ollama embedding sidechain (browser HTTP fetch to localhost:11434; falls back to CPU cosine matching automatically)">
+      <span class="status-dot"></span>
+      <span id="sidechainPillText">Sidechain: fallback (CPU)</span>
+    </span>
+    <button class="sm" id="probeSidechainHdrBtn" type="button" title="Probe local Ollama endpoint">Probe</button>
+    <button class="sm ghost" id="resetSeedBtn" type="button" title="Reset localStorage to initial Seedline v4.0 starter forest">Reset Demo</button>
+  </div>
+</header>
+
+<div id="trainScrim"></div>
+
+<div id="stage">
+  <!-- Collapsible Left Training Dock -->
+  <aside id="trainPane">
+    <div class="tp-head">
+      <h2 class="tp-title">Training Dock</h2>
+      <button class="sm" id="trainToggle" type="button" title="Collapse or expand Training Dock">⟨</button>
+      <div class="tp-rail" id="trainRail">Training Dock</div>
+    </div>
+    <div class="tp-body">
+      <div class="dock-card">
+        <h3>
+          <span>Q &amp; A Nearest-Neighbor Trainer</span>
+          <span class="mono" style="color:var(--sage)">DNA Core</span>
+        </h3>
+        <div class="field">
+          <label for="trainQ">Question / Prompt</label>
+          <textarea id="trainQ" placeholder="e.g. How does Seed Bank recall protect dormant memories?"></textarea>
+        </div>
+        <div class="field">
+          <label for="trainA">Answer / Trace</label>
+          <textarea id="trainA" placeholder="e.g. Before creating a fresh root, Seedline checks shelved dormant seeds for a semantic match."></textarea>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="trainTopic">Topic</label>
+            <input id="trainTopic" type="text" placeholder="memory" value="memory">
+          </div>
+          <div class="field">
+            <label for="trainTone">Emotional Tone</label>
+            <select id="trainTone">
+              <option value="curious">curious</option>
+              <option value="grounded">grounded</option>
+              <option value="reflective">reflective</option>
+              <option value="alert">alert</option>
+              <option value="warm">warm</option>
+              <option value="analytical">analytical</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button class="primary" id="trainSubmitBtn" type="button" style="flex:1">Train &amp; Sprout Seed</button>
+          <button class="sm" id="trainSampleBtn" type="button" title="Load a sample Q&amp;A pair">Sample</button>
+        </div>
+        <div class="mut" id="trainStatus" style="margin-top:6px;min-height:16px"></div>
+      </div>
+
+      <!-- Last Answer Lineage Trace -->
+      <div class="dock-card" id="lastTraceCard">
+        <h3>
+          <span>Answer Lineage Trace</span>
+          <span class="mono" id="traceSourceTag" style="color:var(--cyan)">ready</span>
+        </h3>
+        <div id="lastTraceBody" class="mut">Train a Q&amp;A pair or query Eve to inspect exact seed lineage from root to leaf.</div>
+      </div>
+
+      <!-- LLM Sidechain Stub Config -->
+      <div class="dock-card">
+        <h3>
+          <span>LLM Sidechain Stub</span>
+          <span class="mono" id="sidechainStateMini" style="color:var(--amber)">fallback</span>
+        </h3>
+        <div class="field">
+          <label for="ollamaUrl">Local Ollama Endpoint</label>
+          <input id="ollamaUrl" type="text" value="http://localhost:11434">
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="ollamaModel">Embed Model</label>
+            <input id="ollamaModel" type="text" value="nomic-embed-text">
+          </div>
+          <div class="field">
+            <label for="sidechainMode">Routing Mode</label>
+            <select id="sidechainMode">
+              <option value="auto">Auto (Ollama → CPU)</option>
+              <option value="cpu">Force CPU Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button class="sm cyan-btn" id="probeSidechainBtn" type="button">Probe Ollama</button>
+          <span class="mono mut" id="sidechainLatency">CPU cosine active</span>
+        </div>
+        <div class="mut" style="margin-top:6px;font-size:11px;line-height:1.35">
+          Browser reaches local Ollama over HTTP (<code>localhost:11434</code>) and falls back automatically to deterministic CPU cosine embeddings if unavailable. Never hard-depends on Ollama.
+        </div>
+      </div>
+
+      <!-- Quick Lifecycle Controls -->
+      <div class="dock-card">
+        <h3><span>Lifecycle Controls</span><span class="mono mut">Demote &lt; 0.22</span></h3>
+        <div class="row">
+          <button class="sm amber-btn" id="dockDecayBtn" type="button">Advance +20m Decay</button>
+          <button class="sm sage-btn" id="dockReflectBtn" type="button">Reflect Now</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Main Workspace -->
+  <div id="workspace">
+    <!-- Desktop View Tabs -->
+    <nav id="viewTabs" aria-label="Dashboard Views">
+      <button class="on" data-view="radar" type="button">Radar &amp; Bipolar</button>
+      <button data-view="tree" type="button">Fractal Tree <span class="tab-badge" id="tabTreeCount">0</span></button>
+      <button data-view="library" type="button">Seed Library <span class="tab-badge cyan" id="tabLibCount">0</span></button>
+      <button data-view="bank" type="button">Seed Bank <span class="tab-badge amber" id="tabBankCount">0</span></button>
+      <button data-view="reflection" type="button">Reflection Journal <span class="tab-badge" id="tabReflCount">0</span></button>
+      <button data-view="journal" type="button">Event Journal</button>
+      <button data-view="assoc" type="button">Associations <span class="tab-badge amber" id="tabPendingCount">0</span></button>
+    </nav>
+
+    <!-- Mobile Secondary View Switcher (shown in app variant) -->
+    <div id="mobileSubTabs">
+      <button class="on" data-view="radar" type="button">Radar</button>
+      <button data-view="tree" type="button">Tree</button>
+      <button data-view="library" type="button">Library</button>
+      <button data-view="bank" type="button">Bank</button>
+      <button data-view="reflection" type="button">Reflection</button>
+      <button data-view="journal" type="button">Events</button>
+      <button data-view="assoc" type="button">Assoc</button>
+    </div>
+
+    <main>
+      <!-- 1. RADAR ORB & BIPOLAR DUAL-DECAY LIVE PANEL -->
+      <section class="view" id="radarSection">
+        <div class="radar-grid">
+          <div class="panel">
+            <h2>
+              <span>Radar Orb · Live Dual-Decay</span>
+              <span class="sub" id="orbStateLabel">settled</span>
+            </h2>
+            <div class="orb-box">
+              <canvas id="radarCanvas" width="360" height="360"></canvas>
+              <div class="phase-track" id="phaseTrack">
+                <span data-phase="idle" class="on">idle</span>
+                <span data-phase="swell">swell</span>
+                <span data-phase="spike">spike</span>
+                <span data-phase="rings">rings</span>
+                <span data-phase="settle">settle</span>
+              </div>
+              <div class="legend" style="justify-content:center;margin-top:2px">
+                <span><i style="background:var(--cyan)"></i>Fast pole arc (session)</span>
+                <span><i style="background:var(--amber)"></i>Slow pole arc (cross-session)</span>
+                <span><i style="background:var(--sage)"></i>Live seed blips</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <span>Bipolar Dual-Decay Memory Core</span>
+              <span class="sub">N(t) = N₀ · 2<sup>−t/t½</sup></span>
+            </h2>
+
+            <div class="bipolar-curves">
+              <div class="pole-card fast">
+                <div class="pole-head">
+                  <span class="pole-title">Fast Pole · Session Traces</span>
+                  <span class="pole-val" id="fastEffVal">0.000</span>
+                </div>
+                <svg class="pole-svg" id="fastCurveSvg" viewBox="0 0 260 92" preserveAspectRatio="none"></svg>
+                <div class="pole-ctrl">
+                  <span>t½ <b id="fastHlLabel" class="mono">25m</b></span>
+                  <input id="fastHlSlider" type="range" min="5" max="120" step="5" value="25">
+                </div>
+              </div>
+
+              <div class="pole-card slow">
+                <div class="pole-head">
+                  <span class="pole-title">Slow Pole · Cross-Session</span>
+                  <span class="pole-val" id="slowEffVal">0.000</span>
+                </div>
+                <svg class="pole-svg" id="slowCurveSvg" viewBox="0 0 260 92" preserveAspectRatio="none"></svg>
+                <div class="pole-ctrl">
+                  <span>t½ <b id="slowHlLabel" class="mono">36h</b></span>
+                  <input id="slowHlSlider" type="range" min="4" max="168" step="4" value="36">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="sm cyan-btn" id="pulseSessionBtn" type="button">Pulse Session (+Fast)</button>
+              <button class="sm amber-btn" id="advanceDecayBtn" type="button">Advance +20m Decay</button>
+              <button class="sm" id="advanceLongDecayBtn" type="button">Advance +4h Decay</button>
+              <span class="mono mut" id="simClockLabel">Simulated elapsed: 0m</span>
+            </div>
+
+            <div class="effective-bar">
+              <div class="kpi"><div class="k">Combined Effective</div><div class="v gold" id="kpiCombined">0.000</div></div>
+              <div class="kpi"><div class="k">Peak Arousal</div><div class="v cyan" id="kpiArousal">0.00</div></div>
+              <div class="kpi"><div class="k">Settled Patterns</div><div class="v sage" id="kpiSettled">0</div></div>
+              <div class="kpi"><div class="k">Bank Recalls</div><div class="v amber" id="kpiRecalls">0</div></div>
+            </div>
+
+            <!-- Interactive Query Bar -->
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line-soft)">
+              <div class="between">
+                <span class="mono" style="color:var(--gold);text-transform:uppercase;font-size:11px">Query Seedline Memory (Nearest-Neighbor Recall)</span>
+                <span class="mut" style="font-size:11px">Traces every answer back to a planted seed</span>
+              </div>
+              <div class="query-box">
+                <input id="queryInput" type="text" placeholder="Ask Seedline a question to retrieve nearest seed &amp; trace lineage...">
+                <button class="primary" id="querySubmitBtn" type="button">Recall</button>
+              </div>
+              <div id="queryResultBox" class="hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FRACTAL TREE -->
+      <section class="view" id="treeSection">
+        <div class="panel">
+          <h2>
+            <span>DNA Seed Core · Fractal Genealogy Tree</span>
+            <span class="row">
+              <button class="sm sage-btn hidden" id="backToLibBtn" type="button">← Back to Seed Library</button>
+              <button class="sm" id="treeZoomIn" type="button">+</button>
+              <button class="sm" id="treeZoomOut" type="button">−</button>
+              <button class="sm" id="treeResetView" type="button">Fit Tree</button>
+            </span>
+          </h2>
+          <canvas id="treeCanvas" width="960" height="410"></canvas>
+          <div class="legend">
+            <span><i style="background:var(--gold)"></i>Root seed</span>
+            <span><i style="background:var(--sage)"></i>Live sprouted seed</span>
+            <span><i style="background:var(--cyan)"></i>Selected / active lineage</span>
+            <span><i style="background:var(--amber)"></i>Bank-recalled / reactivated</span>
+            <span class="mono mut" id="treeHoverInfo">Drag to pan · click any node to inspect lineage</span>
+          </div>
+
+          <div class="inspector-grid" id="treeInspector">
+            <div class="dock-card">
+              <h3><span>Selected Seed Inspector</span><span class="mono" id="inspId">—</span></h3>
+              <div id="inspBody" class="mut">Click a node in the fractal tree or jump from Seed Library to inspect full DNA lineage.</div>
+            </div>
+            <div class="dock-card">
+              <h3><span>Lineage &amp; Inherited Neighbors</span><span class="mono" id="inspOrigin">—</span></h3>
+              <div id="inspLineage" class="mut">No node selected yet.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SEED LIBRARY -->
+      <section class="view" id="librarySection">
+        <div class="panel">
+          <h2>
+            <span>Seed Library · Planted Seed Catalog</span>
+            <span class="sub" id="libCountLabel">0 seeds</span>
+          </h2>
+          <div class="filter-bar">
+            <div class="fitem">
+              <label for="libSearch">Search label / Q&amp;A</label>
+              <input id="libSearch" type="text" placeholder="Filter text...">
+            </div>
+            <div class="fitem">
+              <label for="libTopic">Topic</label>
+              <select id="libTopic"><option value="all">All topics</option></select>
+            </div>
+            <div class="fitem">
+              <label for="libMinStr">Min Strength: <b id="libMinStrVal" class="mono">0.00</b></label>
+              <input id="libMinStr" type="range" min="0" max="1" step="0.05" value="0">
+            </div>
+            <div class="fitem">
+              <label for="libMaxAge">Max Age</label>
+              <select id="libMaxAge">
+                <option value="all">Any age</option>
+                <option value="60">≤ 1 hour</option>
+                <option value="360">≤ 6 hours</option>
+                <option value="1440">≤ 24 hours</option>
+                <option value="10080">≤ 7 days</option>
+              </select>
+            </div>
+            <div class="fitem">
+              <label for="libStatus">Status</label>
+              <select id="libStatus">
+                <option value="all">Live + Shelved</option>
+                <option value="live">Live only</option>
+                <option value="shelved">Shelved only</option>
+              </select>
+            </div>
+          </div>
+          <div class="library-grid" id="libraryGrid"></div>
+        </div>
+      </section>
+
+      <!-- 4. SEED BANK -->
+      <section class="view" id="bankSection">
+        <div class="panel">
+          <h2>
+            <span>Seed Bank · Persistent Demotion Shelf</span>
+            <span class="row">
+              <button class="sm amber-btn" id="bankDemoSproutBtn" type="button" title="Plant a query targeting a dormant shelved seed to demonstrate bank-first sprouting">Test Bank-First Sprout</button>
+              <span class="sub" id="bankCountLabel">0 shelved</span>
+            </span>
+          </h2>
+          <div class="bank-banner">
+            <b>Nothing is deleted — only demoted.</b> Seeds whose effective strength decays below <code class="mono">0.22</code> move here with their slow-pole trace preserved. When a new seed finds no live parent above similarity <code class="mono">0.26</code>, Seedline automatically checks the Seed Bank for a dormant match (≥ <code class="mono">0.20</code>) <b>before</b> creating a fresh root.
+          </div>
+          <div id="bankLastMatchNote" class="mut" style="margin-bottom:10px"></div>
+          <div class="bank-grid" id="bankGrid"></div>
+        </div>
+      </section>
+
+      <!-- 5. REFLECTION JOURNAL WITH RUNNING COMPANION THREAD -->
+      <section class="view" id="reflectionSection">
+        <div class="panel">
+          <h2>
+            <span>Reflection Journal · Running Companion Thread</span>
+            <span class="row">
+              <button class="sm sage-btn" id="reflectNowBtn" type="button">Reflect on Session Now</button>
+              <span class="sub">System left · Eve companion right</span>
+            </span>
+          </h2>
+          <div id="reflectionThread"></div>
+        </div>
+      </section>
+
+      <!-- 6. EVENT JOURNAL TAB -->
+      <section class="view" id="journalSection">
+        <div class="panel">
+          <h2>
+            <span>Operational Event Journal</span>
+            <span class="row" id="journalFilters">
+              <button class="sm on" data-jf="all" type="button">All</button>
+              <button class="sm" data-jf="training" type="button">Training</button>
+              <button class="sm" data-jf="sprout" type="button">Sprout</button>
+              <button class="sm" data-jf="bank" type="button">Bank</button>
+              <button class="sm" data-jf="sidechain" type="button">Sidechain</button>
+              <button class="sm" data-jf="decay" type="button">Decay</button>
+              <button class="sm" data-jf="note" type="button">Notes</button>
+            </span>
+          </h2>
+          <div class="row" style="margin-bottom:10px">
+            <input id="journalNoteInput" type="text" placeholder="Add an operational observation note..." style="flex:1;min-width:180px">
+            <button class="sm primary" id="journalNoteAddBtn" type="button">Log Note</button>
+          </div>
+          <div id="eventJournal"></div>
+        </div>
+      </section>
+
+      <!-- 7. ASSOCIATIONS PANE -->
+      <section class="view" id="assocSection">
+        <div class="panel">
+          <h2>
+            <span>Associations Pane · Semantic Vocabulary &amp; Graph</span>
+            <span class="sub" id="assocStatsLabel">0 concepts</span>
+          </h2>
+
+          <div class="pending-box" id="pendingAssocBox">
+            <div class="between">
+              <span class="mono" style="color:var(--gold);font-size:11.5px">Pending Auto-Suggest Queue (<span id="pendingCountNum">0</span>)</span>
+              <span class="mut" style="font-size:11px">Extracted from Training Dock &amp; Queries — Accept or Reject</span>
+            </div>
+            <div id="pendingAssocList"></div>
+          </div>
+
+          <div class="assoc-grid">
+            <div>
+              <input id="assocSearch" type="text" placeholder="Search concepts or aliases..." style="width:100%;margin-bottom:8px">
+              <div id="assocList"></div>
+              <div class="dock-card" style="margin-top:10px">
+                <h3><span>Add Association</span></h3>
+                <div class="field-grid">
+                  <div class="field"><label for="assocNewTerm">Concept</label><input id="assocNewTerm" type="text" placeholder="e.g. phase-lock"></div>
+                  <div class="field"><label for="assocNewTarget">Link To</label><input id="assocNewTarget" type="text" placeholder="e.g. bipolar-decay"></div>
+                </div>
+                <div class="field"><label for="assocNewDesc">Role / Context</label><input id="assocNewDesc" type="text" placeholder="Short functional note..."></div>
+                <button class="sm primary" id="assocAddBtn" type="button">Add Concept Link</button>
+              </div>
+            </div>
+            <div>
+              <div class="dock-card" style="margin-bottom:10px">
+                <h3><span id="assocSelTitle">Select a concept</span><span class="mono" id="assocSelDeg">0 links</span></h3>
+                <div id="assocSelBody" class="mut">Click any concept on the left to inspect its weighted neighborhood.</div>
+              </div>
+              <canvas id="forceCanvas" width="560" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation (App variant) -->
+    <nav id="mobileNav" aria-label="Mobile Navigation">
+      <button class="on" data-view="radar" type="button"><span class="ico">◎</span><span>Radar</span></button>
+      <button data-view="tree" type="button"><span class="ico">🌿</span><span>Tree</span></button>
+      <button data-view="library" type="button"><span class="ico">▤</span><span>Library</span></button>
+      <button data-view="bank" type="button"><span class="ico">⛃</span><span>Bank</span></button>
+      <button data-view="reflection" type="button"><span class="ico">✦</span><span>Journal</span></button>
+    </nav>
+  </div>
+</div>
+
+<script>
+window.__SEEDLINE_VARIANT__ = "web";
+
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "seedline_v4_state_v1";
+  const DEMOTE_THRESHOLD = 0.22;
+  const LIVE_SIM_THRESHOLD = 0.36;
+  const BANK_SIM_THRESHOLD = 0.20;
+  const VEC_DIM = 128;
+
+  // ---------- Utilities ----------
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function fmtTime(ts) {
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    const ss = String(d.getSeconds()).padStart(2, "0");
+    return hh + ":" + mm + ":" + ss;
+  }
+  function fmtAge(createdAt, simMinutes) {
+    const realMin = Math.max(0, (Date.now() - createdAt) / 60000);
+    const totalMin = realMin + (simMinutes || 0);
+    if (totalMin < 60) return Math.round(totalMin) + "m";
+    if (totalMin < 1440) return (totalMin / 60).toFixed(1) + "h";
+    return (totalMin / 1440).toFixed(1) + "d";
+  }
+  function uid(prefix) {
+    return prefix + "-" + Math.random().toString(36).slice(2, 7) + "-" + Date.now().toString(36).slice(-3);
+  }
+
+  // ---------- Deterministic CPU Embedding Engine ----------
+  const STOP = new Set(["the","and","for","with","that","this","from","into","what","when","where","which","how","does","are","was","were","have","has","had","not","but","can","will","its","our","your","their","about","before","after","only","more","less","than","then","also","each","every","into","onto"]);
+
+  function tokenize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, " ")
+      .split(/[\s-]+/)
+      .filter(function (w) { return w.length > 2 && !STOP.has(w); });
+  }
+
+  function hashStr(str, salt) {
+    let h = 2166136261 ^ (salt || 0);
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function cpuEmbed(text) {
+    const vec = new Float32Array(VEC_DIM);
+    const words = tokenize(text);
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      const stem = w.length > 5 ? w.slice(0, 5) : w;
+      const h1 = hashStr(w, 17) % VEC_DIM;
+      const h2 = hashStr(stem, 53) % VEC_DIM;
+      vec[h1] += 2.2;
+      vec[h2] += 1.4;
+      // char trigrams for fuzzy morphology matching
+      for (let j = 0; j <= w.length - 3; j++) {
+        const tri = w.slice(j, j + 3);
+        const ht = hashStr(tri, 97) % VEC_DIM;
+        vec[ht] += 0.45;
+      }
+    }
+    let norm = 0;
+    for (let k = 0; k < VEC_DIM; k++) norm += vec[k] * vec[k];
+    norm = Math.sqrt(norm) || 1;
+    const out = new Array(VEC_DIM);
+    for (let k = 0; k < VEC_DIM; k++) out[k] = Number((vec[k] / norm).toFixed(4));
+    return out;
+  }
+
+  function cosineSim(a, b) {
+    if (!a || !b || a.length !== b.length) return 0;
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    if (!na || !nb) return 0;
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+
+  // ---------- Bipolar Dual-Decay Math ----------
+  function effectiveStrength(seed) {
+    return clamp(0.58 * seed.fastStrength + 0.42 * seed.slowStrength, 0, 1);
+  }
+
+  function decayFactor(dtMin, halfLifeMin) {
+    if (halfLifeMin <= 0) return 0;
+    return Math.pow(2, -dtMin / halfLifeMin);
+  }
+
+  // ---------- Starter Forest (Non-Sensitive Seedline / Eve Architecture) ----------
+  function makeSeed(opts) {
+    const textForVec = [opts.label, opts.topic, opts.tone, opts.question || "", opts.answer || ""].join(" ");
+    const emb = cpuEmbed(textForVec);
+    const fast = opts.fastStrength != null ? opts.fastStrength : 0.78;
+    const slow = opts.slowStrength != null ? opts.slowStrength : 0.68;
+    const eff = clamp(0.58 * fast + 0.42 * slow, 0, 1);
+    const hist = opts.strengthHistory || [
+      Number(clamp(eff - 0.12, 0.08, 1).toFixed(3)),
+      Number(clamp(eff - 0.05, 0.08, 1).toFixed(3)),
+      Number(clamp(eff + 0.03, 0.08, 1).toFixed(3)),
+      Number(eff.toFixed(3))
+    ];
+    return {
+      id: opts.id,
+      label: opts.label,
+      topic: opts.topic,
+      emotionalTone: opts.tone || "grounded",
+      question: opts.question || "",
+      answer: opts.answer || "",
+      embedding: emb,
+      fastStrength: Number(fast.toFixed(3)),
+      slowStrength: Number(slow.toFixed(3)),
+      strengthHistory: hist,
+      createdAt: opts.createdAt || (Date.now() - (opts.ageMin || 15) * 60000),
+      lastActivatedAt: opts.lastActivatedAt || Date.now(),
+      parentId: opts.parentId || null,
+      childrenIds: opts.childrenIds ? opts.childrenIds.slice() : [],
+      links: opts.links ? opts.links.slice() : [],
+      status: opts.status || "live",
+      origin: opts.origin || "root",
+      shelvedAt: opts.shelvedAt || null,
+      shelveReason: opts.shelveReason || ""
+    };
+  }
+
+  function buildInitialState() {
+    const now = Date.now();
+    const seeds = [
+      makeSeed({
+        id: "seed-root-bipolar",
+        label: "Bipolar Dual-Decay Memory Core",
+        topic: "bipolar-memory",
+        tone: "analytical",
+        question: "How does Seedline balance fast session recall with long-term memory?",
+        answer: "A fast cyan pole tracks session-scale traces with a short half-life while a slow amber pole anchors cross-session retention.",
+        fastStrength: 0.88, slowStrength: 0.91, ageMin: 420,
+        childrenIds: ["seed-fast-pole", "seed-slow-pole", "seed-orb-resonance"],
+        links: [{ to: "seed-root-dna", weight: 0.84 }, { to: "seed-root-bank", weight: 0.72 }],
+        origin: "root"
+      }),
+      makeSeed({
+        id: "seed-fast-pole",
+        label: "Fast Half-Life Session Pole (Cyan)",
+        topic: "bipolar-memory",
+        tone: "alert",
+        question: "What does the cyan fast pole represent?",
+        answer: "High-responsiveness session traces that spike on active dialogue and decay smoothly over minutes.",
+        fastStrength: 0.82, slowStrength: 0.56, ageMin: 180,
+        parentId: "seed-root-bipolar",
+        childrenIds: ["seed-arousal-spike"],
+        links: [{ to: "seed-root-bipolar", weight: 0.91 }, { to: "seed-slow-pole", weight: 0.68 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-slow-pole",
+        label: "Slow Half-Life Retention Pole (Amber)",
+        topic: "bipolar-memory",
+        tone: "grounded",
+        question: "How does cross-session memory persist across quiet hours?",
+        answer: "The amber slow pole decays over multi-hour half-lives, keeping core concepts resilient even after session traces fade.",
+        fastStrength: 0.64, slowStrength: 0.92, ageMin: 360,
+        parentId: "seed-root-bipolar",
+        childrenIds: ["seed-settled-patterns"],
+        links: [{ to: "seed-root-bipolar", weight: 0.89 }, { to: "seed-root-bank", weight: 0.79 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-arousal-spike",
+        label: "Conversation Swell & Spike Dynamics",
+        topic: "radar-orb",
+        tone: "curious",
+        question: "Why does the Radar Orb swell and emit rings during queries?",
+        answer: "Each query elevates fast-pole arousal through swell, spike, concentric rings, and settle phases.",
+        fastStrength: 0.74, slowStrength: 0.52, ageMin: 95,
+        parentId: "seed-fast-pole",
+        links: [{ to: "seed-fast-pole", weight: 0.86 }, { to: "seed-orb-resonance", weight: 0.82 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-orb-resonance",
+        label: "Radar Orb Dual-Decay Overlay",
+        topic: "radar-orb",
+        tone: "reflective",
+        question: "What do the cyan and amber arcs around the Radar Orb show?",
+        answer: "They render live fast-pole and slow-pole decay envelopes synchronized with active seed blips.",
+        fastStrength: 0.79, slowStrength: 0.71, ageMin: 140,
+        parentId: "seed-root-bipolar",
+        links: [{ to: "seed-root-bipolar", weight: 0.85 }, { to: "seed-arousal-spike", weight: 0.80 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-settled-patterns",
+        label: "Settled Pattern Consolidation",
+        topic: "reflection",
+        tone: "warm",
+        question: "When is a memory seed counted as a settled pattern?",
+        answer: "Seeds maintaining combined strength above 0.55 with stable slow-pole support count as settled patterns in session reflections.",
+        fastStrength: 0.69, slowStrength: 0.84, ageMin: 240,
+        parentId: "seed-slow-pole",
+        links: [{ to: "seed-slow-pole", weight: 0.87 }, { to: "seed-eve-companion", weight: 0.74 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-root-dna",
+        label: "DNA Seed Core · Nearest-Neighbor Sprouting",
+        topic: "dna-sprouting",
+        tone: "analytical",
+        question: "How does DNA nearest-neighbor sprouting attach new seeds?",
+        answer: "Each new seed embeds its text, locates the closest live parent above similarity threshold, and inherits its weighted link neighborhood.",
+        fastStrength: 0.86, slowStrength: 0.88, ageMin: 500,
+        childrenIds: ["seed-neighborhood-inherit", "seed-sidechain-bridge", "seed-lineage-trace"],
+        links: [{ to: "seed-root-bipolar", weight: 0.84 }, { to: "seed-root-bank", weight: 0.81 }],
+        origin: "root"
+      }),
+      makeSeed({
+        id: "seed-neighborhood-inherit",
+        label: "Parent Link Neighborhood Inheritance",
+        topic: "dna-sprouting",
+        tone: "curious",
+        question: "What happens to links when a child seed sprouts from a parent?",
+        answer: "The child automatically inherits attenuated weighted edges to its parent's strongest neighbors, preserving local topology.",
+        fastStrength: 0.72, slowStrength: 0.66, ageMin: 210,
+        parentId: "seed-root-dna",
+        links: [{ to: "seed-root-dna", weight: 0.90 }, { to: "seed-lineage-trace", weight: 0.73 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-sidechain-bridge",
+        label: "Ollama Local Sidechain & CPU Fallback",
+        topic: "sidechain",
+        tone: "analytical",
+        question: "How does Seedline v4.0 use local Ollama without hard-depending on it?",
+        answer: "It probes localhost:11434 for embeddings first and falls back seamlessly to deterministic CPU cosine vectors whenever Ollama is offline.",
+        fastStrength: 0.84, slowStrength: 0.75, ageMin: 60,
+        parentId: "seed-root-dna",
+        links: [{ to: "seed-root-dna", weight: 0.88 }, { to: "seed-lineage-trace", weight: 0.77 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-lineage-trace",
+        label: "Full Answer-to-Seed Lineage Tracing",
+        topic: "dna-sprouting",
+        tone: "grounded",
+        question: "How does the Training Dock verify where an answer came from?",
+        answer: "Every trained or recalled answer outputs its exact clickable ancestry chain from root seed through parent to active leaf.",
+        fastStrength: 0.77, slowStrength: 0.70, ageMin: 110,
+        parentId: "seed-root-dna",
+        links: [{ to: "seed-root-dna", weight: 0.85 }, { to: "seed-neighborhood-inherit", weight: 0.73 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-root-bank",
+        label: "Seed Bank · Zero-Deletion Demotion Shelf",
+        topic: "seed-bank",
+        tone: "grounded",
+        question: "Why does Seedline shelve weak seeds instead of deleting them?",
+        answer: "Demoted seeds keep dormant slow-pole traces in the Seed Bank so future related queries can recall them before creating disconnected roots.",
+        fastStrength: 0.81, slowStrength: 0.89, ageMin: 460,
+        childrenIds: ["seed-bank-first-rule", "seed-eve-companion"],
+        links: [{ to: "seed-root-dna", weight: 0.81 }, { to: "seed-slow-pole", weight: 0.79 }],
+        origin: "root"
+      }),
+      makeSeed({
+        id: "seed-bank-first-rule",
+        label: "Bank-First Dormant Matching Rule",
+        topic: "seed-bank",
+        tone: "alert",
+        question: "When does Seedline check the Seed Bank during sprouting?",
+        answer: "Whenever no live seed exceeds the live parent threshold, Seedline searches shelved seeds for a dormant match before spawning a fresh root.",
+        fastStrength: 0.76, slowStrength: 0.74, ageMin: 150,
+        parentId: "seed-root-bank",
+        links: [{ to: "seed-root-bank", weight: 0.92 }, { to: "seed-root-dna", weight: 0.76 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-eve-companion",
+        label: "Eve Companion Reflective Thread",
+        topic: "reflection",
+        tone: "warm",
+        question: "How does Eve respond inside the Reflection Journal?",
+        answer: "After each training run, the system logs session metrics on the left and Eve answers on the right in a grounded two-column thread.",
+        fastStrength: 0.80, slowStrength: 0.78, ageMin: 85,
+        parentId: "seed-root-bank",
+        links: [{ to: "seed-root-bank", weight: 0.71 }, { to: "seed-settled-patterns", weight: 0.74 }],
+        origin: "sprout"
+      }),
+      makeSeed({
+        id: "seed-quiet-neutral",
+        label: "Neutral Ground & Organic Growth Ethos",
+        topic: "governance",
+        tone: "reflective",
+        question: "What design philosophy guides Eve Brain Lab tools?",
+        answer: "Calm neutral ground, transparent lineage, zero hidden deletion, and organic community-governed evolution.",
+        fastStrength: 0.68, slowStrength: 0.83, ageMin: 310,
+        parentId: "seed-eve-companion",
+        links: [{ to: "seed-eve-companion", weight: 0.78 }],
+        origin: "bank-reactivated"
+      }),
+      // --- 4 Dormant Shelved Seeds in the Seed Bank ---
+      makeSeed({
+        id: "seed-bank-acoustic",
+        label: "Acoustic Drift Anchor (Dormant)",
+        topic: "radar-orb",
+        tone: "reflective",
+        question: "How does acoustic cadence modulate radar orb settling?",
+        answer: "Gentle rhythmic cadence dampens fast-pole jitter so the orb settles smoothly into harmonic rings.",
+        fastStrength: 0.08, slowStrength: 0.31, ageMin: 1120,
+        strengthHistory: [0.66, 0.48, 0.31, 0.18],
+        parentId: "seed-orb-resonance",
+        links: [{ to: "seed-orb-resonance", weight: 0.64 }],
+        status: "shelved",
+        origin: "sprout",
+        shelvedAt: now - 420 * 60000,
+        shelveReason: "Effective strength decayed below 0.22"
+      }),
+      makeSeed({
+        id: "seed-bank-hibernation",
+        label: "Hibernation Lattice & Slow Echo",
+        topic: "seed-bank",
+        tone: "grounded",
+        question: "How does a hibernating lattice wake up when a matching prompt arrives?",
+        answer: "Dormant lattice seeds retain their embedding vector and slow-pole anchor, waking immediately on a bank-first match.",
+        fastStrength: 0.06, slowStrength: 0.34, ageMin: 1680,
+        strengthHistory: [0.71, 0.52, 0.29, 0.17],
+        parentId: "seed-root-bank",
+        links: [{ to: "seed-root-bank", weight: 0.70 }, { to: "seed-slow-pole", weight: 0.55 }],
+        status: "shelved",
+        origin: "sprout",
+        shelvedAt: now - 680 * 60000,
+        shelveReason: "Session idle decay below threshold"
+      }),
+      makeSeed({
+        id: "seed-bank-hopfield",
+        label: "Hebbian-Hopfield Energy Basin",
+        topic: "bipolar-memory",
+        tone: "analytical",
+        question: "How do Hebbian-Hopfield energy basins relate to fractal seed recall?",
+        answer: "Attractor basins stabilize noisy prompts toward stored nearest-neighbor seeds without overwriting older traces.",
+        fastStrength: 0.09, slowStrength: 0.33, ageMin: 2150,
+        strengthHistory: [0.78, 0.55, 0.30, 0.19],
+        parentId: "seed-root-bipolar",
+        links: [{ to: "seed-root-bipolar", weight: 0.69 }],
+        status: "shelved",
+        origin: "sprout",
+        shelvedAt: now - 900 * 60000,
+        shelveReason: "Cross-session quiet period demotion"
+      }),
+      makeSeed({
+        id: "seed-bank-glass",
+        label: "Dichroic Prism Phase Refractors",
+        topic: "associations",
+        tone: "curious",
+        question: "How can prism refractors visualize semantic topic separation?",
+        answer: "Splitting overlapping vocabulary across angular spectral bands makes cross-topic bridges easy to inspect.",
+        fastStrength: 0.05, slowStrength: 0.28, ageMin: 2880,
+        strengthHistory: [0.62, 0.41, 0.24, 0.15],
+        parentId: "seed-root-dna",
+        links: [{ to: "seed-root-dna", weight: 0.58 }],
+        status: "shelved",
+        origin: "sprout",
+        shelvedAt: now - 1340 * 60000,
+        shelveReason: "Manual shelf archive"
+      })
+    ];
+
+    const reflections = [
+      {
+        id: "refl-init-1",
+        timestamp: now - 48 * 60000,
+        trigger: "Baseline Calibration",
+        summary: "Seedline v4.0 booted with 14 live fractal seeds across 3 roots and 4 dormant traces preserved in the Seed Bank. Bipolar fast/slow envelopes are balanced with zero unlinked roots.",
+        settledCount: 13,
+        peakArousal: 0.64,
+        novelSeedCount: 3,
+        moodRegister: "calm-curious",
+        eveReply: "The forest looks steady from here. Thirteen settled patterns holding above threshold means the slow amber pole is doing real structural work while the cyan session traces stay light on their feet. Keeping four dormant seeds ready in the Seed Bank gives us a gentle safety net before we ever have to start a disconnected root."
+      },
+      {
+        id: "refl-init-2",
+        timestamp: now - 12 * 60000,
+        trigger: "Sidechain Readiness Check",
+        summary: "Verified optional local Ollama sidechain stub on http://localhost:11434 with automatic CPU cosine fallback. Nearest-neighbor lineage tracing confirmed across all live branches.",
+        settledCount: 14,
+        peakArousal: 0.71,
+        novelSeedCount: 1,
+        moodRegister: "grounded-alert",
+        eveReply: "I like how clean that fallback feels — if Ollama is awake locally we can lean on its embeddings, and if it is resting we keep moving smoothly on CPU vectors without a single dropped beat. Ready whenever you want to feed the Training Dock a fresh Q&A pair."
+      }
+    ];
+
+    const events = [
+      { ts: now - 50 * 60000, kind: "system", text: "Seedline v4.0 initialized (bipolar dual-decay + DNA seed core + Seed Bank + Reflection companion)." },
+      { ts: now - 32 * 60000, kind: "bank", text: "Seed Bank verified: 4 dormant seeds preserved (zero-deletion shelf active)." },
+      { ts: now - 14 * 60000, kind: "sidechain", text: "LLM sidechain stub configured for http://localhost:11434 (auto fallback to CPU cosine embeddings)." },
+      { ts: now - 8 * 60000, kind: "sprout", text: "Live genealogy balanced: 14 live seeds, 3 root trunks, inherited neighborhood links verified." }
+    ];
+
+    const associations = [
+      { id: "a-bipolar", term: "bipolar-decay", aliases: ["dual-decay", "two-pole"], desc: "Paired fast session (cyan) and slow cross-session (amber) exponential decay poles.", links: [{ to: "a-seedbank", w: 0.85 }, { to: "a-radar", w: 0.82 }, { to: "a-sprout", w: 0.74 }] },
+      { id: "a-sprout", term: "dna-sprouting", aliases: ["nearest-neighbor", "lineage"], desc: "Attaching new memory seeds to their closest semantic parent and inheriting weighted link neighborhoods.", links: [{ to: "a-bipolar", w: 0.74 }, { to: "a-seedbank", w: 0.88 }, { to: "a-sidechain", w: 0.80 }] },
+      { id: "a-seedbank", term: "seed-bank", aliases: ["demotion-shelf", "dormant-recall"], desc: "Persistent zero-deletion archive that feeds dormant matches back into sprouting before creating fresh roots.", links: [{ to: "a-sprout", w: 0.88 }, { to: "a-bipolar", w: 0.85 }, { to: "a-reflection", w: 0.66 }] },
+      { id: "a-radar", term: "radar-orb", aliases: ["arousal-orb", "dual-arcs"], desc: "Live radial chamber showing swell/spike/rings/settle animation alongside cyan & amber decay arcs.", links: [{ to: "a-bipolar", w: 0.82 }, { to: "a-reflection", w: 0.71 }] },
+      { id: "a-reflection", term: "reflection-thread", aliases: ["eve-companion", "two-column"], desc: "Paired system telemetry reflection (left) and Eve companion voice response (right) auto-appended after training.", links: [{ to: "a-radar", w: 0.71 }, { to: "a-seedbank", w: 0.66 }] },
+      { id: "a-sidechain", term: "ollama-sidechain", aliases: ["localhost-11434", "cpu-fallback"], desc: "Optional local embedding call to Ollama with graceful non-blocking fallback to deterministic CPU vectors.", links: [{ to: "a-sprout", w: 0.80 }] }
+    ];
+
+    const pendingAssoc = [
+      { id: "pq-1", term: "hibernation-lattice", target: "seed-bank", reason: "Detected in dormant Seed Bank recall topology" },
+      { id: "pq-2", term: "phase-settle", target: "radar-orb", reason: "Detected in Radar Orb conversation decay cycle" }
+    ];
+
+    return {
+      version: "4.0",
+      seeds: seeds,
+      bipolar: {
+        fastHalfLifeMin: 25,
+        slowHalfLifeHours: 36,
+        fastPole: 0.78,
+        slowPole: 0.76,
+        simElapsedMin: 0,
+        peakArousal: 0.71,
+        bankRecalls: 1,
+        novelThisSession: 2
+      },
+      sidechain: {
+        endpoint: "http://localhost:11434",
+        model: "nomic-embed-text",
+        mode: "auto",
+        status: "fallback",
+        lastLatencyMs: null,
+        lastMessage: "CPU cosine active (probe or train to test Ollama)"
+      },
+      reflections: reflections,
+      events: events,
+      associations: associations,
+      pendingAssoc: pendingAssoc,
+      selectedSeedId: "seed-root-bipolar",
+      selectedAssocId: "a-bipolar",
+      lastTrace: null,
+      a2hsDismissed: false
+    };
+  }
+
+  // ---------- Persistence ----------
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return buildInitialState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.seeds) || !parsed.bipolar) return buildInitialState();
+      // Ensure every seed has an embedding array
+      parsed.seeds.forEach(function (s) {
+        if (!Array.isArray(s.embedding) || s.embedding.length !== VEC_DIM) {
+          s.embedding = cpuEmbed([s.label, s.topic, s.emotionalTone, s.question || "", s.answer || ""].join(" "));
+        }
+        if (!Array.isArray(s.strengthHistory) || !s.strengthHistory.length) {
+          s.strengthHistory = [Number(effectiveStrength(s).toFixed(3))];
+        }
+      });
+      return parsed;
+    } catch (_e) {
+      return buildInitialState();
+    }
+  }
+
+  let state = loadState();
+  let saveTimer = null;
+  function saveState() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+    }, 80);
+  }
+  function saveStateNow() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+  }
+
+  // ---------- Event Journal Helper ----------
+  function logEvent(kind, text) {
+    state.events.unshift({ ts: Date.now(), kind: kind, text: text });
+    if (state.events.length > 250) state.events.length = 250;
+  }
+
+  // ---------- LLM Sidechain Stub (Ollama -> CPU Fallback) ----------
+  const ollamaVecCache = Object.create(null);
+
+  function setSidechainStatus(status, latencyMs, message) {
+    state.sidechain.status = status;
+    state.sidechain.lastLatencyMs = latencyMs;
+    state.sidechain.lastMessage = message;
+    renderSidechainBadges();
+  }
+
+  async function tryOllamaEmbed(text) {
+    if (state.sidechain.mode === "cpu") {
+      setSidechainStatus("fallback", 0, "Force CPU mode active");
+      return { source: "cpu", vector: cpuEmbed(text), latencyMs: 0 };
+    }
+    const base = (state.sidechain.endpoint || "http://localhost:11434").replace(/\/+$/, "");
+    const model = state.sidechain.model || "nomic-embed-text";
+    const t0 = performance.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 1200);
+    try {
+      const resp = await fetch(base + "/api/embeddings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: model, prompt: text }),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && Array.isArray(data.embedding) && data.embedding.length > 0) {
+          setSidechainStatus("online", dt, "Ollama online (" + dt + "ms)");
+          return { source: "ollama", vector: data.embedding, cpuVector: cpuEmbed(text), latencyMs: dt };
+        }
+      }
+      setSidechainStatus("fallback", dt, "Ollama HTTP " + resp.status + " → CPU fallback");
+      return { source: "cpu", vector: cpuEmbed(text), latencyMs: dt };
+    } catch (_err) {
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      setSidechainStatus("fallback", dt, "Ollama unreachable → CPU fallback (" + dt + "ms)");
+      return { source: "cpu", vector: cpuEmbed(text), latencyMs: dt };
+    }
+  }
+
+  async function probeOllama() {
+    if (state.sidechain.mode === "cpu") {
+      setSidechainStatus("fallback", 0, "Force CPU mode enabled");
+      logEvent("sidechain", "Sidechain probe skipped: Force CPU mode enabled.");
+      renderJournal();
+      return;
+    }
+    const base = (state.sidechain.endpoint || "http://localhost:11434").replace(/\/+$/, "");
+    const t0 = performance.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 1200);
+    try {
+      const resp = await fetch(base + "/api/tags", { method: "GET", signal: ctrl.signal });
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      if (resp.ok) {
+        setSidechainStatus("online", dt, "Ollama online · " + dt + "ms");
+        logEvent("sidechain", "Local Ollama endpoint reachable at " + base + " (" + dt + "ms).");
+      } else {
+        setSidechainStatus("offline", dt, "HTTP " + resp.status + " · CPU fallback ready");
+        logEvent("sidechain", "Ollama returned HTTP " + resp.status + "; CPU fallback active.");
+      }
+    } catch (_err) {
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      setSidechainStatus("offline", dt, "Offline (" + dt + "ms) · CPU fallback ready");
+      logEvent("sidechain", "Ollama unreachable at " + base + "; continuing cleanly on CPU cosine fallback.");
+    }
+    saveState();
+    renderJournal();
+  }
+
+  // ---------- Lineage Helper ----------
+  function getSeedById(id) {
+    return state.seeds.find(function (s) { return s.id === id; }) || null;
+  }
+
+  function getLineageChain(seedId) {
+    const chain = [];
+    const seen = new Set();
+    let cur = getSeedById(seedId);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      chain.unshift(cur);
+      cur = cur.parentId ? getSeedById(cur.parentId) : null;
+    }
+    return chain;
+  }
+
+  // ---------- Nearest-Neighbor Search (Live First, Bank-First Fallback) ----------
+  function findNearestInList(cpuVec, list, ollamaVec) {
+    let best = null;
+    let bestSim = -1;
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      let sim = cosineSim(cpuVec, s.embedding);
+      if (ollamaVec && ollamaVecCache[s.id] && ollamaVecCache[s.id].length === ollamaVec.length) {
+        sim = cosineSim(ollamaVec, ollamaVecCache[s.id]);
+      }
+      if (sim > bestSim) {
+        bestSim = sim;
+        best = s;
+      }
+    }
+    return { seed: best, similarity: Math.max(0, bestSim) };
+  }
+
+  // ---------- Radar Orb Animation State ----------
+  const orbAnim = {
+    phase: "idle",
+    energy: 0.25,
+    rings: [],
+    t: 0,
+    phaseTimer: null
+  };
+
+  function triggerOrbSequence(intensity) {
+    const phases = ["swell", "spike", "rings", "settle", "idle"];
+    const delays = [0, 320, 740, 1450, 2300];
+    if (orbAnim.phaseTimer) orbAnim.phaseTimer.forEach(clearTimeout);
+    orbAnim.phaseTimer = [];
+    orbAnim.energy = clamp(intensity || 0.85, 0.4, 1.0);
+    orbAnim.rings.push({ r: 18, alpha: 0.95, color: "#45d6e6" });
+    orbAnim.rings.push({ r: 10, alpha: 0.78, color: "#f5a638" });
+
+    phases.forEach(function (ph, idx) {
+      const tid = setTimeout(function () {
+        orbAnim.phase = ph;
+        if (ph === "spike") {
+          orbAnim.energy = 1.0;
+          orbAnim.rings.push({ r: 22, alpha: 0.9, color: "#d8ad4c" });
+        } else if (ph === "rings") {
+          orbAnim.energy = 0.75;
+          orbAnim.rings.push({ r: 16, alpha: 0.85, color: "#7eb88c" });
+        } else if (ph === "settle") {
+          orbAnim.energy = 0.42;
+        } else if (ph === "idle") {
+          orbAnim.energy = 0.24;
+        }
+        updatePhaseTrack(ph);
+      }, delays[idx]);
+      orbAnim.phaseTimer.push(tid);
+    });
+  }
+
+  function updatePhaseTrack(phase) {
+    const lbl = document.getElementById("orbStateLabel");
+    if (lbl) lbl.textContent = phase === "idle" ? "settled" : phase;
+    document.querySelectorAll("#phaseTrack span").forEach(function (el) {
+      el.classList.toggle("on", el.getAttribute("data-phase") === phase);
+    });
+  }
+
+  // ---------- Reflection Journal + Eve Companion Auto-Synthesis ----------
+  function appendReflection(trigger, contextNote) {
+    const liveSeeds = state.seeds.filter(function (s) { return s.status === "live"; });
+    const shelvedSeeds = state.seeds.filter(function (s) { return s.status === "shelved"; });
+    const settledCount = liveSeeds.filter(function (s) { return effectiveStrength(s) >= 0.55; }).length;
+    const peakArousal = Number(state.bipolar.peakArousal.toFixed(2));
+    const novelCount = state.bipolar.novelThisSession;
+    const fast = state.bipolar.fastPole;
+    const slow = state.bipolar.slowPole;
+
+    let mood = "grounded-steady";
+    if (peakArousal >= 0.85 && fast > slow + 0.12) mood = "bright-alert";
+    else if (novelCount >= 3) mood = "expansive-curious";
+    else if (shelvedSeeds.length > liveSeeds.length * 0.4) mood = "quiet-archival";
+    else if (slow >= fast) mood = "reflective-anchored";
+
+    const summary = (contextNote ? contextNote + " " : "") +
+      "Session holds " + settledCount + " settled patterns across " + liveSeeds.length + " live seeds (" +
+      shelvedSeeds.length + " preserved in Seed Bank). Fast cyan pole at " + fast.toFixed(2) +
+      ", slow amber pole at " + slow.toFixed(2) + ", peak arousal " + peakArousal.toFixed(2) + ".";
+
+    const eveParts = [];
+    if (mood === "bright-alert") {
+      eveParts.push("I felt that surge in the fast cyan pole — peak arousal reached " + peakArousal.toFixed(2) + " without tipping the slow anchor.");
+    } else if (mood === "expansive-curious") {
+      eveParts.push("With " + novelCount + " novel seeds sprouted this session, the canopy is opening cleanly along real semantic neighbors.");
+    } else if (mood === "quiet-archival") {
+      eveParts.push("The tree is resting quieter right now, and having " + shelvedSeeds.length + " traces tucked safely in the Seed Bank means nothing valuable was lost.");
+    } else if (mood === "reflective-anchored") {
+      eveParts.push("The slow amber pole (" + slow.toFixed(2) + ") is carrying the room steadily ahead of the session trace (" + fast.toFixed(2) + ").");
+    } else {
+      eveParts.push("Everything feels well-paced — " + settledCount + " settled patterns are holding firm with clear root-to-leaf lineage.");
+    }
+    if (state.bipolar.bankRecalls > 0) {
+      eveParts.push("Bank-first recall has already bridged " + state.bipolar.bankRecalls + " dormant connection" + (state.bipolar.bankRecalls === 1 ? "" : "s") + " back into live growth.");
+    }
+    eveParts.push("Mood register reads " + mood + "; ready for the next Q&A trace whenever you are.");
+
+    state.reflections.unshift({
+      id: uid("refl"),
+      timestamp: Date.now(),
+      trigger: trigger || "Session Reflection",
+      summary: summary,
+      settledCount: settledCount,
+      peakArousal: peakArousal,
+      novelSeedCount: novelCount,
+      moodRegister: mood,
+      eveReply: eveParts.join(" ")
+    });
+    if (state.reflections.length > 60) state.reflections.length = 60;
+  }
+
+  // ---------- Auto-Suggest Associations from Input ----------
+  function enqueueSuggestedAssoc(text, topic) {
+    const words = tokenize(text);
+    const existing = new Set(state.associations.map(function (a) { return a.term; }));
+    const pending = new Set(state.pendingAssoc.map(function (p) { return p.term; }));
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (w.length >= 6 && !existing.has(w) && !pending.has(w)) {
+        const target = state.associations[0] ? state.associations[0].term : "bipolar-decay";
+        state.pendingAssoc.unshift({
+          id: uid("pq"),
+          term: w,
+          target: topic || target,
+          reason: "Extracted from input (" + (topic || "general") + ")"
+        });
+        if (state.pendingAssoc.length > 12) state.pendingAssoc.length = 12;
+        break;
+      }
+    }
+  }
+
+  // ---------- Core Training Dock Action (DNA Sprout + Bank-First Rule) ----------
+  async function trainQAPair(question, answer, topic, tone) {
+    const q = (question || "").trim();
+    const a = (answer || "").trim();
+    if (!q || !a) return null;
+    const cleanTopic = (topic || "memory").trim().toLowerCase().replace(/\s+/g, "-") || "memory";
+    const cleanTone = tone || "curious";
+    const combinedText = q + " " + a + " " + cleanTopic;
+
+    const embRes = await tryOllamaEmbed(combinedText);
+    const cpuVec = embRes.cpuVector || embRes.vector;
+    const ollamaVec = embRes.source === "ollama" ? embRes.vector : null;
+
+    const liveSeeds = state.seeds.filter(function (s) { return s.status === "live"; });
+    const shelvedSeeds = state.seeds.filter(function (s) { return s.status === "shelved"; });
+
+    const liveMatch = findNearestInList(cpuVec, liveSeeds, ollamaVec);
+    let parent = null;
+    let matchSource = embRes.source === "ollama" ? "Ollama sidechain" : "CPU fallback";
+    let origin = "root";
+    let similarity = liveMatch.similarity;
+    let bankRecalledSeed = null;
+
+    const bankMatch = findNearestInList(cpuVec, shelvedSeeds, ollamaVec);
+    const preferBank = bankMatch.seed && (
+      (liveMatch.similarity < LIVE_SIM_THRESHOLD && bankMatch.similarity >= BANK_SIM_THRESHOLD) ||
+      (bankMatch.similarity >= 0.45 && bankMatch.similarity > liveMatch.similarity + 0.10)
+    );
+    if (!preferBank && liveMatch.seed && liveMatch.similarity >= LIVE_SIM_THRESHOLD) {
+      parent = liveMatch.seed;
+      origin = "sprout";
+    } else {
+      // BANK-FIRST SPROUTING RULE: check Seed Bank before defaulting to a fresh root
+      if (bankMatch.seed && bankMatch.similarity >= BANK_SIM_THRESHOLD) {
+        bankRecalledSeed = bankMatch.seed;
+        similarity = bankMatch.similarity;
+        // Reactivate the dormant bank seed so it becomes a live parent in the tree!
+        bankRecalledSeed.status = "live";
+        bankRecalledSeed.fastStrength = Number(clamp(Math.max(bankRecalledSeed.fastStrength, 0.68), 0, 1).toFixed(3));
+        bankRecalledSeed.slowStrength = Number(clamp(bankRecalledSeed.slowStrength + 0.16, 0, 1).toFixed(3));
+        bankRecalledSeed.lastActivatedAt = Date.now();
+        bankRecalledSeed.origin = "bank-reactivated";
+        bankRecalledSeed.strengthHistory.push(Number(effectiveStrength(bankRecalledSeed).toFixed(3)));
+        parent = bankRecalledSeed;
+        origin = "bank-parent";
+        matchSource = "Seed Bank dormant match (" + (embRes.source === "ollama" ? "Ollama" : "CPU") + ")";
+        state.bipolar.bankRecalls += 1;
+        logEvent("bank", "Bank-first sprout recalled dormant seed '" + bankRecalledSeed.label + "' (sim " + similarity.toFixed(2) + ") before creating a fresh root.");
+      } else {
+        parent = null;
+        origin = "root";
+        matchSource = "Fresh root (" + (embRes.source === "ollama" ? "Ollama" : "CPU fallback") + ")";
+      }
+    }
+
+    const label = q.length > 54 ? q.slice(0, 52) + "…" : q;
+    const inheritedLinks = [];
+    if (parent) {
+      inheritedLinks.push({ to: parent.id, weight: Number(clamp(Math.max(0.55, similarity), 0.55, 0.96).toFixed(2)) });
+      // Inherit parent's top 2 link neighbors
+      const pLinks = (parent.links || []).slice().sort(function (x, y) { return y.weight - x.weight; }).slice(0, 2);
+      pLinks.forEach(function (lnk) {
+        if (lnk.to !== parent.id && !inheritedLinks.some(function (x) { return x.to === lnk.to; })) {
+          inheritedLinks.push({ to: lnk.to, weight: Number((lnk.weight * 0.78).toFixed(2)) });
+        }
+      });
+    }
+
+    const newSeed = makeSeed({
+      id: uid("seed"),
+      label: label,
+      topic: cleanTopic,
+      tone: cleanTone,
+      question: q,
+      answer: a,
+      fastStrength: 0.90,
+      slowStrength: parent ? clamp(0.58 + similarity * 0.25, 0.58, 0.85) : 0.62,
+      ageMin: 0,
+      parentId: parent ? parent.id : null,
+      links: inheritedLinks,
+      status: "live",
+      origin: origin
+    });
+    if (ollamaVec) ollamaVecCache[newSeed.id] = ollamaVec;
+
+    state.seeds.push(newSeed);
+    if (parent) {
+      if (!parent.childrenIds.includes(newSeed.id)) parent.childrenIds.push(newSeed.id);
+      parent.fastStrength = Number(clamp(parent.fastStrength + 0.08, 0, 1).toFixed(3));
+      parent.slowStrength = Number(clamp(parent.slowStrength + 0.04, 0, 1).toFixed(3));
+      parent.lastActivatedAt = Date.now();
+      parent.strengthHistory.push(Number(effectiveStrength(parent).toFixed(3)));
+    }
+
+    // Update bipolar state & arousal
+    state.bipolar.fastPole = Number(clamp(state.bipolar.fastPole + 0.14, 0.1, 0.98).toFixed(3));
+    state.bipolar.slowPole = Number(clamp(state.bipolar.slowPole + 0.03, 0.1, 0.96).toFixed(3));
+    const arousal = clamp(0.52 + similarity * 0.35 + (bankRecalledSeed ? 0.12 : 0.06), 0.35, 0.99);
+    if (arousal > state.bipolar.peakArousal) state.bipolar.peakArousal = Number(arousal.toFixed(2));
+    state.bipolar.novelThisSession += 1;
+
+    state.selectedSeedId = newSeed.id;
+    const lineage = getLineageChain(newSeed.id);
+    state.lastTrace = {
+      kind: "training",
+      question: q,
+      answer: a,
+      seedId: newSeed.id,
+      seedLabel: newSeed.label,
+      similarity: Number(similarity.toFixed(3)),
+      matchSource: matchSource,
+      bankRecalled: bankRecalledSeed ? bankRecalledSeed.label : null,
+      lineageIds: lineage.map(function (n) { return n.id; }),
+      timestamp: Date.now()
+    };
+
+    logEvent("training", "Trained Q&A → planted '" + newSeed.label + "' via " + matchSource + " (sim " + similarity.toFixed(2) + ").");
+    if (origin === "sprout" && parent) {
+      logEvent("sprout", "Sprouted under '" + parent.label + "' inheriting " + Math.max(0, inheritedLinks.length - 1) + " neighbor link(s).");
+    }
+    enqueueSuggestedAssoc(q + " " + a, cleanTopic);
+
+    // Auto-append Reflection Journal + Eve companion entry after every training run!
+    const reflNote = bankRecalledSeed
+      ? "Training run recalled dormant Seed Bank node '" + bankRecalledSeed.label + "' and sprouted '" + newSeed.label + "'."
+      : "Training run planted '" + newSeed.label + "' (" + (parent ? "attached to " + parent.label : "fresh root") + ").";
+    appendReflection("Training Run", reflNote);
+
+    triggerOrbSequence(arousal);
+    saveStateNow();
+    renderAll();
+    return newSeed;
+  }
+
+  // ---------- Recall / Query Seedline Memory ----------
+  async function runQuery(queryText) {
+    const q = (queryText || "").trim();
+    if (!q) return;
+    const embRes = await tryOllamaEmbed(q);
+    const cpuVec = embRes.cpuVector || embRes.vector;
+    const ollamaVec = embRes.source === "ollama" ? embRes.vector : null;
+
+    const liveSeeds = state.seeds.filter(function (s) { return s.status === "live"; });
+    const shelvedSeeds = state.seeds.filter(function (s) { return s.status === "shelved"; });
+    let match = findNearestInList(cpuVec, liveSeeds, ollamaVec);
+    let viaBank = false;
+    if (!match.seed || match.similarity < LIVE_SIM_THRESHOLD) {
+      const bankMatch = findNearestInList(cpuVec, shelvedSeeds, ollamaVec);
+      if (bankMatch.seed && bankMatch.similarity > (match.similarity || 0)) {
+        match = bankMatch;
+        viaBank = true;
+      }
+    }
+    if (!match.seed) return;
+
+    const target = match.seed;
+    target.fastStrength = Number(clamp(target.fastStrength + 0.12, 0, 1).toFixed(3));
+    target.lastActivatedAt = Date.now();
+    target.strengthHistory.push(Number(effectiveStrength(target).toFixed(3)));
+    state.bipolar.fastPole = Number(clamp(state.bipolar.fastPole + 0.09, 0.1, 0.98).toFixed(3));
+    const arousal = clamp(0.48 + match.similarity * 0.45, 0.35, 0.97);
+    if (arousal > state.bipolar.peakArousal) state.bipolar.peakArousal = Number(arousal.toFixed(2));
+
+    const matchSource = (viaBank ? "Seed Bank dormant match · " : "") + (embRes.source === "ollama" ? "Ollama sidechain" : "CPU fallback");
+    const lineage = getLineageChain(target.id);
+    state.lastTrace = {
+      kind: "query",
+      question: q,
+      answer: target.answer || target.label,
+      seedId: target.id,
+      seedLabel: target.label,
+      similarity: Number(match.similarity.toFixed(3)),
+      matchSource: matchSource,
+      bankRecalled: viaBank ? target.label : null,
+      lineageIds: lineage.map(function (n) { return n.id; }),
+      timestamp: Date.now()
+    };
+
+    logEvent("sprout", "Query '" + q.slice(0, 42) + "' matched seed '" + target.label + "' (" + matchSource + ", sim " + match.similarity.toFixed(2) + ").");
+    triggerOrbSequence(arousal);
+    saveState();
+    renderAll();
+
+    const box = document.getElementById("queryResultBox");
+    if (box) {
+      box.classList.remove("hidden");
+      box.innerHTML =
+        '<div class="between"><b style="color:var(--gold)">Traced Seed: ' + esc(target.label) + '</b>' +
+        '<span class="mono" style="color:var(--cyan)">sim ' + match.similarity.toFixed(2) + ' · ' + esc(matchSource) + '</span></div>' +
+        '<div style="margin:6px 0;color:var(--cream)">' + esc(target.answer || target.label) + '</div>' +
+        '<div class="mut" style="font-size:11px">Lineage (click any node to jump to Fractal Tree):</div>' +
+        renderLineageHtml(lineage, target.id);
+    }
+  }
+
+  // ---------- Decay Lifecycle & Demotion to Seed Bank ----------
+  function advanceDecay(minutes) {
+    const dtMin = Number(minutes) || 20;
+    const fastHl = state.bipolar.fastHalfLifeMin;
+    const slowHlMin = state.bipolar.slowHalfLifeHours * 60;
+    const fMul = decayFactor(dtMin, fastHl);
+    const sMul = decayFactor(dtMin, slowHlMin);
+
+    state.bipolar.simElapsedMin += dtMin;
+    state.bipolar.fastPole = Number(clamp(state.bipolar.fastPole * fMul, 0.04, 1).toFixed(3));
+    state.bipolar.slowPole = Number(clamp(state.bipolar.slowPole * sMul, 0.08, 1).toFixed(3));
+
+    const demoted = [];
+    state.seeds.forEach(function (s) {
+      if (s.status !== "live") return;
+      s.fastStrength = Number(clamp(s.fastStrength * fMul, 0.02, 1).toFixed(3));
+      s.slowStrength = Number(clamp(s.slowStrength * sMul, 0.05, 1).toFixed(3));
+      const eff = effectiveStrength(s);
+      s.strengthHistory.push(Number(eff.toFixed(3)));
+      if (s.strengthHistory.length > 24) s.strengthHistory.shift();
+      if (eff < DEMOTE_THRESHOLD) {
+        s.status = "shelved";
+        s.shelvedAt = Date.now();
+        s.shelveReason = "Decayed below " + DEMOTE_THRESHOLD + " after +" + dtMin + "m";
+        demoted.push(s.label);
+      }
+    });
+
+    logEvent("decay", "Advanced bipolar decay by +" + dtMin + "m (fast ×" + fMul.toFixed(2) + ", slow ×" + sMul.toFixed(2) + "). Demoted to Seed Bank: " + demoted.length + ".");
+    if (demoted.length) {
+      logEvent("bank", "Shelved " + demoted.length + " seed(s): " + demoted.slice(0, 3).join(", ") + (demoted.length > 3 ? "…" : "") + ".");
+    }
+    saveStateNow();
+    renderAll();
+  }
+
+  function shelveSeed(id, reason) {
+    const s = getSeedById(id);
+    if (!s || s.status === "shelved") return;
+    s.status = "shelved";
+    s.shelvedAt = Date.now();
+    s.shelveReason = reason || "Manually shelved to Seed Bank";
+    s.fastStrength = Number(Math.min(s.fastStrength, 0.14).toFixed(3));
+    s.strengthHistory.push(Number(effectiveStrength(s).toFixed(3)));
+    logEvent("bank", "Manually shelved '" + s.label + "' into Seed Bank (preserved, never deleted).");
+    saveStateNow();
+    renderAll();
+  }
+
+  function reactivateSeed(id) {
+    const s = getSeedById(id);
+    if (!s || s.status === "live") return;
+    s.status = "live";
+    s.origin = "bank-reactivated";
+    s.fastStrength = 0.78;
+    s.slowStrength = Number(clamp(Math.max(s.slowStrength, 0.54), 0, 1).toFixed(3));
+    s.lastActivatedAt = Date.now();
+    s.shelveReason = "";
+    s.strengthHistory.push(Number(effectiveStrength(s).toFixed(3)));
+    state.bipolar.bankRecalls += 1;
+    state.selectedSeedId = s.id;
+    logEvent("bank", "Reactivated '" + s.label + "' from Seed Bank back into live Fractal Tree.");
+    triggerOrbSequence(0.76);
+    saveStateNow();
+    renderAll();
+  }
+
+  // ---------- View Navigation & Cross-Link Jumping ----------
+  let cameFromLibrary = false;
+
+  function setView(viewName, fromLib) {
+    document.body.setAttribute("data-view", viewName);
+    cameFromLibrary = Boolean(fromLib && viewName === "tree");
+    const backBtn = document.getElementById("backToLibBtn");
+    if (backBtn) backBtn.classList.toggle("hidden", !cameFromLibrary);
+
+    document.querySelectorAll("#viewTabs button, #mobileNav button, #mobileSubTabs button").forEach(function (btn) {
+      const v = btn.getAttribute("data-view");
+      const active = (v === viewName) || (btn.closest("#mobileNav") && v === "reflection" && (viewName === "reflection" || viewName === "journal" || viewName === "assoc"));
+      btn.classList.toggle("on", active);
+    });
+
+    if (viewName === "tree") {
+      requestAnimationFrame(function () {
+        layoutAndDrawTree(true);
+      });
+    } else if (viewName === "assoc") {
+      requestAnimationFrame(drawForceGraph);
+    }
+  }
+
+  function jumpToSeedInTree(seedId, fromLib) {
+    const s = getSeedById(seedId);
+    if (!s) return;
+    if (s.status === "shelved") {
+      setView("bank", false);
+      return;
+    }
+    state.selectedSeedId = s.id;
+    setView("tree", fromLib);
+    centerTreeOnSeed(s.id);
+    renderTreeInspector();
+  }
+
+  // ---------- SVG Builders for Bipolar Curves & Sparklines ----------
+  function renderPoleCurveSvg(svgId, currentVal, halfLifeLabel, color, maxXUnits, halfLifeUnits) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    const W = 260, H = 92, padL = 8, padR = 8, padT = 10, padB = 18;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const pts = [];
+    const steps = 28;
+    for (let i = 0; i <= steps; i++) {
+      const frac = i / steps;
+      const t = frac * maxXUnits;
+      const val = currentVal * Math.pow(2, -t / Math.max(1, halfLifeUnits));
+      const x = padL + frac * plotW;
+      const y = padT + (1 - clamp(val, 0, 1)) * plotH;
+      pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    const threshY = (padT + (1 - DEMOTE_THRESHOLD) * plotH).toFixed(1);
+    const areaPts = pts.join(" ") + " " + (padL + plotW).toFixed(1) + "," + (padT + plotH).toFixed(1) + " " + padL + "," + (padT + plotH).toFixed(1);
+    const startY = (padT + (1 - clamp(currentVal, 0, 1)) * plotH).toFixed(1);
+    svg.innerHTML =
+      '<line x1="' + padL + '" y1="' + threshY + '" x2="' + (W - padR) + '" y2="' + threshY + '" stroke="#543712" stroke-dasharray="3,3" stroke-width="1"/>' +
+      '<polygon points="' + areaPts + '" fill="' + color + '" fill-opacity="0.14"/>' +
+      '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="' + padL + '" cy="' + startY + '" r="3.6" fill="' + color + '"/>' +
+      '<text x="' + (W - padR) + '" y="' + (Number(threshY) - 3) + '" text-anchor="end" fill="#93a89a" font-size="8.5" font-family="monospace">bank 0.22</text>' +
+      '<text x="' + padL + '" y="' + (H - 4) + '" fill="#93a89a" font-size="8.5" font-family="monospace">now</text>' +
+      '<text x="' + (W - padR) + '" y="' + (H - 4) + '" text-anchor="end" fill="#93a89a" font-size="8.5" font-family="monospace">+' + halfLifeLabel + '</text>';
+  }
+
+  function buildSparklineSvg(history) {
+    const arr = (history && history.length) ? history : [0.5];
+    const W = 120, H = 34, p = 3;
+    const pts = arr.map(function (v, idx) {
+      const x = arr.length === 1 ? W / 2 : p + (idx / (arr.length - 1)) * (W - p * 2);
+      const y = p + (1 - clamp(v, 0, 1)) * (H - p * 2);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    });
+    const last = pts[pts.length - 1].split(",");
+    return '<svg class="spark-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#7eb88c" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.6" fill="#d8ad4c"/>' +
+      '</svg>';
+  }
+
+  function buildMiniDualDecaySvg(fast, slow) {
+    const W = 120, H = 34, p = 3;
+    const fPts = [], sPts = [];
+    for (let i = 0; i <= 10; i++) {
+      const f = i / 10;
+      const x = p + f * (W - p * 2);
+      const fv = fast * Math.pow(2, -(f * 90) / Math.max(5, state.bipolar.fastHalfLifeMin));
+      const sv = slow * Math.pow(2, -(f * 48) / Math.max(4, state.bipolar.slowHalfLifeHours));
+      fPts.push(x.toFixed(1) + "," + (p + (1 - clamp(fv, 0, 1)) * (H - p * 2)).toFixed(1));
+      sPts.push(x.toFixed(1) + "," + (p + (1 - clamp(sv, 0, 1)) * (H - p * 2)).toFixed(1));
+    }
+    return '<svg class="spark-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<polyline points="' + sPts.join(" ") + '" fill="none" stroke="#f5a638" stroke-width="1.6"/>' +
+      '<polyline points="' + fPts.join(" ") + '" fill="none" stroke="#45d6e6" stroke-width="1.6"/>' +
+      '</svg>';
+  }
+
+  function renderLineageHtml(chain, targetId) {
+    return '<div class="lineage-chain">' + chain.map(function (node, i) {
+      const cls = "lineage-node" + (node.id === targetId ? " target" : "");
+      return (i > 0 ? '<span class="lineage-arrow">→</span>' : "") +
+        '<button type="button" class="' + cls + '" data-jump-seed="' + esc(node.id) + '">' + esc(node.label.slice(0, 26)) + '</button>';
+    }).join("") + '</div>';
+  }
+
+  // ---------- Radar Orb Live Canvas (with Cyan & Amber Dual-Decay Curves) ----------
+  function drawRadarOrb() {
+    const canvas = document.getElementById("radarCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const cx = W / 2, cy = H / 2;
+    const maxR = W * 0.44;
+    orbAnim.t += 0.025;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle concentric chamber rings
+    ctx.strokeStyle = "rgba(126, 184, 140, 0.14)";
+    ctx.lineWidth = 1;
+    [0.28, 0.52, 0.76, 1.0].forEach(function (f) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Crosshairs
+    ctx.strokeStyle = "rgba(216, 173, 76, 0.10)";
+    ctx.beginPath();
+    ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+    ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+    ctx.stroke();
+
+    // --- LIVE BIPOLAR DUAL-DECAY CURVES ON THE RADAR ORB ---
+    const fast = state.bipolar.fastPole;
+    const slow = state.bipolar.slowPole;
+    const fastHl = state.bipolar.fastHalfLifeMin;
+    const slowHl = state.bipolar.slowHalfLifeHours;
+
+    // Cyan Fast-Pole Decay Spiral / Arc (upper semicircle sweeping clockwise)
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const ang = -Math.PI * 0.92 + u * Math.PI * 0.84;
+      const val = fast * Math.pow(2, -(u * 120) / Math.max(5, fastHl));
+      const r = maxR * (0.32 + 0.64 * clamp(val, 0, 1)) + Math.sin(orbAnim.t * 2.5 + u * 6) * (orbAnim.energy * 3.5);
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "#45d6e6";
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "rgba(69, 214, 230, 0.55)";
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Amber Slow-Pole Decay Spiral / Arc (lower semicircle sweeping counter-clockwise)
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const ang = Math.PI * 0.08 + u * Math.PI * 0.84;
+      const val = slow * Math.pow(2, -(u * 72) / Math.max(4, slowHl));
+      const r = maxR * (0.32 + 0.64 * clamp(val, 0, 1)) + Math.cos(orbAnim.t * 1.4 + u * 4) * (orbAnim.energy * 2.0);
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "#f5a638";
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "rgba(245, 166, 56, 0.5)";
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Expanding conversation rings
+    for (let i = orbAnim.rings.length - 1; i >= 0; i--) {
+      const rg = orbAnim.rings[i];
+      rg.r += 1.65;
+      rg.alpha *= 0.972;
+      if (rg.alpha < 0.03 || rg.r > maxR * 1.05) {
+        orbAnim.rings.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rg.color;
+      ctx.globalAlpha = rg.alpha;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Live seed blips positioned around the orb
+    const liveSeeds = state.seeds.filter(function (s) { return s.status === "live"; });
+    liveSeeds.forEach(function (s, idx) {
+      const eff = effectiveStrength(s);
+      const ang = (idx / Math.max(1, liveSeeds.length)) * Math.PI * 2 + orbAnim.t * 0.08;
+      const rad = maxR * (0.26 + (1 - eff) * 0.62);
+      const x = cx + Math.cos(ang) * rad;
+      const y = cy + Math.sin(ang) * rad;
+      ctx.beginPath();
+      ctx.arc(x, y, s.id === state.selectedSeedId ? 5.2 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = s.origin === "bank-reactivated" || s.origin === "bank-parent" ? "#f5a638" : (s.id === state.selectedSeedId ? "#45d6e6" : "#7eb88c");
+      ctx.fill();
+    });
+
+    // Breathing central orb core
+    const pulse = 1 + Math.sin(orbAnim.t * (orbAnim.phase === "spike" ? 6 : 2.2)) * (0.08 + orbAnim.energy * 0.14);
+    const coreR = 28 * pulse;
+    const grad = ctx.createRadialGradient(cx - 5, cy - 5, 3, cx, cy, coreR * 1.8);
+    grad.addColorStop(0, "#f3ead8");
+    grad.addColorStop(0.38, "#d8ad4c");
+    grad.addColorStop(0.75, "rgba(126, 184, 140, 0.35)");
+    grad.addColorStop(1, "rgba(8, 18, 14, 0)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR * 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Subtle labels on orb perimeter
+    ctx.font = "10px monospace";
+    ctx.fillStyle = "#45d6e6";
+    ctx.textAlign = "center";
+    ctx.fillText("FAST · " + fast.toFixed(2), cx, 16);
+    ctx.fillStyle = "#f5a638";
+    ctx.fillText("SLOW · " + slow.toFixed(2), cx, H - 8);
+
+    requestAnimationFrame(drawRadarOrb);
+  }
+
+  // ---------- Fractal Tree Canvas (Pan, Zoom, Click-through Highlight) ----------
+  const treeView = { ox: 0, oy: 0, scale: 1, dragging: false, lx: 0, ly: 0, positions: Object.create(null) };
+
+  function computeTreePositions() {
+    const liveSeeds = state.seeds.filter(function (s) { return s.status === "live"; });
+    const liveMap = Object.create(null);
+    liveSeeds.forEach(function (s) { liveMap[s.id] = s; });
+
+    const roots = liveSeeds.filter(function (s) { return !s.parentId || !liveMap[s.parentId]; });
+    const pos = Object.create(null);
+    const canvas = document.getElementById("treeCanvas");
+    const W = canvas ? canvas.width : 960;
+    const H = canvas ? canvas.height : 410;
+    const cx = W / 2, cy = H / 2;
+
+    function placeSubtree(node, x, y, baseAngle, spread, depth) {
+      pos[node.id] = { x: x, y: y, node: node, depth: depth };
+      const kids = liveSeeds.filter(function (k) { return k.parentId === node.id; });
+      if (!kids.length) return;
+      const dist = Math.max(92, 146 - depth * 14);
+      kids.forEach(function (kid, idx) {
+        const frac = kids.length === 1 ? 0 : (idx / (kids.length - 1)) - 0.5;
+        const ang = baseAngle + frac * spread;
+        placeSubtree(kid, x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, ang, spread * 0.86, depth + 1);
+      });
+    }
+
+    const rCount = Math.max(1, roots.length);
+    roots.forEach(function (root, idx) {
+      const ang = (idx / rCount) * Math.PI * 2 - Math.PI / 2;
+      const rDist = rCount === 1 ? 0 : 95;
+      placeSubtree(root, cx + Math.cos(ang) * rDist, cy + Math.sin(ang) * rDist, ang, (Math.PI * 1.45) / rCount, 0);
+    });
+    treeView.positions = pos;
+  }
+
+  function centerTreeOnSeed(seedId) {
+    computeTreePositions();
+    const p = treeView.positions[seedId];
+    const canvas = document.getElementById("treeCanvas");
+    if (!p || !canvas) return;
+    treeView.scale = 1.15;
+    treeView.ox = canvas.width / 2 - p.x * treeView.scale;
+    treeView.oy = canvas.height / 2 - p.y * treeView.scale;
+    drawTreeCanvas();
+  }
+
+  function layoutAndDrawTree(resetIfZero) {
+    const canvas = document.getElementById("treeCanvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 50 && Math.abs(canvas.width - Math.round(rect.width)) > 20) {
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height || 380);
+    }
+    computeTreePositions();
+    if (resetIfZero && treeView.ox === 0 && treeView.oy === 0 && treeView.scale === 1) {
+      // already centered
+    }
+    drawTreeCanvas();
+  }
+
+  function drawTreeCanvas() {
+    const canvas = document.getElementById("treeCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(treeView.ox, treeView.oy);
+    ctx.scale(treeView.scale, treeView.scale);
+
+    const pos = treeView.positions;
+    const activeLineage = new Set(getLineageChain(state.selectedSeedId).map(function (n) { return n.id; }));
+
+    // Inherited neighbor links (dashed)
+    Object.keys(pos).forEach(function (id) {
+      const p = pos[id];
+      (p.node.links || []).forEach(function (lnk) {
+        const q = pos[lnk.to];
+        if (!q || p.node.parentId === lnk.to || q.node.parentId === id) return;
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = "rgba(69, 214, 230, " + (0.16 + lnk.weight * 0.22).toFixed(2) + ")";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    });
+
+    // Parent -> child genealogy branches
+    Object.keys(pos).forEach(function (id) {
+      const p = pos[id];
+      if (!p.node.parentId || !pos[p.node.parentId]) return;
+      const par = pos[p.node.parentId];
+      const inLineage = activeLineage.has(id) && activeLineage.has(p.node.parentId);
+      ctx.beginPath();
+      ctx.moveTo(par.x, par.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = inLineage ? "#45d6e6" : "rgba(126, 184, 140, 0.45)";
+      ctx.lineWidth = inLineage ? 2.6 : 1.5;
+      ctx.stroke();
+    });
+
+    // Nodes
+    Object.keys(pos).forEach(function (id) {
+      const p = pos[id];
+      const s = p.node;
+      const eff = effectiveStrength(s);
+      const isSel = s.id === state.selectedSeedId;
+      const inLin = activeLineage.has(s.id);
+      const r = 7 + eff * 8;
+
+      if (isSel || inLin) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + (isSel ? 7 : 4), 0, Math.PI * 2);
+        ctx.strokeStyle = isSel ? "#45d6e6" : "rgba(216, 173, 76, 0.55)";
+        ctx.lineWidth = isSel ? 2.4 : 1.5;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      if (isSel) ctx.fillStyle = "#45d6e6";
+      else if (s.origin === "bank-reactivated" || s.origin === "bank-parent") ctx.fillStyle = "#f5a638";
+      else if (!s.parentId) ctx.fillStyle = "#d8ad4c";
+      else ctx.fillStyle = "#7eb88c";
+      ctx.fill();
+      ctx.strokeStyle = "#08120e";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = (isSel ? "bold " : "") + "11px system-ui, sans-serif";
+      ctx.fillStyle = isSel ? "#f3ead8" : "#c7d4ca";
+      ctx.textAlign = "center";
+      const lbl = s.label.length > 22 ? s.label.slice(0, 20) + "…" : s.label;
+      ctx.fillText(lbl, p.x, p.y + r + 13);
+    });
+
+    ctx.restore();
+  }
+
+  // ---------- Associations Mini Force Graph ----------
+  function drawForceGraph() {
+    const canvas = document.getElementById("forceCanvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 50 && Math.abs(canvas.width - Math.round(rect.width)) > 20) {
+      canvas.width = Math.round(rect.width);
+      canvas.height = 250;
+    }
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const items = state.associations;
+    const cx = W / 2, cy = H / 2;
+    const rad = Math.min(W, H) * 0.34;
+    const pts = Object.create(null);
+    items.forEach(function (a, i) {
+      const ang = (i / Math.max(1, items.length)) * Math.PI * 2 - Math.PI / 2;
+      pts[a.id] = { x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad, a: a };
+    });
+
+    // Edges
+    items.forEach(function (a) {
+      const p = pts[a.id];
+      (a.links || []).forEach(function (l) {
+        const q = pts[l.to];
+        if (!q) return;
+        const hi = a.id === state.selectedAssocId || l.to === state.selectedAssocId;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = hi ? "rgba(216, 173, 76, 0.78)" : "rgba(126, 184, 140, 0.25)";
+        ctx.lineWidth = hi ? 2 : 1;
+        ctx.stroke();
+      });
+    });
+
+    // Nodes
+    items.forEach(function (a) {
+      const p = pts[a.id];
+      const sel = a.id === state.selectedAssocId;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, sel ? 10 : 7, 0, Math.PI * 2);
+      ctx.fillStyle = sel ? "#d8ad4c" : "#7eb88c";
+      ctx.fill();
+      ctx.font = (sel ? "bold " : "") + "11px monospace";
+      ctx.fillStyle = sel ? "#f3ead8" : "#93a89a";
+      ctx.textAlign = "center";
+      ctx.fillText(a.term, p.x, p.y + (sel ? 22 : 19));
+    });
+  }
+
+  // ---------- Render Functions ----------
+  function renderSidechainBadges() {
+    const pill = document.getElementById("sidechainPill");
+    const pillText = document.getElementById("sidechainPillText");
+    const mini = document.getElementById("sidechainStateMini");
+    const lat = document.getElementById("sidechainLatency");
+    const st = state.sidechain.status;
+    if (pill) {
+      pill.className = "pill " + (st === "online" ? "sage" : (st === "offline" ? "bad" : "amber"));
+    }
+    if (pillText) {
+      pillText.textContent = st === "online"
+        ? "Sidechain: online"
+        : (st === "offline" ? "Sidechain: offline (CPU)" : "Sidechain: fallback (CPU)");
+    }
+    if (mini) {
+      mini.textContent = st;
+      mini.style.color = st === "online" ? "var(--sage)" : (st === "offline" ? "var(--danger)" : "var(--amber)");
+    }
+    if (lat) lat.textContent = state.sidechain.lastMessage || "CPU cosine active";
+  }
+
+  function renderHeaderAndBipolar() {
+    const live = state.seeds.filter(function (s) { return s.status === "live"; });
+    const bank = state.seeds.filter(function (s) { return s.status === "shelved"; });
+    const settled = live.filter(function (s) { return effectiveStrength(s) >= 0.55; }).length;
+    const fast = state.bipolar.fastPole;
+    const slow = state.bipolar.slowPole;
+    const combined = clamp(0.58 * fast + 0.42 * slow, 0, 1);
+
+    const set = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    set("seedCountPill", live.length + " live · " + bank.length + " bank");
+    set("bipolarSummaryPill", "Fast " + fast.toFixed(2) + " · Slow " + slow.toFixed(2));
+    set("tabTreeCount", String(live.length));
+    set("tabLibCount", String(state.seeds.length));
+    set("tabBankCount", String(bank.length));
+    set("tabReflCount", String(state.reflections.length));
+    set("tabPendingCount", String(state.pendingAssoc.length));
+
+    set("fastEffVal", fast.toFixed(3));
+    set("slowEffVal", slow.toFixed(3));
+    set("fastHlLabel", state.bipolar.fastHalfLifeMin + "m");
+    set("slowHlLabel", state.bipolar.slowHalfLifeHours + "h");
+    set("kpiCombined", combined.toFixed(3));
+    set("kpiArousal", state.bipolar.peakArousal.toFixed(2));
+    set("kpiSettled", String(settled));
+    set("kpiRecalls", String(state.bipolar.bankRecalls));
+    set("simClockLabel", "Simulated elapsed: " + state.bipolar.simElapsedMin + "m");
+
+    const fSlider = document.getElementById("fastHlSlider");
+    const sSlider = document.getElementById("slowHlSlider");
+    if (fSlider) fSlider.value = String(state.bipolar.fastHalfLifeMin);
+    if (sSlider) sSlider.value = String(state.bipolar.slowHalfLifeHours);
+
+    renderPoleCurveSvg("fastCurveSvg", fast, "120m", "#45d6e6", 120, state.bipolar.fastHalfLifeMin);
+    renderPoleCurveSvg("slowCurveSvg", slow, "72h", "#f5a638", 72, state.bipolar.slowHalfLifeHours);
+    renderSidechainBadges();
+  }
+
+  function renderLastTrace() {
+    const body = document.getElementById("lastTraceBody");
+    const tag = document.getElementById("traceSourceTag");
+    if (!body) return;
+    const tr = state.lastTrace;
+    if (!tr) {
+      if (tag) tag.textContent = "ready";
+      body.innerHTML = 'Train a Q&amp;A pair or query Eve to inspect exact seed lineage from root to leaf.';
+      return;
+    }
+    if (tag) tag.textContent = "sim " + tr.similarity.toFixed(2);
+    const chain = tr.lineageIds.map(getSeedById).filter(Boolean);
+    body.innerHTML =
+      '<div style="color:var(--cream);font-size:12.5px"><b>' + esc(tr.seedLabel) + '</b></div>' +
+      '<div class="mono" style="color:var(--amber);margin:3px 0">' + esc(tr.matchSource) + '</div>' +
+      (tr.bankRecalled ? '<div class="chip amber">Bank recall: ' + esc(tr.bankRecalled) + '</div>' : '') +
+      '<div class="mut" style="font-size:11px;margin-top:4px">Clickable root → leaf lineage:</div>' +
+      renderLineageHtml(chain, tr.seedId);
+  }
+
+  function renderTreeInspector() {
+    const s = getSeedById(state.selectedSeedId);
+    const idEl = document.getElementById("inspId");
+    const bodyEl = document.getElementById("inspBody");
+    const orgEl = document.getElementById("inspOrigin");
+    const linEl = document.getElementById("inspLineage");
+    if (!s || !bodyEl || !linEl) return;
+
+    const eff = effectiveStrength(s);
+    if (idEl) idEl.textContent = s.id;
+    if (orgEl) orgEl.textContent = s.origin;
+    bodyEl.innerHTML =
+      '<div style="font-size:14px;font-weight:600;color:var(--cream);margin-bottom:5px">' + esc(s.label) + '</div>' +
+      '<div>' +
+        '<span class="chip gold">' + esc(s.topic) + '</span>' +
+        '<span class="chip sage">' + esc(s.emotionalTone) + '</span>' +
+        '<span class="chip cyan">Fast ' + s.fastStrength.toFixed(2) + '</span>' +
+        '<span class="chip amber">Slow ' + s.slowStrength.toFixed(2) + '</span>' +
+        '<span class="chip">Eff ' + eff.toFixed(2) + '</span>' +
+      '</div>' +
+      (s.question ? '<div class="mut" style="margin-top:6px"><b style="color:var(--cream)">Q:</b> ' + esc(s.question) + '</div>' : '') +
+      (s.answer ? '<div class="mut" style="margin-top:3px"><b style="color:var(--sage)">A:</b> ' + esc(s.answer) + '</div>' : '') +
+      '<div class="row" style="margin-top:8px">' +
+        '<button type="button" class="sm cyan-btn" data-boost-seed="' + esc(s.id) + '">Boost +Fast</button>' +
+        (s.status === "live"
+          ? '<button type="button" class="sm amber-btn" data-shelve-seed="' + esc(s.id) + '">Shelve to Bank</button>'
+          : '<button type="button" class="sm sage-btn" data-reactivate-seed="' + esc(s.id) + '">Reactivate</button>') +
+      '</div>';
+
+    const chain = getLineageChain(s.id);
+    const kids = (s.childrenIds || []).map(getSeedById).filter(Boolean);
+    const nbrs = (s.links || []).map(function (l) {
+      const target = getSeedById(l.to);
+      return target ? { seed: target, weight: l.weight } : null;
+    }).filter(Boolean);
+
+    linEl.innerHTML =
+      '<div class="mut" style="font-size:11px">Ancestry path:</div>' +
+      renderLineageHtml(chain, s.id) +
+      '<div class="mut" style="font-size:11px;margin-top:8px">Children (' + kids.length + '):</div>' +
+      (kids.length
+        ? kids.map(function (k) { return '<span class="chip sage clickable" data-jump-seed="' + esc(k.id) + '">' + esc(k.label.slice(0, 24)) + '</span>'; }).join("")
+        : '<span class="mut">Leaf node</span>') +
+      '<div class="mut" style="font-size:11px;margin-top:8px">Inherited Neighbor Links (' + nbrs.length + '):</div>' +
+      (nbrs.length
+        ? nbrs.map(function (n) { return '<span class="chip clickable" data-jump-seed="' + esc(n.seed.id) + '">' + esc(n.seed.label.slice(0, 20)) + ' · ' + n.weight.toFixed(2) + '</span>'; }).join("")
+        : '<span class="mut">None</span>');
+  }
+
+  function renderSeedLibrary() {
+    const grid = document.getElementById("libraryGrid");
+    const topicSel = document.getElementById("libTopic");
+    if (!grid || !topicSel) return;
+
+    // Populate topics preserving selection
+    const curTopic = topicSel.value || "all";
+    const topics = Array.from(new Set(state.seeds.map(function (s) { return s.topic; }))).sort();
+    topicSel.innerHTML = '<option value="all">All topics (' + topics.length + ')</option>' +
+      topics.map(function (t) { return '<option value="' + esc(t) + '"' + (t === curTopic ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join("");
+
+    const q = (document.getElementById("libSearch").value || "").trim().toLowerCase();
+    const minStr = Number(document.getElementById("libMinStr").value || 0);
+    const maxAge = document.getElementById("libMaxAge").value;
+    const statusFilter = document.getElementById("libStatus").value;
+    const minValEl = document.getElementById("libMinStrVal");
+    if (minValEl) minValEl.textContent = minStr.toFixed(2);
+
+    const filtered = state.seeds.filter(function (s) {
+      const eff = effectiveStrength(s);
+      if (statusFilter !== "all" && s.status !== statusFilter) return false;
+      if (curTopic !== "all" && s.topic !== curTopic) return false;
+      if (eff < minStr) return false;
+      if (maxAge !== "all") {
+        const ageMin = Math.max(0, (Date.now() - s.createdAt) / 60000) + state.bipolar.simElapsedMin;
+        if (ageMin > Number(maxAge)) return false;
+      }
+      if (q) {
+        const hay = (s.label + " " + s.topic + " " + s.emotionalTone + " " + s.question + " " + s.answer).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const cnt = document.getElementById("libCountLabel");
+    if (cnt) cnt.textContent = filtered.length + " of " + state.seeds.length + " seeds";
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="mut">No seeds match the current filters. Lower Min Strength or clear search.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function (s) {
+      const eff = effectiveStrength(s);
+      const par = s.parentId ? getSeedById(s.parentId) : null;
+      const kids = (s.childrenIds || []).map(getSeedById).filter(Boolean);
+      return '<div class="seed-card ' + (s.status === "shelved" ? "shelved" : "") + '">' +
+        '<div class="between">' +
+          '<div class="seed-card-title" data-lib-jump="' + esc(s.id) + '">' + esc(s.label) + '</div>' +
+          '<span class="pill ' + (s.status === "live" ? "sage" : "amber") + '">' + esc(s.status) + ' · ' + eff.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div>' +
+          '<span class="chip gold">' + esc(s.topic) + '</span>' +
+          '<span class="chip">' + esc(s.emotionalTone) + '</span>' +
+          '<span class="chip">age ' + fmtAge(s.createdAt, state.bipolar.simElapsedMin) + '</span>' +
+        '</div>' +
+        '<div class="spark-row">' +
+          '<div class="spark-box"><span>Strength Trajectory</span>' + buildSparklineSvg(s.strengthHistory) + '</div>' +
+          '<div class="spark-box"><span>Dual Decay (Cyan/Amber)</span>' + buildMiniDualDecaySvg(s.fastStrength, s.slowStrength) + '</div>' +
+        '</div>' +
+        '<div class="mut" style="font-size:11.5px">' +
+          'Parent: ' + (par ? '<span class="chip clickable" data-lib-jump="' + esc(par.id) + '">' + esc(par.label.slice(0, 22)) + '</span>' : '<i>Root trunk</i>') +
+          ' · Children: <b>' + kids.length + '</b> · Links: <b>' + (s.links || []).length + '</b>' +
+        '</div>' +
+        '<div class="between">' +
+          (s.status === "live"
+            ? '<button type="button" class="sm sage-btn" data-lib-jump="' + esc(s.id) + '">View in Fractal Tree →</button>'
+            : '<button type="button" class="sm amber-btn" data-reactivate-seed="' + esc(s.id) + '">Reactivate from Bank</button>') +
+          (s.status === "live"
+            ? '<button type="button" class="sm ghost" data-shelve-seed="' + esc(s.id) + '">Shelve</button>'
+            : '<span class="mono mut">shelved</span>') +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderSeedBank() {
+    const grid = document.getElementById("bankGrid");
+    const cnt = document.getElementById("bankCountLabel");
+    if (!grid) return;
+    const shelved = state.seeds.filter(function (s) { return s.status === "shelved"; });
+    if (cnt) cnt.textContent = shelved.length + " shelved · " + state.bipolar.bankRecalls + " recalls";
+
+    if (!shelved.length) {
+      grid.innerHTML = '<div class="mut">Seed Bank is currently empty — all seeds are live in the Fractal Tree! Trigger decay or shelve a seed to test demotion.</div>';
+      return;
+    }
+
+    grid.innerHTML = shelved.map(function (s) {
+      const eff = effectiveStrength(s);
+      const par = s.parentId ? getSeedById(s.parentId) : null;
+      return '<div class="seed-card shelved">' +
+        '<div class="between">' +
+          '<b style="color:var(--cream)">' + esc(s.label) + '</b>' +
+          '<span class="pill amber">dormant · ' + eff.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div>' +
+          '<span class="chip gold">' + esc(s.topic) + '</span>' +
+          '<span class="chip amber">Slow anchor ' + s.slowStrength.toFixed(2) + '</span>' +
+          '<span class="chip cyan">Fast ' + s.fastStrength.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div class="mut" style="font-size:12px">' + esc(s.answer || s.question || "") + '</div>' +
+        '<div class="mono mut" style="font-size:11px">Demoted: ' + esc(s.shelveReason || "below threshold") + (par ? ' · Orig parent: ' + esc(par.label.slice(0, 22)) : '') + '</div>' +
+        '<div class="between">' +
+          '<button type="button" class="sm sage-btn" data-reactivate-seed="' + esc(s.id) + '">Reactivate to Live Tree</button>' +
+          '<span class="mono mut">' + (s.shelvedAt ? fmtTime(s.shelvedAt) : "archived") + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderReflections() {
+    const container = document.getElementById("reflectionThread");
+    if (!container) return;
+    if (!state.reflections.length) {
+      container.innerHTML = '<div class="mut">No reflections recorded yet. Train a Q&amp;A pair or click Reflect on Session Now.</div>';
+      return;
+    }
+    container.innerHTML = state.reflections.map(function (r) {
+      return '<div class="refl-pair">' +
+        '<div class="refl-sys">' +
+          '<div class="refl-head"><span class="who">System Reflection</span><span>' + esc(r.trigger) + ' · ' + fmtTime(r.timestamp) + '</span></div>' +
+          '<div style="color:var(--cream);font-size:13px">' + esc(r.summary) + '</div>' +
+          '<div class="refl-stats">' +
+            '<span class="refl-stat">Settled: <b>' + r.settledCount + '</b></span>' +
+            '<span class="refl-stat">Peak Arousal: <b>' + Number(r.peakArousal).toFixed(2) + '</b></span>' +
+            '<span class="refl-stat">Novel Seeds: <b>' + r.novelSeedCount + '</b></span>' +
+            '<span class="refl-stat">Mood: <b style="color:var(--gold)">' + esc(r.moodRegister) + '</b></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="refl-eve">' +
+          '<div class="refl-head"><span class="who">Eve Companion Voice</span><span>in reply · ' + fmtTime(r.timestamp) + '</span></div>' +
+          '<div style="color:var(--cream);font-size:13px;line-height:1.52">' + esc(r.eveReply) + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  let journalFilter = "all";
+  function renderJournal() {
+    const box = document.getElementById("eventJournal");
+    if (!box) return;
+    const rows = state.events.filter(function (e) { return journalFilter === "all" || e.kind === journalFilter; });
+    box.innerHTML = rows.map(function (e) {
+      return '<div class="je"><span class="t">' + fmtTime(e.ts) + '</span><span class="p ' + esc(e.kind) + '">' + esc(e.kind) + '</span><span>' + esc(e.text) + '</span></div>';
+    }).join("") || '<div class="mut">No events in this filter.</div>';
+  }
+
+  function renderAssociations() {
+    const listEl = document.getElementById("assocList");
+    const pendEl = document.getElementById("pendingAssocList");
+    const pendCnt = document.getElementById("pendingCountNum");
+    const statsEl = document.getElementById("assocStatsLabel");
+    if (!listEl || !pendEl) return;
+
+    if (statsEl) statsEl.textContent = state.associations.length + " concepts · " + state.pendingAssoc.length + " pending";
+    if (pendCnt) pendCnt.textContent = String(state.pendingAssoc.length);
+
+    if (!state.pendingAssoc.length) {
+      pendEl.innerHTML = '<div class="mut" style="padding-top:5px">Queue clear — train new Q&amp;A pairs to auto-suggest vocabulary links.</div>';
+    } else {
+      pendEl.innerHTML = state.pendingAssoc.map(function (p) {
+        return '<div class="pq-item">' +
+          '<div><b style="color:var(--cyan)">' + esc(p.term) + '</b> → <span style="color:var(--gold)">' + esc(p.target) + '</span> <span class="mut">(' + esc(p.reason) + ')</span></div>' +
+          '<div class="row">' +
+            '<button type="button" class="sm sage-btn" data-pq-accept="' + esc(p.id) + '">Accept</button>' +
+            '<button type="button" class="sm danger-btn" data-pq-reject="' + esc(p.id) + '">Reject</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    const q = (document.getElementById("assocSearch").value || "").trim().toLowerCase();
+    const filtered = state.associations.filter(function (a) {
+      if (!q) return true;
+      return (a.term + " " + (a.aliases || []).join(" ") + " " + a.desc).toLowerCase().includes(q);
+    });
+
+    listEl.innerHTML = filtered.map(function (a) {
+      return '<button type="button" class="arow' + (a.id === state.selectedAssocId ? " sel" : "") + '" data-assoc-id="' + esc(a.id) + '">' +
+        '<div style="font-weight:600;color:var(--cream)">' + esc(a.term) + '</div>' +
+        '<div class="mut" style="font-size:11px">' + esc((a.aliases || []).join(" · ")) + '</div>' +
+      '</button>';
+    }).join("") || '<div class="mut" style="padding:8px">No matching concepts.</div>';
+
+    const sel = state.associations.find(function (a) { return a.id === state.selectedAssocId; }) || state.associations[0];
+    if (sel) {
+      state.selectedAssocId = sel.id;
+      document.getElementById("assocSelTitle").textContent = sel.term;
+      document.getElementById("assocSelDeg").textContent = (sel.links || []).length + " links";
+      const linkHtml = (sel.links || []).map(function (l) {
+        const tgt = state.associations.find(function (x) { return x.id === l.to; });
+        return tgt ? '<span class="chip gold clickable" data-assoc-id="' + esc(tgt.id) + '">' + esc(tgt.term) + ' · ' + l.w.toFixed(2) + '</span>' : "";
+      }).join("");
+      document.getElementById("assocSelBody").innerHTML =
+        '<div style="color:var(--cream);margin-bottom:6px">' + esc(sel.desc) + '</div>' +
+        '<div>' + (sel.aliases || []).map(function (al) { return '<span class="chip cyan">' + esc(al) + '</span>'; }).join("") + '</div>' +
+        '<div style="margin-top:6px">' + (linkHtml || '<span class="mut">No outgoing links yet.</span>') + '</div>';
+    }
+    drawForceGraph();
+  }
+
+  function renderAll() {
+    renderHeaderAndBipolar();
+    renderLastTrace();
+    renderTreeInspector();
+    renderSeedLibrary();
+    renderSeedBank();
+    renderReflections();
+    renderJournal();
+    renderAssociations();
+    if (document.body.getAttribute("data-view") === "tree") {
+      layoutAndDrawTree(false);
+    }
+  }
+
+  // ---------- Event Wiring ----------
+  function wireEvents() {
+    // View tab switching
+    document.querySelectorAll("#viewTabs button, #mobileNav button, #mobileSubTabs button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setView(btn.getAttribute("data-view"), false);
+      });
+    });
+
+    // Back to Seed Library button
+    document.getElementById("backToLibBtn").addEventListener("click", function () {
+      setView("library", false);
+    });
+
+    // Training Dock collapse / mobile drawer
+    const trainPane = document.getElementById("trainPane");
+    const scrim = document.getElementById("trainScrim");
+    const toggleBtn = document.getElementById("trainToggle");
+
+    function setDockCollapsed(collapsed) {
+      trainPane.classList.toggle("collapsed", collapsed);
+      toggleBtn.textContent = collapsed ? "⟩" : "⟨";
+      const isDrawer = document.body.classList.contains("app") || window.innerWidth <= 760;
+      scrim.classList.toggle("on", isDrawer && !collapsed);
+    }
+    // Start collapsed on mobile/app so main viewport is clean
+    if (document.body.classList.contains("app") || window.innerWidth <= 760) {
+      setDockCollapsed(true);
+    }
+    toggleBtn.addEventListener("click", function () { setDockCollapsed(!trainPane.classList.contains("collapsed")); });
+    document.getElementById("trainRail").addEventListener("click", function () { setDockCollapsed(false); });
+    document.getElementById("mobileTrainBtn").addEventListener("click", function () { setDockCollapsed(!trainPane.classList.contains("collapsed")); });
+    scrim.addEventListener("click", function () { setDockCollapsed(true); });
+
+    // A2HS banner (app variant)
+    const banner = document.getElementById("a2hsBanner");
+    const isStandalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    if (document.body.classList.contains("app") && !isStandalone && !state.a2hsDismissed && banner) {
+      banner.classList.add("show");
+    }
+    document.getElementById("a2hsDismiss").addEventListener("click", function () {
+      state.a2hsDismissed = true;
+      if (banner) banner.classList.remove("show");
+      saveState();
+    });
+
+    // Training Dock Q&A submit
+    const samplePairs = [
+      { q: "How does a hibernating lattice wake dormant echoes?", a: "Bank-first sprouting checks shelved lattice seeds before creating a new root, restoring slow-pole continuity.", topic: "seed-bank", tone: "reflective" },
+      { q: "What keeps fast session traces from overwhelming long-term memory?", a: "The cyan fast pole decays on a short minute-scale half-life while the amber slow pole integrates repeated activations.", topic: "bipolar-memory", tone: "analytical" },
+      { q: "How do inherited link neighborhoods shape new sprouts?", a: "Child seeds inherit weighted edges from their matched parent's top neighbors, keeping semantic clusters cohesive.", topic: "dna-sprouting", tone: "curious" }
+    ];
+    let sampleIdx = 0;
+    document.getElementById("trainSampleBtn").addEventListener("click", function () {
+      const p = samplePairs[sampleIdx % samplePairs.length];
+      sampleIdx++;
+      document.getElementById("trainQ").value = p.q;
+      document.getElementById("trainA").value = p.a;
+      document.getElementById("trainTopic").value = p.topic;
+      document.getElementById("trainTone").value = p.tone;
+    });
+
+    document.getElementById("trainSubmitBtn").addEventListener("click", async function () {
+      const q = document.getElementById("trainQ").value.trim();
+      const a = document.getElementById("trainA").value.trim();
+      const topic = document.getElementById("trainTopic").value.trim();
+      const tone = document.getElementById("trainTone").value;
+      const stEl = document.getElementById("trainStatus");
+      if (!q || !a) {
+        stEl.textContent = "Enter both a Question and an Answer to train.";
+        return;
+      }
+      stEl.textContent = "Matching nearest neighbor…";
+      const planted = await trainQAPair(q, a, topic, tone);
+      if (planted) {
+        document.getElementById("trainQ").value = "";
+        document.getElementById("trainA").value = "";
+        stEl.textContent = "Planted '" + planted.label.slice(0, 32) + "' · Reflection appended.";
+      }
+    });
+
+    // Query bar on Radar
+    document.getElementById("querySubmitBtn").addEventListener("click", function () {
+      runQuery(document.getElementById("queryInput").value);
+    });
+    document.getElementById("queryInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") runQuery(e.target.value);
+    });
+
+    // Sidechain controls
+    const urlInput = document.getElementById("ollamaUrl");
+    const modInput = document.getElementById("ollamaModel");
+    const modeSel = document.getElementById("sidechainMode");
+    urlInput.value = state.sidechain.endpoint;
+    modInput.value = state.sidechain.model;
+    modeSel.value = state.sidechain.mode;
+
+    urlInput.addEventListener("change", function () { state.sidechain.endpoint = urlInput.value.trim() || "http://localhost:11434"; saveState(); });
+    modInput.addEventListener("change", function () { state.sidechain.model = modInput.value.trim() || "nomic-embed-text"; saveState(); });
+    modeSel.addEventListener("change", function () {
+      state.sidechain.mode = modeSel.value;
+      if (modeSel.value === "cpu") setSidechainStatus("fallback", 0, "Force CPU mode active");
+      saveState();
+    });
+    document.getElementById("probeSidechainBtn").addEventListener("click", probeOllama);
+    document.getElementById("probeSidechainHdrBtn").addEventListener("click", probeOllama);
+
+    // Bipolar sliders & decay buttons
+    document.getElementById("fastHlSlider").addEventListener("input", function (e) {
+      state.bipolar.fastHalfLifeMin = Number(e.target.value);
+      saveState();
+      renderHeaderAndBipolar();
+    });
+    document.getElementById("slowHlSlider").addEventListener("input", function (e) {
+      state.bipolar.slowHalfLifeHours = Number(e.target.value);
+      saveState();
+      renderHeaderAndBipolar();
+    });
+    document.getElementById("pulseSessionBtn").addEventListener("click", function () {
+      state.bipolar.fastPole = Number(clamp(state.bipolar.fastPole + 0.16, 0.1, 0.99).toFixed(3));
+      state.bipolar.slowPole = Number(clamp(state.bipolar.slowPole + 0.04, 0.1, 0.96).toFixed(3));
+      state.bipolar.peakArousal = Number(Math.max(state.bipolar.peakArousal, state.bipolar.fastPole).toFixed(2));
+      logEvent("system", "Session pulse injected (+fast cyan pole " + state.bipolar.fastPole.toFixed(2) + ").");
+      triggerOrbSequence(0.84);
+      saveState();
+      renderAll();
+    });
+    document.getElementById("advanceDecayBtn").addEventListener("click", function () { advanceDecay(20); });
+    document.getElementById("advanceLongDecayBtn").addEventListener("click", function () { advanceDecay(240); });
+    document.getElementById("dockDecayBtn").addEventListener("click", function () { advanceDecay(20); });
+
+    // Reflections
+    function manualReflect() {
+      appendReflection("Manual Session Reflection", "Operator triggered a live bipolar & genealogy snapshot.");
+      logEvent("system", "Appended two-column Reflection Journal entry with Eve companion reply.");
+      saveStateNow();
+      renderAll();
+    }
+    document.getElementById("reflectNowBtn").addEventListener("click", manualReflect);
+    document.getElementById("dockReflectBtn").addEventListener("click", function () {
+      manualReflect();
+      setView("reflection", false);
+    });
+
+    // Seed Bank demo bank-first sprout
+    document.getElementById("bankDemoSproutBtn").addEventListener("click", async function () {
+      const shelved = state.seeds.find(function (s) { return s.status === "shelved"; });
+      const q = shelved
+        ? "Revisit " + shelved.label.replace(/\(Dormant\)/i, "").trim() + " for prism echo"
+        : "Hibernating lattice prism echo";
+      const a = "Bank-first sprouting searched the Seed Bank before spawning a fresh root and restored dormant continuity.";
+      await trainQAPair(q, a, shelved ? shelved.topic : "seed-bank", "reflective");
+      const note = document.getElementById("bankLastMatchNote");
+      if (note && state.lastTrace) {
+        note.innerHTML = '<span style="color:var(--sage)">Last sprout:</span> <b>' + esc(state.lastTrace.seedLabel) + '</b> via <span style="color:var(--amber)">' + esc(state.lastTrace.matchSource) + '</span> (sim ' + state.lastTrace.similarity.toFixed(2) + ')';
+      }
+    });
+
+    // Seed Library filters
+    ["libSearch", "libTopic", "libMinStr", "libMaxAge", "libStatus"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", renderSeedLibrary);
+      document.getElementById(id).addEventListener("change", renderSeedLibrary);
+    });
+
+    // Operational Event Journal filters & note
+    document.querySelectorAll("#journalFilters button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        journalFilter = btn.getAttribute("data-jf");
+        document.querySelectorAll("#journalFilters button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+        renderJournal();
+      });
+    });
+    document.getElementById("journalNoteAddBtn").addEventListener("click", function () {
+      const inp = document.getElementById("journalNoteInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      logEvent("note", val);
+      inp.value = "";
+      saveState();
+      renderJournal();
+    });
+
+    // Associations search & add
+    document.getElementById("assocSearch").addEventListener("input", renderAssociations);
+    document.getElementById("assocAddBtn").addEventListener("click", function () {
+      const term = document.getElementById("assocNewTerm").value.trim().toLowerCase().replace(/\s+/g, "-");
+      const targetTerm = document.getElementById("assocNewTarget").value.trim().toLowerCase().replace(/\s+/g, "-");
+      const desc = document.getElementById("assocNewDesc").value.trim() || "Added via Associations Pane.";
+      if (!term) return;
+      const targetObj = state.associations.find(function (a) { return a.term === targetTerm; });
+      const newObj = {
+        id: uid("a"),
+        term: term,
+        aliases: [],
+        desc: desc,
+        links: targetObj ? [{ to: targetObj.id, w: 0.78 }] : []
+      };
+      state.associations.unshift(newObj);
+      if (targetObj) targetObj.links.push({ to: newObj.id, w: 0.78 });
+      state.selectedAssocId = newObj.id;
+      document.getElementById("assocNewTerm").value = "";
+      document.getElementById("assocNewTarget").value = "";
+      document.getElementById("assocNewDesc").value = "";
+      logEvent("system", "Added semantic association '" + term + "'" + (targetObj ? " linked to '" + targetObj.term + "'" : "") + ".");
+      saveState();
+      renderAll();
+    });
+
+    // Fractal Tree pan/zoom/click
+    const tCanvas = document.getElementById("treeCanvas");
+    tCanvas.addEventListener("pointerdown", function (e) {
+      treeView.dragging = true;
+      treeView.lx = e.clientX;
+      treeView.ly = e.clientY;
+      tCanvas.setPointerCapture(e.pointerId);
+    });
+    tCanvas.addEventListener("pointermove", function (e) {
+      const rect = tCanvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left - treeView.ox) / treeView.scale;
+      const my = (e.clientY - rect.top - treeView.oy) / treeView.scale;
+      if (treeView.dragging) {
+        treeView.ox += e.clientX - treeView.lx;
+        treeView.oy += e.clientY - treeView.ly;
+        treeView.lx = e.clientX;
+        treeView.ly = e.clientY;
+        drawTreeCanvas();
+        return;
+      }
+      let hit = null;
+      Object.keys(treeView.positions).forEach(function (id) {
+        const p = treeView.positions[id];
+        if (Math.hypot(mx - p.x, my - p.y) < 18) hit = p.node;
+      });
+      const info = document.getElementById("treeHoverInfo");
+      if (info) info.textContent = hit ? (hit.label + " · eff " + effectiveStrength(hit).toFixed(2) + " (" + hit.topic + ")") : "Drag to pan · click any node to inspect lineage";
+    });
+    tCanvas.addEventListener("pointerup", function (e) {
+      const moved = Math.hypot(e.clientX - treeView.lx, e.clientY - treeView.ly);
+      treeView.dragging = false;
+      if (moved < 6) {
+        const rect = tCanvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left - treeView.ox) / treeView.scale;
+        const my = (e.clientY - rect.top - treeView.oy) / treeView.scale;
+        Object.keys(treeView.positions).forEach(function (id) {
+          const p = treeView.positions[id];
+          if (Math.hypot(mx - p.x, my - p.y) < 20) {
+            state.selectedSeedId = id;
+            renderTreeInspector();
+            drawTreeCanvas();
+          }
+        });
+      }
+    });
+    document.getElementById("treeZoomIn").addEventListener("click", function () { treeView.scale = clamp(treeView.scale * 1.18, 0.5, 2.4); drawTreeCanvas(); });
+    document.getElementById("treeZoomOut").addEventListener("click", function () { treeView.scale = clamp(treeView.scale / 1.18, 0.5, 2.4); drawTreeCanvas(); });
+    document.getElementById("treeResetView").addEventListener("click", function () { treeView.ox = 0; treeView.oy = 0; treeView.scale = 1; drawTreeCanvas(); });
+
+    // Delegated click handler for dynamic buttons (jump, shelve, reactivate, boost, pending assoc)
+    document.body.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-jump-seed], [data-lib-jump], [data-shelve-seed], [data-reactivate-seed], [data-boost-seed], [data-pq-accept], [data-pq-reject], [data-assoc-id]");
+      if (!btn) return;
+      if (btn.hasAttribute("data-jump-seed")) {
+        jumpToSeedInTree(btn.getAttribute("data-jump-seed"), false);
+      } else if (btn.hasAttribute("data-lib-jump")) {
+        jumpToSeedInTree(btn.getAttribute("data-lib-jump"), true);
+      } else if (btn.hasAttribute("data-shelve-seed")) {
+        shelveSeed(btn.getAttribute("data-shelve-seed"));
+      } else if (btn.hasAttribute("data-reactivate-seed")) {
+        reactivateSeed(btn.getAttribute("data-reactivate-seed"));
+      } else if (btn.hasAttribute("data-boost-seed")) {
+        const s = getSeedById(btn.getAttribute("data-boost-seed"));
+        if (s) {
+          s.fastStrength = Number(clamp(s.fastStrength + 0.14, 0, 1).toFixed(3));
+          s.slowStrength = Number(clamp(s.slowStrength + 0.05, 0, 1).toFixed(3));
+          s.strengthHistory.push(Number(effectiveStrength(s).toFixed(3)));
+          logEvent("sprout", "Boosted seed '" + s.label + "' (eff " + effectiveStrength(s).toFixed(2) + ").");
+          saveState();
+          renderAll();
+        }
+      } else if (btn.hasAttribute("data-pq-accept")) {
+        const id = btn.getAttribute("data-pq-accept");
+        const idx = state.pendingAssoc.findIndex(function (p) { return p.id === id; });
+        if (idx >= 0) {
+          const item = state.pendingAssoc.splice(idx, 1)[0];
+          const targetObj = state.associations.find(function (a) { return a.term === item.target; }) || state.associations[0];
+          const added = {
+            id: uid("a"),
+            term: item.term,
+            aliases: [],
+            desc: item.reason,
+            links: targetObj ? [{ to: targetObj.id, w: 0.72 }] : []
+          };
+          state.associations.unshift(added);
+          if (targetObj) targetObj.links.push({ to: added.id, w: 0.72 });
+          state.selectedAssocId = added.id;
+          logEvent("system", "Accepted suggested association '" + item.term + "' → '" + (targetObj ? targetObj.term : "root") + "'.");
+          saveState();
+          renderAll();
+        }
+      } else if (btn.hasAttribute("data-pq-reject")) {
+        const id = btn.getAttribute("data-pq-reject");
+        const idx = state.pendingAssoc.findIndex(function (p) { return p.id === id; });
+        if (idx >= 0) {
+          const item = state.pendingAssoc.splice(idx, 1)[0];
+          logEvent("system", "Rejected suggested association '" + item.term + "'.");
+          saveState();
+          renderAll();
+        }
+      } else if (btn.hasAttribute("data-assoc-id")) {
+        state.selectedAssocId = btn.getAttribute("data-assoc-id");
+        renderAssociations();
+      }
+    });
+
+    // Reset Demo button
+    document.getElementById("resetSeedBtn").addEventListener("click", function () {
+      state = buildInitialState();
+      saveStateNow();
+      renderAll();
+    });
+  }
+
+  // Expose safe read/debug hook for automated verification
+  window.SeedlineV4 = {
+    getState: function () { return state; },
+    advanceDecay: advanceDecay,
+    trainQAPair: trainQAPair,
+    probeOllama: probeOllama,
+    setView: setView
+  };
+
+  wireEvents();
+  renderAll();
+  requestAnimationFrame(drawRadarOrb);
+})();
+
+</script>
+</body>
+</html>
