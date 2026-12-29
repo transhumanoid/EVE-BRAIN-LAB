@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Fire Safety Data — Indicator Map (Selective Sample)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0e1116;color:#e6e6e6}
+#map{height:70vh}
+header{padding:12px 20px;background:#161b22;border-bottom:1px solid #30363d}
+h1{font-size:1.1rem;margin:0 0 4px}
+h2{font-size:.95rem;margin:0 0 8px;color:#e6e6e6}
+.sub{font-size:.8rem;color:#8b949e}
+#filters{padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;background:#161b22}
+label{font-size:.85rem;cursor:pointer}
+.legend{padding:8px 20px;font-size:.75rem;color:#8b949e}
+.site{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.panel{padding:16px 20px;border-top:1px solid #30363d;background:#0e1116}
+.panel p,.panel li{font-size:.85rem;line-height:1.45;color:#c9d1d9}
+.panel a{color:#58a6ff}
+.panel ul{margin:8px 0 0;padding-left:1.2rem}
+details.sources{margin-top:8px}
+details.sources summary{cursor:pointer;font-size:.9rem;color:#e6e6e6}
+.disclaimer{margin-top:12px;padding:12px;border:1px solid #30363d;border-radius:6px;background:#161b22;font-size:.8rem;color:#8b949e}
+</style>
+</head>
+<body>
+<header>
+<h1>Public Fire Safety Data — Indicator Map</h1>
+<div class="sub">Selective sample of publicly reported inspection findings · Indicator only · Not an allegation</div>
+</header>
+<div id="filters">
+<label><input type="checkbox" class="f" data-cat="alarm" checked> Isolated / disabled alarm zones</label>
+<label><input type="checkbox" class="f" data-cat="sprinkler" checked> Sprinkler / booster faults</label>
+<label><input type="checkbox" class="f" data-cat="e-bike" checked> E-bike charging hazards</label>
+<label><input type="checkbox" class="f" data-cat="panel" checked> Fire panel isolations</label>
+</div>
+<div id="map"></div>
+<div class="legend">
+<span class="site" style="background:#f85149"></span>Alarm zones &nbsp;
+<span class="site" style="background:#d29922"></span>Sprinkler/booster &nbsp;
+<span class="site" style="background:#a371f7"></span>E-bike hazard &nbsp;
+<span class="site" style="background:#58a6ff"></span>Panel isolation<br>
+Bubble size reflects number of documented deficiencies at that site. Inclusion reflects public data availability, not selection criteria. Educational and research purposes only.
+</div>
+
+<section class="panel" id="how-to-read">
+<h2>How to read this map</h2>
+<p><strong>Colour</strong> marks the deficiency category: red = alarm zones, amber = sprinkler/booster, purple = e-bike charging hazard, blue = fire panel isolation.</p>
+<p><strong>Size</strong> scales with the count of documented deficiencies at that anonymized site (larger bubble = more documented items).</p>
+<p><strong>Filters</strong> are reader-controlled. Toggle the checkboxes above to show or hide categories yourself. No correlation between sites or categories is pre-assembled by the exhibit.</p>
+<p>Site IDs (S-01 through S-08) are anonymized. No street names, property identifiers, or owner names appear on the map.</p>
+</section>
+
+<section class="panel" id="sources-panel">
+<details class="sources" open>
+<summary><strong>Sources panel — external references</strong></summary>
+<ul>
+<li><a href="https://www.cityofsydney.nsw.gov.au/property-tree-maintenance/register-annual-fire-safety-statement" target="_blank" rel="noopener noreferrer">City of Sydney — Register your annual fire safety statement / fire safety inspections</a></li>
+<li><a href="https://meetings.cityofsydney.nsw.gov.au/" target="_blank" rel="noopener noreferrer">City of Sydney Council Meetings portal</a> (inspection briefs published as Fire Safety Reports agenda items)</li>
+<li><a href="https://meetings.cityofsydney.nsw.gov.au/ieIssueDetails.aspx?IId=36798&amp;Opt=3" target="_blank" rel="noopener noreferrer">Example: Fire Safety Reports issue listing (Council / Transport, Heritage and Planning Committee)</a></li>
+<li><a href="https://www.fire.nsw.gov.au/fire-safety/building-fire-safety/publications" target="_blank" rel="noopener noreferrer">Fire and Rescue NSW — Building fire safety publications &amp; guidelines</a></li>
+<li><a href="https://abr.business.gov.au/" target="_blank" rel="noopener noreferrer">Australian Business Register (ABR) search</a></li>
+<li><a href="https://connectonline.asic.gov.au/" target="_blank" rel="noopener noreferrer">ASIC Connect — Search company and other registers</a></li>
+<li><a href="https://valuation.property.nsw.gov.au/" target="_blank" rel="noopener noreferrer">Valuer General NSW Valuation Portal (land value search)</a></li>
+<li><a href="https://www.nsw.gov.au/housing-and-construction/land-values-nsw/how-to-find-land-values-nsw" target="_blank" rel="noopener noreferrer">NSW Government — How to find land values in NSW</a></li>
+</ul>
+</details>
+</section>
+
+<footer class="panel" id="data-sources-footer">
+<h2>Data Sources &amp; References</h2>
+<ul>
+<li><a href="https://www.cityofsydney.nsw.gov.au/property-tree-maintenance/register-annual-fire-safety-statement" target="_blank" rel="noopener noreferrer">City of Sydney Fire Safety Inspection / Annual Fire Safety Statement register page</a></li>
+<li><a href="https://meetings.cityofsydney.nsw.gov.au/" target="_blank" rel="noopener noreferrer">City of Sydney Meetings portal</a></li>
+<li><a href="https://meetings.cityofsydney.nsw.gov.au/ieIssueDetails.aspx?IId=36798&amp;Opt=3" target="_blank" rel="noopener noreferrer">Council meeting Fire Safety Reports issue page</a></li>
+<li><a href="https://www.fire.nsw.gov.au/fire-safety/building-fire-safety/publications" target="_blank" rel="noopener noreferrer">FRNSW building fire safety publications / guidelines</a></li>
+<li><a href="https://abr.business.gov.au/" target="_blank" rel="noopener noreferrer">ABR business register search (abr.business.gov.au)</a></li>
+<li><a href="https://connectonline.asic.gov.au/" target="_blank" rel="noopener noreferrer">ASIC company search (ASIC Connect)</a></li>
+<li><a href="https://valuation.property.nsw.gov.au/" target="_blank" rel="noopener noreferrer">Valuer General NSW land value search</a></li>
+<li><a href="https://www.nsw.gov.au/housing-and-construction/land-values-nsw/how-to-find-land-values-nsw" target="_blank" rel="noopener noreferrer">Valuer General NSW — How to find land values</a></li>
+</ul>
+<div class="disclaimer">
+<strong>Disclaimer.</strong> Educational and research purposes only. Indicator only. Not an allegation. Selective sample based on public data availability, not selection criteria. Compiled with AI-based research assistance — verify all citations against primary sources before relying on them. Not intended to be defamatory or allegationary.
+</div>
+</footer>
+
+<script>
+const sites=[
+{id:"S-01",lat:-33.8712,lon:151.2244,cat:"alarm",n:3},
+{id:"S-02",lat:-33.8725,lon:151.2231,cat:"sprinkler",n:2},
+{id:"S-03",lat:-33.8701,lon:151.2258,cat:"e-bike",n:5},
+{id:"S-04",lat:-33.8734,lon:151.2266,cat:"panel",n:4},
+{id:"S-05",lat:-33.8690,lon:151.2220,cat:"alarm",n:2},
+{id:"S-06",lat:-33.8742,lon:151.2249,cat:"e-bike",n:3},
+{id:"S-07",lat:-33.8718,lon:151.2275,cat:"sprinkler",n:1},
+{id:"S-08",lat:-33.8685,lon:151.2238,cat:"panel",n:6}
+];
+const colors={alarm:"#f85149",sprinkler:"#d29922","e-bike":"#a371f7",panel:"#58a6ff"};
+const map=L.map("map").setView([-33.8715,151.2245],15);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap"}).addTo(map);
+const markers={};
+sites.forEach(s=>{
+const m=L.circleMarker([s.lat,s.lon],{radius:6+s.n*2,color:colors[s.cat],fillColor:colors[s.cat],fillOpacity:.7,weight:1})
+.addTo(map).bindPopup("Site "+s.id+" · "+s.cat+" · "+s.n+" documented deficiencies");
+markers[s.id]=m;
+});
+document.querySelectorAll(".f").forEach(cb=>cb.addEventListener("change",()=>{
+const on={};document.querySelectorAll(".f").forEach(c=>on[c.dataset.cat]=c.checked);
+sites.forEach(s=>{const m=markers[s.id];if(on[s.cat])m.addTo(map);else map.removeLayer(m);});
+}));
+</script>
+</body>
+</html>
