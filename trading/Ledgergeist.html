@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230c0e11'/><circle cx='8' cy='8' r='5' fill='%23e6c35c'/></svg>">
+<title>Ledgergeist v1.0 — Dual-gate paper trading</title>
+<!--
+  Ledgergeist v1.0 — self-contained paper-trading simulation.
+  Foundation: HALT / Eve Trading Lab v2.0 engine (Smart Grid V3/V4 + Martingale),
+  copied from trading/TradingBotLab-v2.0.html on branch halt-v2.0.
+
+  Gate A uses HALT v2.0's actual entry logic unchanged:
+    Smart Grid: MaxSpread filter, seed first Buy/Sell legs, grid adds on PipStep.
+    Martingale: first entry from last-candle direction, adds on adverse pip move.
+  HALT v2.0 has no multi-agent conversation layer; Gate A is that strategy engine.
+
+  Gate B is a journal-fed fractal seed bank with Hopfield-style recall.
+  A trade fires only when both gates are open. Closing positions is never gated.
+  Manual Buy/Sell opens ARE gated. No-trade is the default.
+
+  Ramp (locked to executed trade count, not time):
+    trades 1-30  Gate B weight 0%
+    31-60 10%, 61-90 20%, each further block of 30 adds 10%, cap 100%.
+  Weight tightens Gate B's opposition threshold. At 0% Gate B never blocks.
+
+  Persistence key: ledgergeist.v1.0.state
+  Catch-up cap: 3600 market minutes.
+  Simulated market only. Not live brokerage. Not financial advice.
+-->
+<style>
+  :root {
+    --bg: #0c0e11;
+    --panel: #141820;
+    --panel2: #1a1f28;
+    --line: #2a3340;
+    --fg: #e8edf4;
+    --mut: #8b96a8;
+    --buy: #3dcc8c;
+    --sell: #e07a4a;
+    --acc: #4aa3ff;
+    --warn: #e6c35c;
+    --bad: #ff6b6b;
+    --ok: #5fd68a;
+    --grid: rgba(255,255,255,.06);
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 13px/1.4 var(--sans);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1a2433 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #1b1814 0%, transparent 50%),
+      var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+  }
+  button, input, select { font: inherit; color: var(--fg); }
+  button {
+    background: #232a35;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #3d4b5e; }
+  button.primary { background: #1e4d8c; border-color: var(--acc); }
+  button.buy { background: #163528; border-color: var(--buy); color: var(--buy); }
+  button.sell { background: #3a2118; border-color: var(--sell); color: var(--sell); }
+  button.danger { background: #3a1818; border-color: var(--bad); color: #ffb4b4; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=number], input[type=range], select {
+    background: #0d1117;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 6px;
+    width: 100%;
+  }
+  input[type=range] { padding: 0; }
+  .app {
+    display: grid;
+    grid-template-columns: 228px 1fr 300px;
+    grid-template-rows: 48px 1fr 34px;
+    height: 100%;
+  }
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(12,14,17,.92);
+    overflow-x: auto;
+    flex-wrap: wrap;
+    min-height: 48px;
+    height: auto;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  header h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+  header .brand { color: var(--warn); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .pill {
+    font: 11px var(--mono);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #1c2430;
+    color: var(--mut);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .pill.on { color: var(--ok); border-color: #2f5a40; background: #13251b; }
+  .pill.warn { color: var(--warn); border-color: #5a4a20; }
+  .pill.pause { color: var(--warn); border-color: #5a4a20; background: #2a2414; }
+  .pill.bad { color: var(--bad); border-color: #6a3030; background: #2a1414; }
+  .daw {
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .aside-head, .pane-head {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .aside-head h2, .pane-head h2 {
+    margin: 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--mut);
+    flex: 1;
+  }
+  .bot-list { overflow: auto; flex: 1; padding: 6px; }
+  .bot-group {
+    margin: 8px 4px 4px;
+    font: 10px var(--mono);
+    color: var(--mut);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  .bot-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 4px;
+    align-items: center;
+    padding: 7px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .bot-item:hover { background: #1b222c; }
+  .bot-item.active { background: #1c2838; border-color: #2d4663; }
+  .bot-item .sym { font-family: var(--mono); font-size: 12px; }
+  .bot-item .meta { color: var(--mut); font-size: 11px; }
+  .icon-btn {
+    width: 26px; height: 26px; padding: 0;
+    display: grid; place-items: center; font-size: 12px;
+  }
+  .icon-btn.play { color: var(--acc); border-color: #2a5078; }
+  .icon-btn.stop { color: var(--sell); border-color: #6a3a28; }
+  .icon-btn.running { background: #153055; }
+  .gate-strip {
+    border-top: 1px solid var(--line);
+    padding: 8px 10px 10px;
+    background: #10141b;
+  }
+  .gate-row { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; font: 11px var(--mono); }
+  .gate-open { color: var(--ok); }
+  .gate-closed { color: var(--bad); }
+  .ramp-bar {
+    height: 6px; background: #1c2430; border-radius: 99px; overflow: hidden; margin-top: 6px;
+  }
+  .ramp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #4aa3ff, #e6c35c); width: 0; }
+  .rule {
+    margin-top: 8px;
+    color: var(--mut);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  main {
+    display: grid;
+    grid-template-rows: minmax(200px, 1.15fr) minmax(240px, 1fr);
+    min-width: 0;
+    min-height: 0;
+  }
+  .chart-wrap {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #10141b, #0c1016);
+    min-height: 0;
+  }
+  .chart-bar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+    display: flex; gap: 8px; align-items: center; padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(12,14,17,.92), transparent);
+    pointer-events: none;
+  }
+  .chart-bar > * { pointer-events: auto; }
+  .chart-bar .tabs { display: flex; gap: 4px; }
+  .chart-bar .tab, .desk-tabs .tab, .seed-tabs .tab {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #161b24;
+    color: var(--mut);
+    cursor: pointer;
+  }
+  .chart-bar .tab.on, .desk-tabs .tab.on, .seed-tabs .tab.on {
+    color: var(--fg); border-color: var(--acc); background: #1a2a3d;
+  }
+  .pnl-float {
+    margin-left: auto;
+    font: 600 13px var(--mono);
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(22,53,40,.85);
+    color: var(--buy);
+    border: 1px solid #2a5a40;
+  }
+  .pnl-float.neg { background: rgba(58,24,24,.85); color: #ffb0a0; border-color: #6a3030; }
+  #priceChart, #equityChart, #seedCanvas { width: 100%; height: 100%; display: block; }
+  .bottom {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 0;
+  }
+  .params, .desk {
+    min-height: 0; overflow: auto;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .desk { border-right: 0; }
+  .section-h {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--panel); z-index: 1;
+  }
+  .section-h h3 {
+    margin: 0; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .07em; color: var(--mut); flex: 1;
+  }
+  .param-body { padding: 10px 12px 16px; }
+  .param-group {
+    margin: 12px 0 6px; font: 10px var(--mono); color: var(--warn);
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+  .param-row {
+    display: grid; grid-template-columns: 1fr 90px; gap: 8px;
+    align-items: center; margin: 6px 0; color: var(--mut);
+  }
+  .desk-tabs, .seed-tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+  .desk-tabs .tab, .seed-tabs .tab {
+    padding: 3px 8px; font-size: 12px; background: transparent; border-color: transparent;
+  }
+  table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--mut); font-weight: 500; position: sticky; top: 36px; background: var(--panel); }
+  td.buy { color: var(--buy); }
+  td.sell { color: var(--sell); }
+  td.pos { color: var(--buy); }
+  td.neg { color: var(--bad); }
+  .log { font: 11px/1.45 var(--mono); color: var(--mut); padding: 8px 12px; white-space: pre-wrap; }
+  .seed-pane {
+    border-left: 1px solid var(--line);
+    background: var(--panel);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .seed-tools { padding: 8px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+  .seed-tools label { display: flex; align-items: center; gap: 8px; color: var(--mut); font-size: 11px; }
+  .seed-tools input[type=range] { flex: 1; }
+  #seedCanvasWrap { flex: 1; min-height: 180px; background: #0d1117; }
+  #seedMeta, #diffBody, #sitoutBody { padding: 8px 10px; font: 11px/1.4 var(--mono); color: var(--mut); overflow: auto; }
+  #diffBody, #sitoutBody { max-height: 160px; border-top: 1px solid var(--line); }
+  .diff-item { margin: 3px 0; }
+  .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  footer {
+    grid-column: 1 / -1;
+    display: flex; gap: 16px; align-items: center;
+    padding: 0 14px; border-top: 1px solid var(--line);
+    background: #10141b; font: 12px var(--mono); overflow-x: auto;
+  }
+  footer b { color: var(--mut); font-weight: 500; margin-right: 4px; }
+  footer .pos { color: var(--buy); }
+  footer .neg { color: var(--bad); }
+  .disclaimer { margin-left: auto; color: var(--mut); font-size: 11px; white-space: nowrap; }
+  #floatLayer { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+  .float-win {
+    pointer-events: auto;
+    position: absolute;
+    width: 220px;
+    background: #161c26;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .float-win header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 8px; cursor: move; border-bottom: 1px solid var(--line);
+    background: #1b2330; font: 11px var(--mono);
+  }
+  .float-win .body { padding: 8px; font: 11px var(--mono); color: var(--mut); }
+  .mobile-nav { display: none; }
+  @media (max-width: 1100px) {
+    body { overflow: hidden; display: flex; flex-direction: column; }
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr 34px;
+      height: auto;
+      flex: 1;
+      min-height: 0;
+    }
+    .daw, .seed-pane, main { display: none; min-height: 0; }
+    body[data-mobile="bots"] .daw,
+    body[data-mobile="chart"] main,
+    body[data-mobile="seeds"] .seed-pane,
+    body[data-mobile="desk"] main { display: flex; }
+    body[data-mobile="chart"] main,
+    body[data-mobile="desk"] main { display: grid; }
+    body[data-mobile="desk"] .chart-wrap { display: none; }
+    body[data-mobile="chart"] .bottom { display: none; }
+    .daw, .seed-pane { border: 0; }
+    .seed-pane { flex: 1; }
+    #seedCanvasWrap { min-height: 220px; }
+    .bottom { grid-template-columns: 1fr; }
+    .mobile-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex: 0 0 52px;
+      border-top: 1px solid var(--line);
+      background: #10141b;
+    }
+    .mobile-nav button { border: 0; border-radius: 0; background: transparent; color: var(--mut); }
+    .mobile-nav button.on { color: var(--fg); background: #1a2a3d; }
+    .float-win { width: 180px; }
+  }
+</style>
+</head>
+<body data-mobile="chart">
+<div class="app">
+  <header>
+    <h1>Ledgergeist</h1>
+    <span class="brand">dual-gate · paper · v1.0</span>
+    <span id="modePill" class="pill">mode: live sim</span>
+    <span id="simPill" class="pill on">sim: running</span>
+    <span id="runPill" class="pill">bots idle</span>
+    <span id="storePill" class="pill">storage: —</span>
+    <span id="clockPill" class="pill">—</span>
+    <span id="rampPill" class="pill">ramp: warm-up</span>
+    <span id="gateAPill" class="pill">Gate A: —</span>
+    <span id="gateBPill" class="pill">Gate B: —</span>
+    <div style="margin-left:auto; display:flex; gap:6px;">
+      <button id="btnPause">Pause</button>
+      <button id="btnFloat">Float</button>
+      <button id="btnReset" class="danger">Reset</button>
+      <button id="btnCloseAll" class="danger">Close all</button>
+    </div>
+  </header>
+
+  <aside class="daw">
+    <div class="aside-head">
+      <h2>DAW · Automate</h2>
+      <button id="btnStartAll" class="primary" title="Start all instances">▶ All</button>
+      <button id="btnStopAll" title="Stop all instances">■ All</button>
+    </div>
+    <div id="botList" class="bot-list"></div>
+    <div class="gate-strip">
+      <div class="gate-row"><span>Gate A · HALT engine</span><b id="gateAState" class="gate-open">OPEN</b></div>
+      <div class="gate-row"><span>Gate B · seed bank</span><b id="gateBState" class="gate-open">OPEN</b></div>
+      <div class="gate-row"><span>Ramp stage</span><b id="rampStage">1 · trades 1–30</b></div>
+      <div class="gate-row"><span>Gate B weight</span><b id="gateBWeight">0%</b></div>
+      <div class="gate-row"><span>Executed trades</span><b id="tradeCount">0</b></div>
+      <div class="gate-row"><span>Hopfield confidence</span><b id="hopConf">—</b></div>
+      <div class="ramp-bar"><i id="rampFill"></i></div>
+      <div class="rule" id="ruleText">
+        Both gates must be open to fire. Gate B weight tightens the opposition threshold.
+        At 0% Gate B never blocks. Closing positions is never gated. Manual opens are gated.
+        No-trade is the default.
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <section class="chart-wrap">
+      <div class="chart-bar">
+        <div class="tabs">
+          <button class="tab on" data-view="live">Live</button>
+          <button class="tab" data-view="backtest">Backtesting</button>
+        </div>
+        <select id="speedSel" title="Simulation speed">
+          <option value="1">1×</option>
+          <option value="4" selected>4×</option>
+          <option value="12">12×</option>
+          <option value="40">40×</option>
+        </select>
+        <select id="tfSel" title="Chart timeframe">
+          <option value="1">M1</option>
+          <option value="5" selected>M5</option>
+          <option value="15">M15</option>
+          <option value="60">H1</option>
+          <option value="240">H4</option>
+        </select>
+        <span id="chartTitle" class="pill">—</span>
+        <div id="pnlFloat" class="pnl-float">+$0.00 (0%)</div>
+      </div>
+      <canvas id="priceChart"></canvas>
+    </section>
+
+    <section class="bottom">
+      <div class="params">
+        <div class="section-h">
+          <h3>Parameters · <span id="paramTitle">—</span></h3>
+          <button id="btnApply" class="primary">Apply</button>
+          <button id="btnStartOne" class="buy">Start</button>
+          <button id="btnStopOne" class="sell">Stop</button>
+        </div>
+        <div class="param-body" id="paramBody"></div>
+      </div>
+      <div class="desk">
+        <div class="section-h">
+          <div class="desk-tabs" id="deskTabs">
+            <button class="tab on" data-desk="positions">Positions</button>
+            <button class="tab" data-desk="history">History</button>
+            <button class="tab" data-desk="equity">Equity</button>
+            <button class="tab" data-desk="journal">Journal</button>
+            <button class="tab" data-desk="sitouts">Sit-outs</button>
+            <button class="tab" data-desk="log">Log</button>
+          </div>
+          <button id="btnManualBuy" class="buy">Buy</button>
+          <button id="btnManualSell" class="sell">Sell</button>
+        </div>
+        <div id="deskPositions"></div>
+        <div id="deskHistory" style="display:none"></div>
+        <canvas id="equityChart" style="display:none; height:220px; width:100%;"></canvas>
+        <div id="deskJournal" class="log" style="display:none"></div>
+        <div id="deskSitouts" class="log" style="display:none"></div>
+        <div id="deskLog" class="log" style="display:none"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="seed-pane">
+    <div class="pane-head">
+      <h2>Seed bank · fractal</h2>
+      <span id="seedCountPill" class="pill">0 seeds</span>
+    </div>
+    <div class="seed-tools">
+      <label>Depth <b id="depthVal">4</b> <input id="depthSlider" type="range" min="1" max="5" step="1" value="4"></label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="btnSelfSim">Self-sim: ON</button>
+        <button id="btnColorInherit">Color-inherit: ON</button>
+        <button id="btnSnapshot">Snapshot cycle</button>
+      </div>
+    </div>
+    <div id="seedCanvasWrap"><canvas id="seedCanvas"></canvas></div>
+    <div id="seedMeta">Journal entries feed propagation. Child nodes inherit parent tint.</div>
+    <div class="pane-head"><h2>Seed diff</h2><span id="diffMeta" class="pill">baseline</span></div>
+    <div id="diffBody">At least 2 propagation cycles are needed to compare seed additions and tint shifts.</div>
+    <div class="pane-head"><h2>Sit-out log</h2><span id="sitoutCount" class="pill">0</span></div>
+    <div id="sitoutBody">No sit-outs yet. Default state is no-trade.</div>
+  </aside>
+
+  <footer>
+    <span><b>Balance</b><span id="fBal">—</span></span>
+    <span><b>Equity</b><span id="fEq">—</span></span>
+    <span><b>Margin</b><span id="fMar">—</span></span>
+    <span><b>Free</b><span id="fFree">—</span></span>
+    <span><b>Level</b><span id="fLvl">—</span></span>
+    <span><b>Unrealized</b><span id="fUnr">—</span></span>
+    <span class="disclaimer">Paper simulation only · not live brokerage · not financial advice</span>
+  </footer>
+</div>
+<div id="floatLayer"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <button data-mobile="chart" class="on">Chart</button>
+  <button data-mobile="bots">Bots</button>
+  <button data-mobile="seeds">Seeds</button>
+  <button data-mobile="desk">Desk</button>
+</nav>
+
+<script>
+(() => {
+"use strict";
+
+/* ─── HALT v2.0 symbol specs / presets (foundation) ─── */
+const SYMBOLS = {
+  EURUSD: { bid: 1.0850, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  GBPUSD: { bid: 1.2650, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  USDJPY: { bid: 149.20, pip: 0.01,   digits: 3, volMult: 1e3, margin: 0.02 },
+  AUDUSD: { bid: 0.6620, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  AUDNZD: { bid: 1.0820, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  AUDCHF: { bid: 0.5750, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  EURAUD: { bid: 1.6400, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  EURGBP: { bid: 0.8580, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  GBPAUD: { bid: 1.9100, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  NZDUSD: { bid: 0.6120, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.03 },
+  USDCHF: { bid: 0.8850, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  USDCAD: { bid: 1.3580, pip: 0.0001, digits: 5, volMult: 1e5, margin: 0.02 },
+  XAUUSD: { bid: 2345.0, pip: 0.1,    digits: 2, volMult: 100, margin: 0.05 },
+  XBRUSD: { bid: 82.40,  pip: 0.01,   digits: 2, volMult: 100, margin: 0.05 },
+  US30:   { bid: 39850,  pip: 1,      digits: 1, volMult: 1,   margin: 0.05 },
+};
+
+const GRID_DEFAULT = {
+  MaxOpenBuy: 10, MaxOpenSell: 10, PipStep: 75, StopLossPips: 475,
+  FirstVolume: 1000, MaxSpread: 20, AverageTakeProfit: 75,
+  IfCloseAllPositionsOnStop: false, VolumeExponent: 1.3, Debug: false,
+};
+
+const PRESETS = [
+  { id: "sg-eurusd-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "EURUSD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 10, MaxOpenSell: 10, PipStep: 10, StopLossPips: 100, FirstVolume: 1000, MaxSpread: 3, AverageTakeProfit: 45, VolumeExponent: 3 } },
+  { id: "sg-nzdusd-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "NZDUSD", tf: 60,
+    params: { ...GRID_DEFAULT, PipStep: 75, StopLossPips: 475, FirstVolume: 1000, MaxSpread: 20, AverageTakeProfit: 75, VolumeExponent: 3.3 } },
+  { id: "sg-xbrusd-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "XBRUSD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 12, MaxOpenSell: 12, PipStep: 35, StopLossPips: 300, FirstVolume: 10, MaxSpread: 10, AverageTakeProfit: 35, IfCloseAllPositionsOnStop: true, VolumeExponent: 3.7 } },
+  { id: "sg-audnzd-m15", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "AUDNZD", tf: 15,
+    params: { ...GRID_DEFAULT, PipStep: 45, StopLossPips: 375, FirstVolume: 100, MaxSpread: 5, AverageTakeProfit: 45, VolumeExponent: 4 } },
+  { id: "sg-gbpaud-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "GBPAUD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 12, MaxOpenSell: 12, PipStep: 75, StopLossPips: 475, FirstVolume: 100, MaxSpread: 3, AverageTakeProfit: 75, VolumeExponent: 3 } },
+  { id: "sg-audchf-h1", strategy: "SmartGrid", label: "Smart Grid V4", symbol: "AUDCHF", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 7, MaxOpenSell: 7, PipStep: 75, StopLossPips: 275, FirstVolume: 3000, MaxSpread: 20, AverageTakeProfit: 20, VolumeExponent: 3 } },
+  { id: "sg-xauusd-h1", strategy: "SmartGrid", label: "Smart Grid V4", symbol: "XAUUSD", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 9, MaxOpenSell: 9, PipStep: 1250, StopLossPips: 7500, FirstVolume: 10, MaxSpread: 20, AverageTakeProfit: 250, VolumeExponent: 1.3 } },
+  { id: "sg-us30-h1", strategy: "SmartGrid", label: "Smart Grid V3", symbol: "US30", tf: 60,
+    params: { ...GRID_DEFAULT, MaxOpenBuy: 8, MaxOpenSell: 8, PipStep: 10, StopLossPips: 100, FirstVolume: 1, MaxSpread: 3, AverageTakeProfit: 3, VolumeExponent: 1 } },
+  { id: "mart-xbrusd-h1", strategy: "Martingale", label: "Martingale Forex", symbol: "XBRUSD", tf: 60,
+    params: { MaxRisk: 125, TakeProfit: 5, ProfitFactor: 0.1, MartingaleCoeff: 7, MaxOrders: 10 } },
+  { id: "mart-eurusd-h1", strategy: "Martingale", label: "Martingale Forex", symbol: "EURUSD", tf: 60,
+    params: { MaxRisk: 50, TakeProfit: 8, ProfitFactor: 0.15, MartingaleCoeff: 2, MaxOrders: 6 } },
+];
+
+const TF_LABEL = { 1: "m1", 5: "m5", 15: "m15", 60: "h1", 240: "h4" };
+
+function mulberry32(a) {
+  const fn = function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  fn.getState = () => a;
+  fn.setState = (s) => { a = s | 0; };
+  return fn;
+}
+
+class Market {
+  constructor(seed = 42) {
+    this.rng = mulberry32(seed);
+    this.t = Date.UTC(2020, 2, 2, 0, 0, 0);
+    this.books = {};
+    for (const [sym, s] of Object.entries(SYMBOLS)) {
+      this.books[sym] = {
+        bid: s.bid,
+        ask: s.bid + s.pip * (sym.startsWith("X") || sym === "US30" ? 2 : 1.2),
+        candles: [],
+        atr: s.pip * (sym === "US30" ? 80 : sym.startsWith("XAU") ? 40 : 12),
+      };
+      this.seedCandles(sym, 600);
+    }
+  }
+  seedCandles(sym, n) {
+    const book = this.books[sym];
+    const spec = SYMBOLS[sym];
+    let px = book.bid;
+    let t = this.t - n * 60_000;
+    for (let i = 0; i < n; i++) {
+      const o = px;
+      const drift = (this.rng() - 0.5) * book.atr;
+      const c = o + drift;
+      const h = Math.max(o, c) + this.rng() * book.atr * 0.4;
+      const l = Math.min(o, c) - this.rng() * book.atr * 0.4;
+      const vol = 50 + this.rng() * 200;
+      book.candles.push({ t, o, h, l, c, vol });
+      px = c;
+      t += 60_000;
+    }
+    book.bid = px;
+    book.ask = px + spec.pip * (sym.startsWith("X") || sym === "US30" ? 2 : 1.2);
+  }
+  tick(minutes = 1) {
+    for (let m = 0; m < minutes; m++) {
+      this.t += 60_000;
+      for (const [sym, book] of Object.entries(this.books)) {
+        const spec = SYMBOLS[sym];
+        const last = book.candles[book.candles.length - 1];
+        const shock = (this.rng() - 0.48) * book.atr * (0.35 + this.rng());
+        const o = last.c;
+        const c = Math.max(spec.pip, o + shock);
+        const h = Math.max(o, c) + this.rng() * book.atr * 0.25;
+        const l = Math.min(o, c) - this.rng() * book.atr * 0.25;
+        const vol = 40 + this.rng() * 220;
+        book.candles.push({ t: this.t, o, h, l, c, vol });
+        if (book.candles.length > 800) book.candles.shift();
+        const spreadPips = (sym.startsWith("X") || sym === "US30") ? 1.5 + this.rng() * 2 : 0.8 + this.rng() * 1.5;
+        book.bid = c;
+        book.ask = c + spec.pip * spreadPips;
+        book.atr = book.atr * 0.97 + Math.abs(c - o) * 0.03;
+      }
+    }
+  }
+  quote(sym) { return this.books[sym]; }
+  spreadPips(sym) {
+    const q = this.books[sym], s = SYMBOLS[sym];
+    return (q.ask - q.bid) / s.pip;
+  }
+  aggregate(sym, tfMin) {
+    const src = this.books[sym].candles;
+    if (tfMin <= 1) return src.slice();
+    const out = [];
+    let cur = null;
+    for (const c of src) {
+      const bucket = Math.floor(c.t / (tfMin * 60_000)) * tfMin * 60_000;
+      if (!cur || cur.t !== bucket) {
+        cur = { t: bucket, o: c.o, h: c.h, l: c.l, c: c.c, vol: c.vol };
+        out.push(cur);
+      } else {
+        cur.h = Math.max(cur.h, c.h);
+        cur.l = Math.min(cur.l, c.l);
+        cur.c = c.c;
+        cur.vol += c.vol;
+      }
+    }
+    return out;
+  }
+}
+
+let posId = 1;
+class Account {
+  constructor(balance = 10000) {
+    this.balance = balance;
+    this.startBalance = balance;
+    this.leverage = 500;
+    this.positions = [];
+    this.history = [];
+    this.equityCurve = [{ t: 0, bal: balance, eq: balance }];
+  }
+  open({ symbol, side, volume, price, sl, tp, label, botId }) {
+    const p = {
+      id: posId++, symbol, side, volume, entry: price,
+      sl: sl ?? null, tp: tp ?? null, label, botId,
+      openedAt: market.t, swap: 0,
+    };
+    this.positions.push(p);
+    persistSoon();
+    return p;
+  }
+  close(id, price, reason = "manual") {
+    const i = this.positions.findIndex(p => p.id === id);
+    if (i < 0) return null;
+    const p = this.positions[i];
+    const pnl = this.moneyPnl(p, price);
+    this.balance += pnl;
+    this.positions.splice(i, 1);
+    const rec = { ...p, exit: price, pnl, reason, closedAt: market.t };
+    this.history.unshift(rec);
+    if (this.history.length > 500) this.history.pop();
+    seedBank.noteClose(rec);
+    persistSoon();
+    return rec;
+  }
+  closeBotSide(botId, symbol, side, price, reason) {
+    const ids = this.positions.filter(p => p.botId === botId && p.symbol === symbol && p.side === side).map(p => p.id);
+    return ids.map(id => this.close(id, price, reason)).filter(Boolean);
+  }
+  pnlPips(p, price) {
+    const s = SYMBOLS[p.symbol];
+    const dir = p.side === "Buy" ? 1 : -1;
+    return dir * (price - p.entry) / s.pip;
+  }
+  moneyPnl(p, price) {
+    const pips = this.pnlPips(p, price);
+    const pipValue = p.volume / SYMBOLS[p.symbol].volMult;
+    return pips * pipValue;
+  }
+  markPrice(p) {
+    const q = market.quote(p.symbol);
+    return p.side === "Buy" ? q.bid : q.ask;
+  }
+  unrealized() {
+    return this.positions.reduce((a, p) => a + this.moneyPnl(p, this.markPrice(p)), 0);
+  }
+  marginUsed() {
+    return this.positions.reduce((a, p) => {
+      const s = SYMBOLS[p.symbol];
+      const bid = market.quote(p.symbol).bid;
+      const notional = (p.volume / s.volMult) * bid * (s.volMult >= 1e3 ? s.volMult : s.volMult);
+      return a + notional / this.leverage;
+    }, 0);
+  }
+  equity() { return this.balance + this.unrealized(); }
+  snapshot() {
+    this.equityCurve.push({ t: market.t, bal: this.balance, eq: this.equity() });
+    if (this.equityCurve.length > 1200) this.equityCurve.shift();
+    persistSoon();
+  }
+}
+
+/* ─── Hopfield recall (technique reused; no Seedline journal/SQuAD data) ─── */
+const HOP_DIM = 32;
+const HOP_MAX = 64;
+const hopfield = {
+  dim: HOP_DIM,
+  weights: new Float32Array(HOP_DIM * HOP_DIM),
+  patterns: [],
+  encode(text) {
+    const vec = new Int8Array(this.dim);
+    const acc = new Float32Array(this.dim);
+    const tokens = String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+    if (!tokens.length) { vec.fill(1); return vec; }
+    for (let t = 0; t < tokens.length; t++) {
+      const w = tokens[t];
+      let h1 = 2166136261 >>> 0;
+      let h2 = 5381 >>> 0;
+      for (let i = 0; i < w.length; i++) {
+        const c = w.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+        h2 = ((h2 << 5) + h2 + c) >>> 0;
+      }
+      for (let k = 0; k < 4; k++) {
+        const idx = (h1 + k * 13 + (h2 >>> (k * 3))) % this.dim;
+        const sign = ((h2 >>> k) & 1) ? 1 : -1;
+        acc[idx] += sign;
+      }
+    }
+    for (let i = 0; i < this.dim; i++) vec[i] = acc[i] >= 0 ? 1 : -1;
+    return vec;
+  },
+  rebuildWeights() {
+    this.weights.fill(0);
+    const n = this.patterns.length;
+    if (!n) return;
+    const inv = 1 / Math.max(1, n);
+    const D = this.dim;
+    for (let p = 0; p < n; p++) {
+      const v = this.patterns[p].vec;
+      for (let i = 0; i < D; i++) {
+        const vi = v[i];
+        const row = i * D;
+        for (let j = i + 1; j < D; j++) {
+          const d = vi * v[j] * inv;
+          this.weights[row + j] += d;
+          this.weights[j * D + i] += d;
+        }
+      }
+    }
+  },
+  store(text, meta) {
+    const vec = this.encode(text);
+    this.patterns.push({ vec, meta, text });
+    if (this.patterns.length > HOP_MAX) this.patterns.shift();
+    this.rebuildWeights();
+    return vec;
+  },
+  energy(s) {
+    const D = this.dim;
+    let e = 0;
+    for (let i = 0; i < D; i++) {
+      const row = i * D;
+      let sum = 0;
+      for (let j = 0; j < D; j++) sum += this.weights[row + j] * s[j];
+      e -= 0.5 * s[i] * sum;
+    }
+    return e;
+  },
+  hammingDist(a, b) {
+    let diff = 0;
+    for (let i = 0; i < this.dim; i++) if (a[i] !== b[i]) diff++;
+    return diff / this.dim;
+  },
+  recall(queryText) {
+    const D = this.dim;
+    const s = new Int8Array(this.encode(queryText));
+    const e0 = this.energy(s);
+    let iters = 0, converged = false;
+    for (let step = 0; step < 10; step++) {
+      iters++;
+      let flips = 0;
+      for (let i = 0; i < D; i++) {
+        const row = i * D;
+        let h = 0;
+        for (let j = 0; j < D; j++) h += this.weights[row + j] * s[j];
+        const nextBit = h >= 0 ? 1 : -1;
+        if (nextBit !== s[i]) { s[i] = nextBit; flips++; }
+      }
+      if (flips === 0) { converged = true; break; }
+    }
+    const eFinal = this.energy(s);
+    let bestPat = null, bestDist = 1;
+    for (const p of this.patterns) {
+      const d = this.hammingDist(s, p.vec);
+      if (d < bestDist) { bestDist = d; bestPat = p; }
+    }
+    const energyDrop = Math.max(0, e0 - eFinal);
+    const convScore = Math.max(0.08, Math.min(0.99, (converged ? 0.62 : 0.34) + Math.min(0.35, energyDrop / 18) + (1 - bestDist) * 0.15));
+    const confidence = Math.max(0.04, Math.min(0.99, convScore));
+    return { converged, iters, energy: eFinal, energyDrop, confidence, bestDist, matchedMeta: bestPat ? bestPat.meta : null };
+  },
+  exportPatterns() {
+    return this.patterns.map(p => ({ text: p.text, meta: p.meta }));
+  },
+  importPatterns(list) {
+    this.patterns = [];
+    if (Array.isArray(list)) {
+      for (const item of list.slice(-HOP_MAX)) {
+        if (!item || !item.text) continue;
+        this.patterns.push({ vec: this.encode(item.text), meta: item.meta || {}, text: item.text });
+      }
+    }
+    this.rebuildWeights();
+  }
+};
+
+/* ─── Seed bank / fractal topography ─── */
+const MAX_SEEDS = 42;
+const seedBank = {
+  seeds: [],
+  cycles: [],
+  propCycle: 0,
+  maxDepth: 4,
+  selfSim: true,
+  colorInherit: true,
+  seedHsl: new Map(),
+  reset() {
+    this.seeds = [{
+      id: "seed-root", parentId: null, isRoot: true, status: "live",
+      cluster: "root", text: "Ledgergeist root", wins: 0, losses: 0, opens: 0,
+      hueShift: 0,
+    }];
+    this.cycles = [];
+    this.propCycle = 0;
+    hopfield.importPatterns([]);
+    this.snapshotCycle("Baseline");
+  },
+  clusterKey(p) {
+    return `${p.symbol}|${p.side}|${p.kind || "entry"}`;
+  },
+  patternText(p) {
+    const book = market.books[p.symbol];
+    const last = book.candles[book.candles.length - 1];
+    const prev = book.candles[book.candles.length - 2] || last;
+    const dir = last.c >= prev.c ? "up" : "down";
+    const spread = market.spreadPips(p.symbol);
+    const spreadB = spread < 2 ? "tight" : spread < 5 ? "mid" : "wide";
+    const volB = last.vol < 80 ? "low" : last.vol < 180 ? "mid" : "high";
+    return `${p.symbol} ${p.side} ${p.strategy || "manual"} ${p.kind || "entry"} dir ${dir} spread ${spreadB} vol ${volB}`;
+  },
+  findCluster(key) {
+    return this.seeds.find(s => s.cluster === key && !s.isRoot);
+  },
+  ensureCluster(proposal) {
+    const key = this.clusterKey(proposal);
+    let node = this.findCluster(key);
+    if (node) return node;
+    if (this.seeds.length >= MAX_SEEDS) {
+      node = this.seeds.filter(s => !s.isRoot)[0];
+      return node;
+    }
+    node = {
+      id: "cl-" + key.replace(/[^a-z0-9]+/gi, "-").toLowerCase(),
+      parentId: "seed-root",
+      isRoot: false,
+      status: "live",
+      cluster: key,
+      text: key,
+      wins: 0, losses: 0, opens: 0,
+      hueShift: 0,
+    };
+    this.seeds.push(node);
+    return node;
+  },
+  sprout(proposal, note) {
+    const parent = this.ensureCluster(proposal);
+    this.propCycle++;
+    if (this.seeds.length < MAX_SEEDS) {
+      const id = "seed-p" + this.propCycle;
+      this.seeds.push({
+        id,
+        parentId: parent.id,
+        isRoot: false,
+        status: "live",
+        cluster: parent.cluster,
+        text: note || proposal.pattern,
+        wins: 0, losses: 0, opens: 0,
+        tradeId: proposal.tradeId || null,
+        hueShift: this.propCycle,
+      });
+    } else {
+      parent.opens += 1;
+    }
+    this.snapshotCycle("Cycle #" + this.propCycle);
+  },
+  noteOpen(proposal, pos) {
+    const node = this.ensureCluster(proposal);
+    node.opens += 1;
+    const text = proposal.pattern + " outcome open";
+    hopfield.store(text, { cluster: node.cluster, outcome: 0, tradeId: pos.id, side: proposal.side, symbol: proposal.symbol });
+    this.sprout({ ...proposal, tradeId: pos.id }, `Opened #${pos.id} ${proposal.side} ${proposal.symbol}`);
+    journal(`Seed bank stored open #${pos.id} ${proposal.pattern}`);
+  },
+  noteClose(rec) {
+    const win = rec.pnl >= 0;
+    for (const s of this.seeds) {
+      if (s.tradeId === rec.id) {
+        if (win) s.wins += 1; else s.losses += 1;
+      }
+    }
+    const cluster = this.seeds.find(s => s.cluster && s.cluster.startsWith(rec.symbol + "|" + rec.side));
+    if (cluster) { if (win) cluster.wins += 1; else cluster.losses += 1; }
+    const text = `${rec.symbol} ${rec.side} close ${win ? "win" : "loss"}`;
+    hopfield.store(text, { cluster: cluster ? cluster.cluster : "", outcome: win ? 1 : -1, tradeId: rec.id, symbol: rec.symbol, side: rec.side });
+    this.sprout({ symbol: rec.symbol, side: rec.side, kind: "close", strategy: rec.label, pattern: text, tradeId: rec.id }, `Closed #${rec.id} ${win ? "win" : "loss"}`);
+  },
+  injectMemory(pattern, outcome, repeats) {
+    const n = Math.max(1, repeats || 6);
+    for (let i = 0; i < n; i++) {
+      hopfield.store(pattern + " outcome " + (outcome < 0 ? "loss" : "win"), {
+        outcome, cluster: pattern, symbol: pattern.split(" ")[0], side: pattern.split(" ")[1],
+      });
+    }
+  },
+  evaluate(proposal) {
+    const pattern = proposal.pattern;
+    const recall = hopfield.recall(pattern);
+    let support = 0, n = 0;
+    for (const p of hopfield.patterns) {
+      const m = p.meta || {};
+      if (m.symbol === proposal.symbol && m.side === proposal.side && (m.outcome === 1 || m.outcome === -1)) {
+        support += m.outcome;
+        n++;
+      }
+    }
+    const clusterScore = n ? support / n : 0;
+    const matched = recall.matchedMeta && recall.matchedMeta.outcome ? recall.matchedMeta.outcome : 0;
+    const blended = n ? (0.65 * clusterScore + 0.35 * matched) : matched;
+    const confidence = hopfield.patterns.length ? recall.confidence : 0.12;
+    const opposition = Math.max(0, -blended) * confidence;
+    return { pattern, recall, clusterScore, blended, confidence, opposition, samples: n };
+  },
+  computeColorInheritance() {
+    const byId = new Map(this.seeds.map(s => [s.id, s]));
+    const cache = new Map();
+    const resolve = (seed, depthGuard) => {
+      if (cache.has(seed.id)) return cache.get(seed.id);
+      if (seed.isRoot || !seed.parentId || !byId.has(seed.parentId) || depthGuard > 12) {
+        const base = seed.isRoot ? { h: 42, s: 65, l: 58 } : { h: 188, s: 62, l: 58 };
+        cache.set(seed.id, base);
+        return base;
+      }
+      const pCol = resolve(byId.get(seed.parentId), depthGuard + 1);
+      let hash = 0;
+      for (let i = 0; i < seed.id.length; i++) hash = (hash * 31 + seed.id.charCodeAt(i)) & 0xff;
+      const dh = ((hash % 25) - 12);
+      const dl = ((hash % 9) - 4);
+      const col = {
+        h: (pCol.h + dh + 360) % 360,
+        s: Math.max(40, Math.min(82, pCol.s + 2)),
+        l: Math.max(42, Math.min(74, pCol.l + dl)),
+      };
+      cache.set(seed.id, col);
+      return col;
+    };
+    for (const s of this.seeds) resolve(s, 0);
+    this.seedHsl = cache;
+  },
+  hslStr(hsl, alpha) {
+    if (!hsl) return alpha != null ? "rgba(126,184,140," + alpha + ")" : "#7eb88c";
+    return alpha != null
+      ? "hsla(" + Math.round(hsl.h) + "," + Math.round(hsl.s) + "%," + Math.round(hsl.l) + "%," + alpha + ")"
+      : "hsl(" + Math.round(hsl.h) + "," + Math.round(hsl.s) + "%," + Math.round(hsl.l) + "%)";
+  },
+  drawSelfSimilarMotif(ctx, x, y, parentAngle, childAngles, scale, depthLeft, colorStr) {
+    if (depthLeft <= 0 || scale < 4) return;
+    const angles = childAngles.length ? childAngles : [parentAngle - 0.55, parentAngle, parentAngle + 0.55];
+    ctx.save();
+    ctx.strokeStyle = colorStr;
+    ctx.fillStyle = colorStr;
+    ctx.lineWidth = Math.max(0.7, scale * 0.08);
+    for (let i = 0; i < Math.min(4, angles.length); i++) {
+      const a = angles[i];
+      const nx = x + Math.cos(a) * scale;
+      const ny = y + Math.sin(a) * scale;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny); ctx.stroke();
+      ctx.beginPath(); ctx.arc(nx, ny, Math.max(1.3, scale * 0.14), 0, Math.PI * 2); ctx.fill();
+      if (depthLeft > 1) this.drawSelfSimilarMotif(ctx, nx, ny, a, [a - 0.5, a + 0.5], scale * 0.48, depthLeft - 1, colorStr);
+    }
+    ctx.restore();
+  },
+  snapshotCycle(label) {
+    this.computeColorInheritance();
+    this.cycles.push({
+      cycle: this.cycles.length,
+      label: label || ("Cycle " + this.cycles.length),
+      seeds: this.seeds.map(s => ({
+        id: s.id, parentId: s.parentId, cluster: s.cluster,
+        wins: s.wins, losses: s.losses, opens: s.opens,
+        color: this.hslStr(this.seedHsl.get(s.id)),
+      })),
+    });
+    if (this.cycles.length > 24) this.cycles.shift();
+  },
+  serialize() {
+    return {
+      seeds: this.seeds, cycles: this.cycles, propCycle: this.propCycle,
+      maxDepth: this.maxDepth, selfSim: this.selfSim, colorInherit: this.colorInherit,
+      patterns: hopfield.exportPatterns(),
+    };
+  },
+  restore(data) {
+    if (!data || !Array.isArray(data.seeds) || !data.seeds.length) { this.reset(); return; }
+    this.seeds = data.seeds.filter(s => s && s.id);
+    this.cycles = Array.isArray(data.cycles) ? data.cycles.slice(-24) : [];
+    this.propCycle = Number(data.propCycle) || 0;
+    if ([1,2,3,4,5].includes(Number(data.maxDepth))) this.maxDepth = Number(data.maxDepth);
+    this.selfSim = data.selfSim !== false;
+    this.colorInherit = data.colorInherit !== false;
+    hopfield.importPatterns(data.patterns || []);
+    if (!this.cycles.length) this.snapshotCycle("Baseline");
+  }
+};
+
+/* ─── Dual-gate + ramp ─── */
+let executedTrades = 0;
+let sitOuts = [];
+let lastGate = { gateA: true, gateB: true, fire: false, reason: "idle", weight: 0, confidence: 0 };
+let forceGateA = null;
+let forceGateB = null;
+const SITOUT_MAX = 60;
+
+function gateBWeightPct(tradeCount) {
+  const n = Math.max(0, tradeCount | 0);
+  if (n < 30) return 0;
+  return Math.min(100, Math.floor(n / 30) * 10);
+}
+function rampStage(tradeCount) {
+  const n = Math.max(0, tradeCount | 0);
+  const block = Math.floor(n / 30) + 1;
+  const start = (block - 1) * 30 + 1;
+  const end = block * 30;
+  const weight = gateBWeightPct(n);
+  return { block, start, end, weight, label: weight === 0 ? `1 · trades 1–30` : `${block} · trades ${start}–${end}` };
+}
+function opposeThreshold(weightPct) {
+  // 0% never blocks. Higher weight lowers the opposition needed to close Gate B.
+  if (weightPct <= 0) return 2;
+  return 0.92 - 0.77 * (weightPct / 100);
+}
+
+function evaluateGates(proposal) {
+  const weight = gateBWeightPct(executedTrades);
+  const gateAOpen = forceGateA == null ? true : !!forceGateA;
+  const evalB = seedBank.evaluate(proposal);
+  let gateBOpen = true;
+  let reasonB = "memory supports or is silent";
+  if (weight <= 0) {
+    gateBOpen = true;
+    reasonB = "warm-up: Gate B weight 0% never blocks";
+  } else if (evalB.opposition >= opposeThreshold(weight) && evalB.samples > 0) {
+    gateBOpen = false;
+    reasonB = `seed memory opposes (opp ${evalB.opposition.toFixed(2)} ≥ thr ${opposeThreshold(weight).toFixed(2)}, conf ${(evalB.confidence * 100).toFixed(0)}%)`;
+  }
+  if (forceGateB != null) {
+    gateBOpen = !!forceGateB;
+    reasonB = forceGateB ? "Gate B forced open" : "Gate B forced closed";
+  }
+  const fire = gateAOpen && gateBOpen;
+  let reason = "both gates open";
+  if (!gateAOpen && !gateBOpen) reason = "Gate A closed (HALT engine) and Gate B closed (" + reasonB + ")";
+  else if (!gateAOpen) reason = "Gate A closed: HALT entry consensus withheld";
+  else if (!gateBOpen) reason = "Gate B closed: " + reasonB;
+  lastGate = {
+    gateA: gateAOpen, gateB: gateBOpen, fire, reason, weight,
+    confidence: evalB.confidence, opposition: evalB.opposition, pattern: proposal.pattern,
+  };
+  return lastGate;
+}
+
+function recordSitOut(proposal, decision) {
+  const key = `${proposal.botId}|${proposal.symbol}|${proposal.side}|${decision.reason}`;
+  const last = sitOuts[0];
+  if (last && last.key === key) {
+    last.count += 1;
+    last.t = market.t;
+    last.line = `[${fmtTime(market.t)}] SIT-OUT ×${last.count} ${proposal.symbol} ${proposal.side} · ${decision.reason}`;
+  } else {
+    sitOuts.unshift({
+      key, t: market.t, count: 1,
+      symbol: proposal.symbol, side: proposal.side, reason: decision.reason,
+      line: `[${fmtTime(market.t)}] SIT-OUT ${proposal.symbol} ${proposal.side} · ${decision.reason}`,
+    });
+    if (sitOuts.length > SITOUT_MAX) sitOuts.pop();
+    journal(`Sit-out ${proposal.symbol} ${proposal.side}: ${decision.reason}`);
+  }
+  persistSoon();
+}
+
+function gatedOpen(order, meta) {
+  const proposal = {
+    symbol: order.symbol,
+    side: order.side,
+    volume: order.volume,
+    price: order.price,
+    botId: order.botId,
+    strategy: meta.strategy || "manual",
+    kind: meta.kind || "entry",
+  };
+  proposal.pattern = seedBank.patternText(proposal);
+  const decision = evaluateGates(proposal);
+  if (!decision.fire) {
+    recordSitOut(proposal, decision);
+    return null;
+  }
+  const p = account.open(order);
+  executedTrades += 1;
+  seedBank.noteOpen(proposal, p);
+  persistSoon();
+  return p;
+}
+
+function gridVolume(first, exponent, count) {
+  return Math.max(1, Math.round(first * Math.pow(exponent, count)));
+}
+
+class SmartGridBot {
+  constructor(inst, account) {
+    this.inst = inst;
+    this.account = account;
+  }
+  positions(side) {
+    return this.account.positions.filter(p => p.botId === this.inst.id && p.side === side);
+  }
+  avgEntry(side) {
+    const ps = this.positions(side);
+    if (!ps.length) return null;
+    let wv = 0, w = 0;
+    for (const p of ps) { wv += p.entry * p.volume; w += p.volume; }
+    return wv / w;
+  }
+  extremeEntry(side, mode) {
+    const ps = this.positions(side);
+    if (!ps.length) return null;
+    return mode === "min" ? Math.min(...ps.map(p => p.entry)) : Math.max(...ps.map(p => p.entry));
+  }
+  step() {
+    const { symbol, params: P } = this.inst;
+    const s = SYMBOLS[symbol];
+    const q = market.quote(symbol);
+    const spread = market.spreadPips(symbol);
+    if (spread > P.MaxSpread) {
+      if (P.Debug) log(`${this.inst.id}: spread ${spread.toFixed(1)} > max`);
+      return;
+    }
+    const buys = this.positions("Buy");
+    const sells = this.positions("Sell");
+    if (buys.length) {
+      const avg = this.avgEntry("Buy");
+      if (q.bid >= avg + P.AverageTakeProfit * s.pip) {
+        this.account.closeBotSide(this.inst.id, symbol, "Buy", q.bid, "grid-avg-tp");
+        journal(`${this.inst.label} ${symbol}: closed BUY basket @ avg TP`);
+      }
+    }
+    if (sells.length) {
+      const avg = this.avgEntry("Sell");
+      if (q.ask <= avg - P.AverageTakeProfit * s.pip) {
+        this.account.closeBotSide(this.inst.id, symbol, "Sell", q.ask, "grid-avg-tp");
+        journal(`${this.inst.label} ${symbol}: closed SELL basket @ avg TP`);
+      }
+    }
+    for (const p of [...this.positions("Buy"), ...this.positions("Sell")]) {
+      const px = this.account.markPrice(p);
+      const pips = this.account.pnlPips(p, px);
+      if (pips <= -P.StopLossPips) {
+        this.account.close(p.id, px, "stop-loss");
+        journal(`${symbol} #${p.id} stop-loss (${pips.toFixed(1)} pips)`);
+        if (P.IfCloseAllPositionsOnStop) {
+          this.account.closeBotSide(this.inst.id, symbol, p.side, px, "close-all-on-stop");
+        }
+      }
+    }
+    const buys2 = this.positions("Buy");
+    const sells2 = this.positions("Sell");
+    if (!buys2.length && P.MaxOpenBuy > 0) this.open("Buy", P.FirstVolume, q.ask, "seed");
+    if (!sells2.length && P.MaxOpenSell > 0) this.open("Sell", P.FirstVolume, q.bid, "seed");
+    const buys3 = this.positions("Buy");
+    if (buys3.length && buys3.length < P.MaxOpenBuy) {
+      const lowest = this.extremeEntry("Buy", "min");
+      if (q.ask <= lowest - P.PipStep * s.pip) {
+        const vol = gridVolume(P.FirstVolume, P.VolumeExponent, buys3.length);
+        this.open("Buy", vol, q.ask, "grid-add");
+      }
+    }
+    const sells3 = this.positions("Sell");
+    if (sells3.length && sells3.length < P.MaxOpenSell) {
+      const highest = this.extremeEntry("Sell", "max");
+      if (q.bid >= highest + P.PipStep * s.pip) {
+        const vol = gridVolume(P.FirstVolume, P.VolumeExponent, sells3.length);
+        this.open("Sell", vol, q.bid, "grid-add");
+      }
+    }
+  }
+  open(side, volume, price, kind) {
+    const { symbol, params: P } = this.inst;
+    const s = SYMBOLS[symbol];
+    const sl = side === "Buy" ? price - P.StopLossPips * s.pip : price + P.StopLossPips * s.pip;
+    const p = gatedOpen({
+      symbol, side, volume, price, sl, tp: null,
+      label: `cBot: ${this.inst.label}`, botId: this.inst.id,
+    }, { strategy: this.inst.strategy, kind: kind || "entry" });
+    if (p) log(`${this.inst.id} open ${side} ${volume} ${symbol} @ ${price.toFixed(s.digits)}`);
+    return p;
+  }
+}
+
+class MartingaleBot {
+  constructor(inst, account) {
+    this.inst = inst;
+    this.account = account;
+    this.dir = "Buy";
+    this.level = 0;
+    this.baseVol = 1000;
+  }
+  mine() {
+    return this.account.positions.filter(p => p.botId === this.inst.id);
+  }
+  step() {
+    const { symbol, params: P } = this.inst;
+    const s = SYMBOLS[symbol];
+    const q = market.quote(symbol);
+    const open = this.mine();
+    if (!open.length) {
+      this.level = 0;
+      this.dir = market.books[symbol].candles.at(-1).c >= market.books[symbol].candles.at(-2).c ? "Buy" : "Sell";
+      const price = this.dir === "Buy" ? q.ask : q.bid;
+      const tp = this.dir === "Buy" ? price + P.TakeProfit * s.pip : price - P.TakeProfit * s.pip;
+      gatedOpen({
+        symbol, side: this.dir, volume: this.baseVol, price, tp,
+        sl: null, label: `cBot: ${this.inst.label}`, botId: this.inst.id,
+      }, { strategy: "Martingale", kind: "mart-entry" });
+      return;
+    }
+    const side = open[0].side;
+    let wv = 0, w = 0;
+    for (const p of open) { wv += p.entry * p.volume; w += p.volume; }
+    const avg = wv / w;
+    const px = side === "Buy" ? q.bid : q.ask;
+    const pips = (side === "Buy" ? 1 : -1) * (px - avg) / s.pip;
+    if (pips >= P.TakeProfit) {
+      for (const p of [...open]) this.account.close(p.id, px, "mart-tp");
+      journal(`${symbol} martingale basket TP (+${pips.toFixed(1)} pips)`);
+      this.level = 0;
+      return;
+    }
+    if (pips <= -P.MaxRisk) {
+      for (const p of [...open]) this.account.close(p.id, px, "mart-max-risk");
+      journal(`${symbol} martingale max risk cut`);
+      this.level = 0;
+      return;
+    }
+    if (open.length < P.MaxOrders && pips <= -(P.TakeProfit * (1 + this.level * P.ProfitFactor))) {
+      const vol = Math.round(this.baseVol * Math.pow(P.MartingaleCoeff / 2, open.length));
+      const price = side === "Buy" ? q.ask : q.bid;
+      const added = gatedOpen({
+        symbol, side, volume: Math.max(1, vol), price,
+        tp: null, sl: null, label: `cBot: ${this.inst.label}`, botId: this.inst.id,
+      }, { strategy: "Martingale", kind: "mart-add" });
+      if (added) {
+        this.level = open.length;
+        log(`${this.inst.id} martingale add L${this.level} vol=${vol}`);
+      }
+    }
+  }
+}
+
+/* ─── App state ─── */
+const market = new Market(7);
+const account = new Account(10000);
+const instances = PRESETS.map(p => ({ ...p, params: { ...p.params }, running: false, engine: null }));
+let selectedId = instances[0].id;
+let viewMode = "live";
+let deskTab = "positions";
+let chartTf = 5;
+let speed = 4;
+let logs = [];
+let journals = [];
+let raf = 0;
+let accum = 0;
+let lastWallMs = Date.now();
+let pendingMinutes = 0;
+let simPaused = false;
+let userPaused = false;
+let catchingUp = false;
+let restoring = false;
+let persistTimer = 0;
+let persistEnabled = true;
+let storageAvailable = true;
+let lastCatchupDropped = 0;
+let floatWins = [];
+
+const STORAGE_KEY = "ledgergeist.v1.0.state";
+const STORAGE_MAX_CHARS = 4_500_000;
+const PERSIST_CANDLES = 500;
+const CATCHUP_MAX_MINUTES = 3600;
+const FRAME_STEP_BUDGET = 40;
+const CATCHUP_STEP_BUDGET = 400;
+
+function persistSoon() {
+  if (restoring) return;
+  if (persistTimer) return;
+  persistTimer = setTimeout(() => { persistTimer = 0; saveState(); }, 200);
+}
+function persistNow() {
+  if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
+  saveState();
+}
+function storageGet() {
+  try { return localStorage.getItem(STORAGE_KEY); }
+  catch (e) { storageAvailable = false; return null; }
+}
+function storageSet(str) {
+  try { localStorage.setItem(STORAGE_KEY, str); storageAvailable = true; return true; }
+  catch (e) { storageAvailable = false; return false; }
+}
+function storageRemove() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { storageAvailable = false; }
+}
+
+function serializeState() {
+  const books = {};
+  for (const [sym, book] of Object.entries(market.books)) {
+    books[sym] = { bid: book.bid, ask: book.ask, atr: book.atr, candles: book.candles.slice(-PERSIST_CANDLES) };
+  }
+  return {
+    v: 1,
+    app: "ledgergeist",
+    savedAt: Date.now(),
+    lastWallMs, accum, pendingMinutes, posId, executedTrades,
+    account: {
+      balance: account.balance, startBalance: account.startBalance, leverage: account.leverage,
+      positions: account.positions, history: account.history.slice(0, 500),
+      equityCurve: account.equityCurve.slice(-1200),
+    },
+    settings: {
+      selectedId, viewMode, deskTab, chartTf, speed, userPaused,
+      instances: instances.map(i => ({ id: i.id, params: { ...i.params }, running: !!i.running })),
+    },
+    market: { t: market.t, rng: market.rng.getState(), books },
+    journals: journals.slice(0, 200),
+    logs: logs.slice(0, 300),
+    sitOuts: sitOuts.slice(0, SITOUT_MAX),
+    seedBank: seedBank.serialize(),
+    lastGate,
+  };
+}
+
+function trimPayload(payload, level) {
+  if (level >= 1) {
+    payload.account.equityCurve = payload.account.equityCurve.slice(-400);
+    payload.account.history = payload.account.history.slice(0, 200);
+    payload.logs = (payload.logs || []).slice(0, 80);
+    payload.journals = (payload.journals || []).slice(0, 80);
+    payload.sitOuts = (payload.sitOuts || []).slice(0, 30);
+    if (payload.seedBank && Array.isArray(payload.seedBank.cycles)) payload.seedBank.cycles = payload.seedBank.cycles.slice(-8);
+    if (payload.market && payload.market.books) {
+      for (const b of Object.values(payload.market.books)) {
+        if (b && Array.isArray(b.candles)) b.candles = b.candles.slice(-200);
+      }
+    }
+  }
+  if (level >= 2) {
+    payload.account.equityCurve = payload.account.equityCurve.slice(-120);
+    payload.account.history = payload.account.history.slice(0, 80);
+    payload.logs = [];
+    payload.journals = (payload.journals || []).slice(0, 40);
+    payload.sitOuts = (payload.sitOuts || []).slice(0, 16);
+    if (payload.market && payload.market.books) {
+      for (const b of Object.values(payload.market.books)) {
+        if (b && Array.isArray(b.candles)) b.candles = b.candles.slice(-80);
+      }
+    }
+  }
+  return payload;
+}
+
+function saveState() {
+  if (restoring || !persistEnabled) return;
+  let payload = serializeState();
+  let str = JSON.stringify(payload);
+  if (str.length > STORAGE_MAX_CHARS) { payload = trimPayload(payload, 1); str = JSON.stringify(payload); }
+  if (str.length > STORAGE_MAX_CHARS) { payload = trimPayload(payload, 2); str = JSON.stringify(payload); }
+  if (!storageSet(str)) {
+    payload = trimPayload(serializeState(), 2);
+    storageSet(JSON.stringify(payload));
+  }
+  updateStorePill();
+}
+
+function isFiniteNumber(n) { return typeof n === "number" && Number.isFinite(n); }
+function isValidState(s) {
+  if (!s || s.v !== 1 || typeof s !== "object") return false;
+  if (s.app && s.app !== "ledgergeist") return false;
+  if (!s.account || typeof s.account !== "object") return false;
+  if (!isFiniteNumber(s.account.balance)) return false;
+  if (!Array.isArray(s.account.positions) || !Array.isArray(s.account.history) || !Array.isArray(s.account.equityCurve)) return false;
+  if (!s.settings || typeof s.settings !== "object") return false;
+  return true;
+}
+
+function restoreState() {
+  const raw = storageGet();
+  if (raw == null || raw === "") return false;
+  let s;
+  try { s = JSON.parse(raw); }
+  catch (e) { storageRemove(); return false; }
+  if (!isValidState(s)) { storageRemove(); return false; }
+  restoring = true;
+  try {
+    account.balance = s.account.balance;
+    if (isFiniteNumber(s.account.startBalance)) account.startBalance = s.account.startBalance;
+    if (isFiniteNumber(s.account.leverage)) account.leverage = s.account.leverage;
+    account.positions = s.account.positions.filter(p => p && typeof p === "object" && SYMBOLS[p.symbol]);
+    account.history = s.account.history.filter(p => p && typeof p === "object");
+    if (account.history.length > 500) account.history = account.history.slice(0, 500);
+    account.equityCurve = s.account.equityCurve.filter(d => d && isFiniteNumber(d.bal) && isFiniteNumber(d.eq));
+    if (!account.equityCurve.length) account.equityCurve = [{ t: 0, bal: account.balance, eq: account.balance }];
+    if (account.equityCurve.length > 1200) account.equityCurve = account.equityCurve.slice(-1200);
+    if (isFiniteNumber(s.posId) && s.posId >= 1) posId = Math.floor(s.posId);
+    let maxId = 0;
+    for (const p of account.positions) if (isFiniteNumber(p.id) && p.id > maxId) maxId = p.id;
+    for (const p of account.history) if (isFiniteNumber(p.id) && p.id > maxId) maxId = p.id;
+    if (posId <= maxId) posId = maxId + 1;
+    const st = s.settings;
+    if (st.selectedId && instances.some(i => i.id === st.selectedId)) selectedId = st.selectedId;
+    if (st.viewMode === "live" || st.viewMode === "backtest") viewMode = st.viewMode;
+    if (["positions", "history", "equity", "journal", "sitouts", "log"].includes(st.deskTab)) deskTab = st.deskTab;
+    if ([1, 5, 15, 60, 240].includes(Number(st.chartTf))) chartTf = Number(st.chartTf);
+    if ([1, 4, 12, 40].includes(Number(st.speed))) speed = Number(st.speed);
+    userPaused = !!st.userPaused;
+    if (Array.isArray(st.instances)) {
+      for (const saved of st.instances) {
+        if (!saved || typeof saved !== "object") continue;
+        const inst = instances.find(i => i.id === saved.id);
+        if (!inst) continue;
+        if (saved.params && typeof saved.params === "object") inst.params = { ...inst.params, ...saved.params };
+        inst._restoreRunning = !!saved.running;
+      }
+    }
+    if (s.market && isFiniteNumber(s.market.t) && s.market.books && typeof s.market.books === "object") {
+      market.t = s.market.t;
+      if (s.market.rng != null) market.rng.setState(s.market.rng);
+      for (const [sym, book] of Object.entries(s.market.books)) {
+        if (!market.books[sym] || !book || typeof book !== "object") continue;
+        if (isFiniteNumber(book.bid)) market.books[sym].bid = book.bid;
+        if (isFiniteNumber(book.ask)) market.books[sym].ask = book.ask;
+        if (isFiniteNumber(book.atr)) market.books[sym].atr = book.atr;
+        if (Array.isArray(book.candles) && book.candles.length) {
+          market.books[sym].candles = book.candles.filter(c => c && isFiniteNumber(c.t) && isFiniteNumber(c.c));
+        }
+      }
+    }
+    if (Array.isArray(s.journals)) journals = s.journals.slice(0, 200);
+    if (Array.isArray(s.logs)) logs = s.logs.slice(0, 300);
+    if (Array.isArray(s.sitOuts)) sitOuts = s.sitOuts.slice(0, SITOUT_MAX);
+    if (isFiniteNumber(s.executedTrades) && s.executedTrades >= 0) executedTrades = Math.floor(s.executedTrades);
+    if (s.seedBank) seedBank.restore(s.seedBank);
+    if (s.lastGate && typeof s.lastGate === "object") lastGate = s.lastGate;
+    if (isFiniteNumber(s.accum) && s.accum >= 0) accum = s.accum;
+    if (isFiniteNumber(s.pendingMinutes) && s.pendingMinutes >= 0) pendingMinutes = Math.floor(s.pendingMinutes);
+    if (isFiniteNumber(s.lastWallMs) && s.lastWallMs > 0) lastWallMs = s.lastWallMs;
+    return true;
+  } catch (e) {
+    storageRemove();
+    return false;
+  } finally {
+    restoring = false;
+  }
+}
+
+function applySettingsToUi() {
+  const speedEl = document.getElementById("speedSel");
+  const tfEl = document.getElementById("tfSel");
+  if (speedEl) speedEl.value = String(speed);
+  if (tfEl) tfEl.value = String(chartTf);
+  document.querySelectorAll(".chart-bar .tab").forEach(t => t.classList.toggle("on", t.dataset.view === viewMode));
+  document.querySelectorAll("#deskTabs .tab").forEach(t => t.classList.toggle("on", t.dataset.desk === deskTab));
+  document.getElementById("depthSlider").value = String(seedBank.maxDepth);
+  document.getElementById("depthVal").textContent = String(seedBank.maxDepth);
+  document.getElementById("btnSelfSim").textContent = "Self-sim: " + (seedBank.selfSim ? "ON" : "OFF");
+  document.getElementById("btnColorInherit").textContent = "Color-inherit: " + (seedBank.colorInherit ? "ON" : "OFF");
+  document.getElementById("btnPause").textContent = userPaused ? "Resume" : "Pause";
+}
+
+function updateStorePill() {
+  const el = document.getElementById("storePill");
+  if (!el) return;
+  if (!storageAvailable) { el.textContent = "storage: unavailable"; el.className = "pill bad"; }
+  else { el.textContent = "storage: saved"; el.className = "pill on"; }
+}
+
+function log(msg) {
+  logs.unshift(`[${fmtTime(market.t)}] ${msg}`);
+  if (logs.length > 300) logs.pop();
+}
+function journal(msg) {
+  journals.unshift(`[${fmtTime(market.t)}] ${msg}`);
+  if (journals.length > 200) journals.pop();
+  log(msg);
+}
+function fmtTime(t) { return new Date(t).toISOString().replace("T", " ").slice(0, 16); }
+function fmtMoney(n) { return (n < 0 ? "-" : "") + "$" + Math.abs(n).toFixed(2); }
+function fmtPx(sym, n) { return n.toFixed(SYMBOLS[sym].digits); }
+function getSelected() { return instances.find(i => i.id === selectedId); }
+
+function startInstance(inst) {
+  if (inst.running) return;
+  inst.running = true;
+  inst.engine = inst.strategy === "Martingale" ? new MartingaleBot(inst, account) : new SmartGridBot(inst, account);
+  journal(`Started ${inst.label} · ${inst.symbol} ${TF_LABEL[inst.tf] || inst.tf}`);
+  renderBots(); updatePills(); persistSoon();
+}
+function stopInstance(inst) {
+  if (!inst.running) return;
+  inst.running = false; inst.engine = null;
+  journal(`Stopped ${inst.label} · ${inst.symbol}`);
+  renderBots(); updatePills(); persistSoon();
+}
+
+function renderBots() {
+  const el = document.getElementById("botList");
+  const groups = {};
+  for (const inst of instances) (groups[inst.label] ||= []).push(inst);
+  el.innerHTML = "";
+  for (const [label, list] of Object.entries(groups)) {
+    const g = document.createElement("div");
+    g.className = "bot-group"; g.textContent = label; el.appendChild(g);
+    for (const inst of list) {
+      const row = document.createElement("div");
+      row.className = "bot-item" + (inst.id === selectedId ? " active" : "");
+      row.innerHTML = `<div><div class="sym">${inst.symbol}</div><div class="meta">${TF_LABEL[inst.tf] || inst.tf} · ${inst.strategy}</div></div>
+        <button class="icon-btn" data-act="select" title="Parameters">⚙</button>
+        <button class="icon-btn ${inst.running ? "stop running" : "play"}" data-act="toggle">${inst.running ? "■" : "▶"}</button>`;
+      row.querySelector('[data-act="select"]').onclick = (e) => { e.stopPropagation(); selectInst(inst.id); };
+      row.querySelector('[data-act="toggle"]').onclick = (e) => {
+        e.stopPropagation(); selectInst(inst.id);
+        if (inst.running) stopInstance(inst); else startInstance(inst);
+      };
+      row.onclick = () => selectInst(inst.id);
+      el.appendChild(row);
+    }
+  }
+}
+function selectInst(id) { selectedId = id; renderBots(); renderParams(); persistSoon(); }
+
+function renderParams() {
+  const inst = getSelected();
+  document.getElementById("paramTitle").textContent = `${inst.symbol} · ${inst.label}`;
+  const body = document.getElementById("paramBody");
+  const defs = inst.strategy === "Martingale"
+    ? [["Martingale", ["MaxRisk", "TakeProfit", "ProfitFactor", "MartingaleCoeff", "MaxOrders"]]]
+    : [["Basic Setup", ["MaxOpenBuy", "MaxOpenSell", "PipStep", "StopLossPips", "FirstVolume", "MaxSpread", "AverageTakeProfit"]],
+       ["Advanced Setup", ["VolumeExponent", "IfCloseAllPositionsOnStop", "Debug"]]];
+  let html = "";
+  for (const [title, keys] of defs) {
+    html += `<div class="param-group">${title}</div>`;
+    for (const k of keys) {
+      const v = inst.params[k];
+      if (typeof v === "boolean") {
+        html += `<label class="param-row"><span>${k}</span>
+          <select data-k="${k}"><option value="false" ${!v ? "selected" : ""}>No</option>
+          <option value="true" ${v ? "selected" : ""}>Yes</option></select></label>`;
+      } else {
+        html += `<label class="param-row"><span>${prettyParam(k)}</span>
+          <input type="number" step="any" data-k="${k}" value="${v}"></label>`;
+      }
+    }
+  }
+  body.innerHTML = html;
+}
+function prettyParam(k) {
+  return ({
+    MaxOpenBuy: "Maximum open buy", MaxOpenSell: "Maximum open sell", PipStep: "Pip step",
+    StopLossPips: "Stop loss pips", FirstVolume: "First order volume", MaxSpread: "Max spread allowed",
+    AverageTakeProfit: "Target profit (avg basket)", VolumeExponent: "Volume exponent",
+    IfCloseAllPositionsOnStop: "Close all on stop", Debug: "Debug flag", MaxRisk: "Max risk (pips)",
+    TakeProfit: "Take profit (pips)", ProfitFactor: "Profit factor", MartingaleCoeff: "Martingale coeff",
+    MaxOrders: "Max orders",
+  })[k] || k;
+}
+function applyParams() {
+  const inst = getSelected();
+  document.querySelectorAll("#paramBody [data-k]").forEach(el => {
+    const k = el.dataset.k;
+    let v = el.value;
+    if (v === "true" || v === "false") v = v === "true";
+    else v = Number(v);
+    inst.params[k] = v;
+  });
+  log(`Applied params → ${inst.id}`);
+  journal(`Parameters applied for ${inst.symbol}`);
+  persistNow();
+}
+
+function renderDesk() {
+  const map = {
+    positions: "deskPositions", history: "deskHistory", equity: "equityChart",
+    journal: "deskJournal", sitouts: "deskSitouts", log: "deskLog",
+  };
+  for (const [k, id] of Object.entries(map)) {
+    document.getElementById(id).style.display = deskTab === k ? (id === "equityChart" ? "block" : "") : "none";
+  }
+  if (deskTab === "positions") {
+    const rows = account.positions.map(p => {
+      const px = account.markPrice(p);
+      const pnl = account.moneyPnl(p, px);
+      const pips = account.pnlPips(p, px);
+      return `<tr>
+        <td>${p.symbol}</td><td>${p.volume}</td>
+        <td class="${p.side === "Buy" ? "buy" : "sell"}">${p.side}</td>
+        <td>${fmtPx(p.symbol, p.entry)}</td>
+        <td>${p.tp != null ? fmtPx(p.symbol, p.tp) : "—"}</td>
+        <td>${p.sl != null ? fmtPx(p.symbol, p.sl) : "—"}</td>
+        <td>${p.label}</td>
+        <td class="${pips >= 0 ? "pos" : "neg"}">${pips.toFixed(1)}</td>
+        <td class="${pnl >= 0 ? "pos" : "neg"}">${fmtMoney(pnl)}</td>
+        <td><button data-close="${p.id}">×</button></td>
+      </tr>`;
+    }).join("");
+    document.getElementById("deskPositions").innerHTML = `<table><thead><tr>
+      <th>Symbol</th><th>Vol</th><th>Dir</th><th>Entry</th><th>T/P</th><th>S/L</th>
+      <th>Label</th><th>Pips</th><th>Net $</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="10" style="color:var(--mut)">No open positions</td></tr>`}</tbody></table>`;
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => {
+        const p = account.positions.find(x => x.id === Number(btn.dataset.close));
+        if (p) account.close(p.id, account.markPrice(p), "manual");
+        persistSoon(); renderAll();
+      };
+    });
+  } else if (deskTab === "history") {
+    const rows = account.history.slice(0, 80).map(p => `<tr>
+      <td>${p.symbol}</td><td class="${p.side === "Buy" ? "buy" : "sell"}">${p.side}</td>
+      <td>${p.volume}</td><td>${fmtPx(p.symbol, p.entry)}</td><td>${fmtPx(p.symbol, p.exit)}</td>
+      <td class="${p.pnl >= 0 ? "pos" : "neg"}">${fmtMoney(p.pnl)}</td><td>${p.reason}</td></tr>`).join("");
+    document.getElementById("deskHistory").innerHTML = `<table><thead><tr><th>Symbol</th><th>Dir</th><th>Vol</th><th>Entry</th><th>Exit</th><th>PnL</th><th>Reason</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" style="color:var(--mut)">No history yet</td></tr>`}</tbody></table>`;
+  } else if (deskTab === "equity") {
+    drawEquity();
+  } else if (deskTab === "journal") {
+    document.getElementById("deskJournal").textContent = journals.join("\n") || "Journal empty.";
+  } else if (deskTab === "sitouts") {
+    document.getElementById("deskSitouts").textContent = sitOuts.map(s => s.line).join("\n") || "No sit-outs. Default is no-trade.";
+  } else if (deskTab === "log") {
+    document.getElementById("deskLog").textContent = logs.join("\n") || "Log empty.";
+  }
+}
+
+function updateFooter() {
+  const eq = account.equity();
+  const unr = account.unrealized();
+  const mar = account.marginUsed();
+  const free = eq - mar;
+  const lvl = mar > 0 ? (eq / mar) * 100 : 0;
+  document.getElementById("fBal").textContent = fmtMoney(account.balance);
+  document.getElementById("fEq").textContent = fmtMoney(eq);
+  document.getElementById("fMar").textContent = fmtMoney(mar);
+  document.getElementById("fFree").textContent = fmtMoney(free);
+  document.getElementById("fLvl").textContent = mar > 0 ? lvl.toFixed(2) + "%" : "—";
+  const unrEl = document.getElementById("fUnr");
+  unrEl.textContent = fmtMoney(unr);
+  unrEl.className = unr >= 0 ? "pos" : "neg";
+  const pnl = eq - account.startBalance;
+  const pct = (pnl / account.startBalance) * 100;
+  const fl = document.getElementById("pnlFloat");
+  fl.textContent = `${pnl >= 0 ? "+" : ""}${fmtMoney(pnl)} (${pct.toFixed(1)}%)`;
+  fl.className = "pnl-float" + (pnl < 0 ? " neg" : "");
+}
+
+function updateGateUi() {
+  const stage = rampStage(executedTrades);
+  const aOpen = lastGate.gateA !== false;
+  const bOpen = lastGate.gateB !== false;
+  document.getElementById("gateAState").textContent = aOpen ? "OPEN" : "CLOSED";
+  document.getElementById("gateAState").className = aOpen ? "gate-open" : "gate-closed";
+  document.getElementById("gateBState").textContent = bOpen ? "OPEN" : "CLOSED";
+  document.getElementById("gateBState").className = bOpen ? "gate-open" : "gate-closed";
+  document.getElementById("rampStage").textContent = stage.label;
+  document.getElementById("gateBWeight").textContent = stage.weight + "%";
+  document.getElementById("tradeCount").textContent = String(executedTrades);
+  document.getElementById("hopConf").textContent = lastGate.confidence ? Math.round(lastGate.confidence * 100) + "%" : "—";
+  document.getElementById("rampFill").style.width = Math.min(100, stage.weight) + "%";
+  const rampPill = document.getElementById("rampPill");
+  rampPill.textContent = `ramp: ${stage.weight}% · n=${executedTrades}`;
+  const ga = document.getElementById("gateAPill");
+  ga.textContent = "Gate A: " + (aOpen ? "open" : "closed");
+  ga.className = "pill " + (aOpen ? "on" : "bad");
+  const gb = document.getElementById("gateBPill");
+  gb.textContent = "Gate B: " + (bOpen ? "open" : "closed");
+  gb.className = "pill " + (bOpen ? "on" : "bad");
+}
+
+function updatePills() {
+  const n = instances.filter(i => i.running).length;
+  const run = document.getElementById("runPill");
+  run.textContent = n ? `${n} bot${n > 1 ? "s" : ""} running` : "bots idle";
+  run.className = "pill" + (n ? " on" : "");
+  document.getElementById("modePill").textContent = "mode: " + (viewMode === "live" ? "live sim" : "backtest");
+  document.getElementById("clockPill").textContent = fmtTime(market.t);
+  const sim = document.getElementById("simPill");
+  if (catchingUp) { sim.textContent = "sim: catching up"; sim.className = "pill warn"; }
+  else if (userPaused || simPaused || document.hidden) { sim.textContent = "sim: paused"; sim.className = "pill pause"; }
+  else { sim.textContent = "sim: running"; sim.className = "pill on"; }
+  updateStorePill();
+  updateGateUi();
+}
+
+function drawPrice() {
+  const canvas = document.getElementById("priceChart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.floor(rect.width * dpr);
+  canvas.height = Math.floor(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+  const inst = getSelected();
+  const candles = market.aggregate(inst.symbol, chartTf).slice(-120);
+  if (candles.length < 2) return;
+  const padL = 8, padR = 64, padT = 52, padB = 28;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  let lo = Infinity, hi = -Infinity;
+  for (const c of candles) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
+  const span = (hi - lo) || 1;
+  lo -= span * 0.05; hi += span * 0.05;
+  const y = (p) => padT + (1 - (p - lo) / (hi - lo)) * plotH;
+  const x = (i) => padL + (i + 0.5) * (plotW / candles.length);
+  const candleW = Math.max(2, plotW / candles.length * 0.7);
+  ctx.strokeStyle = "rgba(255,255,255,.05)";
+  for (let i = 0; i < 6; i++) {
+    const gy = padT + (plotH * i) / 5;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+  }
+  const maxVol = Math.max(...candles.map(c => c.vol));
+  for (let i = 0; i < candles.length; i++) {
+    const c = candles[i];
+    const vh = (c.vol / maxVol) * plotH * 0.18;
+    ctx.fillStyle = "rgba(74,163,255,.25)";
+    ctx.fillRect(x(i) - candleW / 2, padT + plotH - vh, candleW, vh);
+  }
+  for (let i = 0; i < candles.length; i++) {
+    const c = candles[i];
+    const up = c.c >= c.o;
+    ctx.strokeStyle = up ? "#3dcc8c" : "#e07a4a";
+    ctx.fillStyle = up ? "#3dcc8c" : "#e07a4a";
+    const xc = x(i);
+    ctx.beginPath(); ctx.moveTo(xc, y(c.h)); ctx.lineTo(xc, y(c.l)); ctx.stroke();
+    const top = y(Math.max(c.o, c.c));
+    const bot = y(Math.min(c.o, c.c));
+    ctx.fillRect(xc - candleW / 2, top, candleW, Math.max(1, bot - top));
+  }
+  for (const p of account.positions.filter(p => p.symbol === inst.symbol)) {
+    ctx.strokeStyle = p.side === "Buy" ? "rgba(61,204,140,.55)" : "rgba(224,122,74,.55)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, y(p.entry)); ctx.lineTo(W - padR, y(p.entry)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  const bid = market.quote(inst.symbol).bid;
+  const yy = y(bid);
+  ctx.fillStyle = "#e07a4a";
+  ctx.fillRect(W - padR + 4, yy - 8, padR - 8, 16);
+  ctx.fillStyle = "#fff";
+  ctx.font = "11px IBM Plex Mono, monospace";
+  ctx.fillText(fmtPx(inst.symbol, bid), W - padR + 8, yy + 4);
+  document.getElementById("chartTitle").textContent = `${inst.symbol}, ${TF_LABEL[chartTf] || chartTf} · ${inst.label}`;
+}
+
+function drawEquity() {
+  const canvas = document.getElementById("equityChart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const parent = canvas.parentElement.getBoundingClientRect();
+  const Wcss = parent.width || 600;
+  const Hcss = 220;
+  canvas.width = Math.floor(Wcss * dpr);
+  canvas.height = Math.floor(Hcss * dpr);
+  canvas.style.width = Wcss + "px";
+  canvas.style.height = Hcss + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, Wcss, Hcss);
+  const data = account.equityCurve;
+  if (data.length < 2) return;
+  const pad = 16;
+  let lo = Infinity, hi = -Infinity;
+  for (const d of data) { lo = Math.min(lo, d.bal, d.eq); hi = Math.max(hi, d.bal, d.eq); }
+  const span = (hi - lo) || 1;
+  lo -= span * 0.05; hi += span * 0.05;
+  const x = (i) => pad + (i / (data.length - 1)) * (Wcss - pad * 2);
+  const y = (v) => pad + (1 - (v - lo) / (hi - lo)) * (Hcss - pad * 2);
+  const stroke = (key, color) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    data.forEach((d, i) => { const yy = y(d[key]); if (i === 0) ctx.moveTo(x(i), yy); else ctx.lineTo(x(i), yy); });
+    ctx.stroke();
+  };
+  stroke("eq", "#e8edf4"); stroke("bal", "#e6c35c");
+}
+
+function drawSeedTree() {
+  const canvas = document.getElementById("seedCanvas");
+  const wrap = document.getElementById("seedCanvasWrap");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = Math.floor(Math.max(10, rect.width) * dpr);
+  canvas.height = Math.floor(Math.max(10, rect.height) * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+  seedBank.computeColorInheritance();
+  const live = seedBank.seeds.filter(s => s.status === "live");
+  const liveIds = new Set(live.map(s => s.id));
+  const kidsMap = new Map();
+  for (const s of live) {
+    const p = s.parentId && liveIds.has(s.parentId) ? s.parentId : null;
+    if (!kidsMap.has(p)) kidsMap.set(p, []);
+    kidsMap.get(p).push(s);
+  }
+  const genMap = new Map();
+  const visible = [];
+  function assignGen(node, gen) {
+    if (gen > seedBank.maxDepth) return;
+    genMap.set(node.id, gen);
+    visible.push(node);
+    for (const k of (kidsMap.get(node.id) || [])) assignGen(k, gen + 1);
+  }
+  for (const r of (kidsMap.get(null) || [])) assignGen(r, 0);
+  const order = {};
+  let leaf = 0;
+  const seen = new Set();
+  const place = (id) => {
+    if (seen.has(id)) return order[id];
+    seen.add(id);
+    const ks = (kidsMap.get(id) || []).filter(k => genMap.has(k.id));
+    if (!ks.length) { order[id] = leaf++; return order[id]; }
+    const ys = ks.map(k => place(k.id));
+    order[id] = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return order[id];
+  };
+  const roots = (kidsMap.get(null) || []).filter(r => genMap.has(r.id));
+  roots.forEach(r => { place(r.id); leaf += 0.35; });
+  visible.forEach(s => { if (!(s.id in order)) order[s.id] = leaf++; });
+  const totalLeaf = Math.max(1, leaf);
+  const cx = W / 2, cy = H / 2;
+  const maxGen = Math.max(1, ...Array.from(genMap.values()));
+  const R0 = 22;
+  const STEP = Math.min(48, (Math.min(W, H) * 0.42 - R0) / Math.max(1, maxGen));
+  const nodes = new Map();
+  for (const s of visible) {
+    const gn = genMap.get(s.id) || 0;
+    const a = -Math.PI / 2 + ((order[s.id] + 0.5) / totalLeaf) * Math.PI * 2;
+    const r = gn === 0 ? (roots.length > 1 ? R0 * 0.5 : 0) : R0 + gn * STEP;
+    nodes.set(s.id, { seed: s, x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), a, r, gen: gn });
+  }
+  for (let gn = 1; gn <= maxGen; gn++) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R0 + gn * STEP, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(126,184,140,0.14)";
+    ctx.setLineDash([3, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const n of nodes.values()) {
+    const p = n.seed.parentId ? nodes.get(n.seed.parentId) : null;
+    if (!p) continue;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    const c1r = p.r + (n.r - p.r) * 0.55;
+    const c2r = p.r + (n.r - p.r) * 0.45;
+    ctx.bezierCurveTo(cx + c1r * Math.cos(p.a), cy + c1r * Math.sin(p.a), cx + c2r * Math.cos(n.a), cy + c2r * Math.sin(n.a), n.x, n.y);
+    ctx.strokeStyle = seedBank.colorInherit ? seedBank.hslStr(seedBank.seedHsl.get(n.seed.id), 0.58) : "rgba(126,184,140,0.42)";
+    ctx.stroke();
+  }
+  for (const n of nodes.values()) {
+    const colHsl = seedBank.seedHsl.get(n.seed.id);
+    if (seedBank.selfSim && n.gen > 0) {
+      const siblings = (kidsMap.get(n.seed.parentId) || []).map(k => nodes.get(k.id)).filter(Boolean);
+      seedBank.drawSelfSimilarMotif(ctx, n.x, n.y, n.a, siblings.map(s => s.a), Math.max(7, 16 - n.gen * 3), Math.min(2, Math.max(1, seedBank.maxDepth - n.gen)), seedBank.hslStr(colHsl, 0.42));
+    }
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.seed.isRoot ? 8 : 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = seedBank.colorInherit ? seedBank.hslStr(colHsl) : "#7eb88c";
+    ctx.fill();
+  }
+  document.getElementById("seedCountPill").textContent = seedBank.seeds.length + (seedBank.seeds.length === 1 ? " seed" : " seeds");
+  document.getElementById("seedMeta").textContent =
+    `Depth ${seedBank.maxDepth} · cycle ${seedBank.propCycle} · ${visible.length} visible · journal-fed propagation`;
+}
+
+function renderDiff() {
+  const body = document.getElementById("diffBody");
+  const meta = document.getElementById("diffMeta");
+  if (seedBank.cycles.length < 2) {
+    meta.textContent = "baseline";
+    body.textContent = "At least 2 propagation cycles are needed to compare seed additions and tint shifts.";
+    return;
+  }
+  const curr = seedBank.cycles[seedBank.cycles.length - 1];
+  const prev = seedBank.cycles[seedBank.cycles.length - 2];
+  const prevMap = new Map(prev.seeds.map(s => [s.id, s]));
+  const added = curr.seeds.filter(s => !prevMap.has(s.id));
+  const changed = curr.seeds.filter(s => {
+    const old = prevMap.get(s.id);
+    return old && (old.wins !== s.wins || old.losses !== s.losses || old.opens !== s.opens || old.color !== s.color);
+  });
+  meta.textContent = `+${added.length} · ~${changed.length}`;
+  body.innerHTML = `<div>${prev.label} → ${curr.label}</div>` +
+    (added.map(s => `<div class="diff-item"><span class="swatch" style="background:${s.color}"></span>+${s.id}</div>`).join("") || `<div>No new seeds.</div>`) +
+    (changed.map(s => `<div class="diff-item"><span class="swatch" style="background:${s.color}"></span>~${s.id} w${s.wins}/l${s.losses}</div>`).join(""));
+}
+
+function renderSitouts() {
+  document.getElementById("sitoutCount").textContent = String(sitOuts.length);
+  document.getElementById("sitoutBody").textContent = sitOuts.map(s => s.line).join("\n") || "No sit-outs yet. Default state is no-trade.";
+}
+
+function renderFloats() {
+  for (const w of floatWins) {
+    const inst = instances.find(i => i.id === w.instId);
+    if (!inst) continue;
+    const pos = account.positions.filter(p => p.symbol === inst.symbol);
+    const unr = pos.reduce((a, p) => a + account.moneyPnl(p, account.markPrice(p)), 0);
+    w.el.querySelector(".body").innerHTML =
+      `${inst.symbol} · ${inst.strategy}<br>bid ${fmtPx(inst.symbol, market.quote(inst.symbol).bid)}<br>` +
+      `open ${pos.length} · uPnL ${fmtMoney(unr)}<br>Gate A ${lastGate.gateA ? "open" : "closed"} · Gate B ${lastGate.gateB ? "open" : "closed"}`;
+  }
+}
+
+function renderAll() {
+  renderDesk();
+  updateFooter();
+  updatePills();
+  drawPrice();
+  if (!catchingUp) {
+    drawSeedTree();
+    renderDiff();
+    renderSitouts();
+    renderFloats();
+  }
+  if (deskTab === "equity") drawEquity();
+}
+
+function simStepOnce() {
+  market.tick(1);
+  for (const inst of instances) {
+    if (inst.running && inst.engine) {
+      try { inst.engine.step(); } catch (e) { log("bot error: " + e.message); }
+    }
+  }
+  for (const p of [...account.positions]) {
+    if (p.tp == null) continue;
+    const px = account.markPrice(p);
+    if ((p.side === "Buy" && px >= p.tp) || (p.side === "Sell" && px <= p.tp)) account.close(p.id, px, "take-profit");
+  }
+}
+
+function ingestElapsed(now) {
+  const elapsedMs = Math.max(0, now - lastWallMs);
+  lastWallMs = now;
+  accum += (elapsedMs / 1000) * speed;
+  const whole = Math.floor(accum);
+  if (whole > 0) { accum -= whole; pendingMinutes += whole; }
+}
+
+function drainPending(maxSteps) {
+  if (pendingMinutes > CATCHUP_MAX_MINUTES) {
+    lastCatchupDropped = pendingMinutes - CATCHUP_MAX_MINUTES;
+    pendingMinutes = CATCHUP_MAX_MINUTES;
+    log(`Catch-up capped at ${CATCHUP_MAX_MINUTES} market minutes; skipped ${lastCatchupDropped}`);
+  }
+  let steps = 0;
+  while (pendingMinutes > 0 && steps < maxSteps) {
+    pendingMinutes--; steps++;
+    simStepOnce();
+    if (steps % 5 === 0) account.snapshot();
+  }
+  if (steps > 0) persistSoon();
+  return steps;
+}
+
+function catchUpNow(maxSteps) {
+  ingestElapsed(Date.now());
+  const behind = pendingMinutes > FRAME_STEP_BUDGET;
+  if (behind) { catchingUp = true; updatePills(); }
+  let total = 0;
+  const budget = maxSteps || CATCHUP_STEP_BUDGET;
+  while (pendingMinutes > 0 && total < CATCHUP_MAX_MINUTES) {
+    total += drainPending(budget);
+    if (budget >= CATCHUP_MAX_MINUTES) break;
+    if (total >= CATCHUP_MAX_MINUTES) break;
+    if (behind && total >= budget && pendingMinutes > 0 && !document.hidden) break;
+  }
+  catchingUp = pendingMinutes > 0;
+  return total;
+}
+
+function frame() {
+  if (document.hidden || userPaused) {
+    simPaused = true;
+    updatePills();
+    raf = 0;
+    return;
+  }
+  simPaused = false;
+  catchUpNow(pendingMinutes > FRAME_STEP_BUDGET ? CATCHUP_STEP_BUDGET : FRAME_STEP_BUDGET);
+  renderAll();
+  raf = requestAnimationFrame(frame);
+}
+
+function onVisibilityChange() {
+  if (document.hidden) {
+    ingestElapsed(Date.now());
+    simPaused = true;
+    catchingUp = false;
+    persistNow();
+    updatePills();
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  } else if (!userPaused) {
+    simPaused = false;
+    catchUpNow(CATCHUP_MAX_MINUTES);
+    persistNow();
+    renderAll();
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+}
+
+function spawnFloat() {
+  const inst = getSelected();
+  const el = document.createElement("div");
+  el.className = "float-win";
+  el.style.left = (80 + floatWins.length * 24) + "px";
+  el.style.top = (90 + floatWins.length * 24) + "px";
+  el.innerHTML = `<header><span>${inst.symbol}</span><button data-x>×</button></header><div class="body"></div>`;
+  document.getElementById("floatLayer").appendChild(el);
+  const rec = { instId: inst.id, el };
+  floatWins.push(rec);
+  el.querySelector("[data-x]").onclick = () => {
+    el.remove();
+    floatWins = floatWins.filter(w => w !== rec);
+  };
+  let drag = null;
+  el.querySelector("header").onmousedown = (e) => {
+    drag = { x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop };
+  };
+  window.addEventListener("mousemove", (e) => {
+    if (!drag) return;
+    el.style.left = (e.clientX - drag.x) + "px";
+    el.style.top = (e.clientY - drag.y) + "px";
+  });
+  window.addEventListener("mouseup", () => { drag = null; });
+  renderFloats();
+}
+
+function resetLedgergeist() {
+  instances.forEach(stopInstance);
+  account.positions = [];
+  account.history = [];
+  account.balance = account.startBalance;
+  account.equityCurve = [{ t: market.t, bal: account.balance, eq: account.balance }];
+  journals = []; logs = []; sitOuts = [];
+  executedTrades = 0;
+  pendingMinutes = 0; accum = 0; lastWallMs = Date.now();
+  forceGateA = null; forceGateB = null;
+  seedBank.reset();
+  lastGate = { gateA: true, gateB: true, fire: false, reason: "idle", weight: 0, confidence: 0 };
+  journal("Account reset to " + fmtMoney(account.startBalance));
+}
+
+document.getElementById("btnStartAll").onclick = () => instances.forEach(startInstance);
+document.getElementById("btnStopAll").onclick = () => instances.forEach(stopInstance);
+document.getElementById("btnApply").onclick = applyParams;
+document.getElementById("btnStartOne").onclick = () => startInstance(getSelected());
+document.getElementById("btnStopOne").onclick = () => stopInstance(getSelected());
+document.getElementById("btnFloat").onclick = spawnFloat;
+document.getElementById("btnPause").onclick = () => {
+  userPaused = !userPaused;
+  document.getElementById("btnPause").textContent = userPaused ? "Resume" : "Pause";
+  if (userPaused) {
+    ingestElapsed(Date.now());
+    persistNow();
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    updatePills();
+  } else {
+    lastWallMs = Date.now();
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  persistSoon();
+};
+document.getElementById("btnCloseAll").onclick = () => {
+  for (const p of [...account.positions]) account.close(p.id, account.markPrice(p), "close-all");
+  journal("Closed all positions");
+  persistNow();
+  renderAll();
+};
+document.getElementById("btnReset").onclick = () => { resetLedgergeist(); persistNow(); renderAll(); };
+document.getElementById("btnManualBuy").onclick = () => {
+  const inst = getSelected();
+  const q = market.quote(inst.symbol);
+  const vol = inst.params.FirstVolume || 1000;
+  gatedOpen({ symbol: inst.symbol, side: "Buy", volume: vol, price: q.ask, label: "manual", botId: "manual" }, { strategy: "manual", kind: "manual" });
+  persistNow(); renderAll();
+};
+document.getElementById("btnManualSell").onclick = () => {
+  const inst = getSelected();
+  const q = market.quote(inst.symbol);
+  const vol = inst.params.FirstVolume || 1000;
+  gatedOpen({ symbol: inst.symbol, side: "Sell", volume: vol, price: q.bid, label: "manual", botId: "manual" }, { strategy: "manual", kind: "manual" });
+  persistNow(); renderAll();
+};
+document.getElementById("speedSel").onchange = (e) => { speed = Number(e.target.value); persistNow(); };
+document.getElementById("tfSel").onchange = (e) => { chartTf = Number(e.target.value); persistNow(); drawPrice(); };
+document.querySelectorAll(".chart-bar .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".chart-bar .tab").forEach(t => t.classList.remove("on"));
+    tab.classList.add("on");
+    viewMode = tab.dataset.view;
+    if (viewMode === "backtest") speed = 40;
+    document.getElementById("speedSel").value = String(speed);
+    persistNow(); updatePills();
+  };
+});
+document.querySelectorAll("#deskTabs .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll("#deskTabs .tab").forEach(t => t.classList.remove("on"));
+    tab.classList.add("on");
+    deskTab = tab.dataset.desk;
+    persistNow(); renderDesk();
+  };
+});
+document.getElementById("depthSlider").oninput = (e) => {
+  seedBank.maxDepth = Number(e.target.value);
+  document.getElementById("depthVal").textContent = String(seedBank.maxDepth);
+  drawSeedTree(); persistSoon();
+};
+document.getElementById("btnSelfSim").onclick = () => {
+  seedBank.selfSim = !seedBank.selfSim;
+  document.getElementById("btnSelfSim").textContent = "Self-sim: " + (seedBank.selfSim ? "ON" : "OFF");
+  drawSeedTree(); persistSoon();
+};
+document.getElementById("btnColorInherit").onclick = () => {
+  seedBank.colorInherit = !seedBank.colorInherit;
+  document.getElementById("btnColorInherit").textContent = "Color-inherit: " + (seedBank.colorInherit ? "ON" : "OFF");
+  drawSeedTree(); persistSoon();
+};
+document.getElementById("btnSnapshot").onclick = () => { seedBank.snapshotCycle("Manual #" + seedBank.cycles.length); renderDiff(); persistSoon(); };
+document.querySelectorAll("#mobileNav button").forEach(btn => {
+  btn.onclick = () => {
+    document.body.dataset.mobile = btn.dataset.mobile;
+    document.querySelectorAll("#mobileNav button").forEach(b => b.classList.toggle("on", b === btn));
+    requestAnimationFrame(() => renderAll());
+  };
+});
+window.addEventListener("resize", () => { drawPrice(); drawSeedTree(); if (deskTab === "equity") drawEquity(); });
+document.addEventListener("visibilitychange", onVisibilityChange);
+window.addEventListener("pagehide", () => { ingestElapsed(Date.now()); persistNow(); });
+window.addEventListener("beforeunload", () => { ingestElapsed(Date.now()); persistNow(); });
+
+seedBank.reset();
+
+window.Ledgergeist = {
+  STORAGE_KEY,
+  CATCHUP_MAX_MINUTES,
+  getState() {
+    return {
+      executedTrades, sitOuts: sitOuts.slice(), lastGate: { ...lastGate },
+      ramp: rampStage(executedTrades), weight: gateBWeightPct(executedTrades),
+      positions: account.positions.length, history: account.history.length,
+      balance: account.balance, marketT: market.t, seedCount: seedBank.seeds.length,
+      cycles: seedBank.cycles.length, journals: journals.length,
+      pendingMinutes, lastWallMs, userPaused, catchingUp,
+    };
+  },
+  pause() { userPaused = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } updatePills(); },
+  resume() { userPaused = false; lastWallMs = Date.now(); if (!raf) raf = requestAnimationFrame(frame); },
+  setExecutedTrades(n) { executedTrades = Math.max(0, n | 0); updateGateUi(); persistSoon(); },
+  forceGateA(v) { forceGateA = v; },
+  forceGateB(v) { forceGateB = v; },
+  injectMemory(pattern, outcome, repeats) { seedBank.injectMemory(pattern, outcome, repeats); },
+  patternFor(symbol, side, strategy, kind) {
+    return seedBank.patternText({ symbol, side, strategy: strategy || "manual", kind: kind || "manual" });
+  },
+  proposeManual(side) {
+    const inst = getSelected();
+    const q = market.quote(inst.symbol);
+    const vol = inst.params.FirstVolume || 1000;
+    const price = side === "Buy" ? q.ask : q.bid;
+    const before = account.positions.length;
+    const p = gatedOpen({ symbol: inst.symbol, side, volume: vol, price, label: "manual", botId: "manual" }, { strategy: "manual", kind: "manual" });
+    persistNow(); renderAll();
+    return { opened: !!p, before, after: account.positions.length, lastGate: { ...lastGate }, sitOuts: sitOuts.length };
+  },
+  closeFirst() {
+    const p = account.positions[0];
+    if (!p) return null;
+    const rec = account.close(p.id, account.markPrice(p), "manual");
+    persistNow(); renderAll();
+    return rec;
+  },
+  stepMinutes(n) {
+    for (let i = 0; i < n; i++) simStepOnce();
+    persistNow(); renderAll();
+    return market.t;
+  },
+  startSelected() { startInstance(getSelected()); },
+  persistNow,
+  suppressPersist() { persistEnabled = false; if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; } },
+  setLastWallMs(ms) { lastWallMs = ms; },
+  catchUp(max) { const n = catchUpNow(max || CATCHUP_MAX_MINUTES); persistNow(); renderAll(); return n; },
+  corruptAndReloadProbe() { return storageGet(); },
+  gateBWeightPct, rampStage, opposeThreshold,
+};
+
+const rawBeforeRestore = storageGet();
+const restored = restoreState();
+applySettingsToUi();
+renderBots();
+renderParams();
+if (restored) {
+  for (const inst of instances) {
+    if (inst._restoreRunning) {
+      inst.running = true;
+      inst.engine = inst.strategy === "Martingale" ? new MartingaleBot(inst, account) : new SmartGridBot(inst, account);
+    }
+    delete inst._restoreRunning;
+  }
+  renderBots();
+  journal("Restored Ledgergeist paper account from local storage.");
+  if (!userPaused) catchUpNow(CATCHUP_MAX_MINUTES);
+} else {
+  lastWallMs = Date.now();
+  account.snapshot();
+  journal("Ledgergeist ready — dual-gate paper Smart Grid / Martingale environment.");
+  journal("Gate A is HALT v2.0 entry logic. Gate B is the journal seed bank. Both must open to fire.");
+  if (rawBeforeRestore) journal("Saved state was unreadable and was discarded. Starting a fresh paper account.");
+}
+persistNow();
+renderAll();
+if (!userPaused) raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
